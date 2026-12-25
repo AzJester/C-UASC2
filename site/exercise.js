@@ -22,7 +22,7 @@
     return (n >= 3600 ? String(Math.floor(n / 3600)).padStart(2,'0') + ':' : '') + String(Math.floor(n / 60) % 60).padStart(2,'0') + ':' + String(n % 60).padStart(2,'0');
   };
   let state = null, currentState = null, session = null, health = null, healthChecked = false, selectedId = null;
-  let online = false, historical = false, fetching = false, refreshDone = Promise.resolve(), lastSync = 0, stateReceived = 0, tak = null;
+  let online = false, historical = false, fetching = false, refreshDone = Promise.resolve(), lastSync = 0, tak = null;
   let dialogHandler = null, dialogReturnFocus = null, busy = false, toastTimer = null, pendingInvite = '';
   let socket = null, live = false, retry = null, handshake = null, reconnects = 0, invalidated = false;
   let suspended = false, expired = false, submitting = false;
@@ -200,7 +200,7 @@
     fetching = true;
     const sessionAtStart = session;
     try {
-      const previous = currentState;
+      const previous = currentState, started = performance.now();
       const update = await api(previous?.latestSeq ? '/state?after=' + previous.latestSeq : '/state');
       if (sessionAtStart !== session) return;
       const merged = mergeRoomUpdate(previous, update);
@@ -209,8 +209,10 @@
       if (merged && online && previous && update.after === previous.latestSeq) announceLatest(update);
       const changed = !online || !previous || previous.latestSeq !== fresh.latestSeq || state !== previous || update.after == null;
       currentState = fresh; online = true; lastSync = Date.now();
+      const tick = performance.now();
+      anchor = {id:fresh.room.id, tick, seconds:fresh.room.elapsedSeconds + Math.min(.8,(tick-started)/2000)};
       if (!historical) {
-        state = fresh; stateReceived = Date.now();
+        state = fresh;
         if (changed) render(); else updateAges();
       } else renderConnection();
       connectLive();
@@ -287,8 +289,156 @@
     setText('footerState', historical ? 'Historical sequence ' + (state?.throughSeq ?? 'unknown') : session ? (online ? 'Shared service · Record ' : 'Offline snapshot · Record ') + (state?.latestSeq ?? 0) : 'Public preview · No shared room joined');
     updateAges();
   }
+  // Extrapolate only from an authenticated room sample. All clients use the
+  // same paths and phase. Pauses, replay and final snapshots use exact time.
+  let anchor = null, evidenceView = false, pickedTrack = null;
+  let animation = 0, lastPaint = 0, lastReadout = 0;
+  const frame = $('simFrame'), workspace = document.querySelector('.workspace');
+  function roomSeconds() {
+    const room = state?.room;
+    if (!room || historical || room.status !== 'running' || anchor?.id !== room.id) return room?.elapsedSeconds || 0;
+    if (!online) anchor.stop ??= performance.now();
+    return anchor.seconds + ((anchor.stop ?? performance.now()) - anchor.tick) / 1000;
+  }
+  function paintShared(now, force = false) {
+    const room = state?.room;
+    if ($('simPanel').hidden || !room?.map || !frame.contentWindow?.sharedPlot) return;
+    const picture = room.map;
+    const moving = online && !historical && room.status === 'running' && !picture.feedHeld;
+    if (!force && now - lastPaint < (moving ? 30 : 90)) return;
+    lastPaint = now;
+    const rows = frame.contentWindow.sharedPlot(picture, roomSeconds(), pickedTrack, $('simBase').value, room.id);
+    if (!rows.length || (!force && now - lastReadout < 240)) return;
+    lastReadout = now;
+    const buttons = $('simTracks').children;
+    for (let i=0; i<rows.length; i++) {
+      const point = rows[i], track = picture.tracks[i], button = buttons[i];
+      if (!button || point.id !== button.dataset.trackId) continue;
+      if (button.dataset.x !== String(point.x)) button.dataset.x = point.x;
+      if (button.dataset.y !== String(point.y)) button.dataset.y = point.y;
+      if (point.id === pickedTrack) {
+        setText('simTrackInfo', [point.id,track.label,track.identity,track.altMeters+' m alt',
+          'E '+point.x+' m · N '+point.y+' m'].join(' · '));
+      }
+    }
+  }
+  function animateShared(now) {
+    animation = requestAnimationFrame(animateShared);
+    paintShared(now);
+  }
+  function pickTrack(id) {
+    pickedTrack = id;
+    for (const button of $('simTracks').children) {
+      const selected = button.dataset.trackId === id;
+      button.setAttribute('aria-pressed',String(selected));
+      if (selected) button.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
+    if (!id) setText('simTrackInfo','Select a track for details · Drag to pan · Scroll to zoom');
+    paintShared(performance.now(),true);
+  }
+  function expandMap(on) {
+    workspace.classList.toggle('map-wide',on);
+    $('simExpand').setAttribute('aria-pressed',String(on));
+    setText('simExpand',on ? 'Restore layout' : 'Expand map');
+  }
+  function orderedAlerts() {
+    // Most recent first within each priority.
+    return [...state.room.map.alerts].reverse().sort((a,b) =>
+      Number(b.severity === 'critical') - Number(a.severity === 'critical'));
+  }
+  function alertText(item) {
+    return duration(item.atSeconds)+' · '+item.id+' · '+item.message;
+  }
+  function renderSim(control) {
+    const picture = session && state?.room?.map;
+    const visible = !!picture && !evidenceView;
+    show('simNotices',!!picture);
+    show('simPanel',visible);
+    show('evidenceMap',!visible);
+    show('simToMap',!!picture);
+    if (!visible) {
+      cancelAnimationFrame(animation); animation = 0;
+      expandMap(false);
+    }
+    if (!picture) {
+      if (frame.hasAttribute('src')) frame.removeAttribute('src');
+      $('simTracks').replaceChildren();
+      pickedTrack = null; evidenceView = false;
+      setText('simAlertText',''); setText('simTrackInfo','');
+      return;
+    }
+    const {revision,generation,scenario,weather,daylight,feedHeld,tracks,alerts} = picture;
+    Object.assign($('simPanel').dataset,{revision,generation,scenario,held:feedHeld,alerts:alerts.length});
+    $('simScenario').value = scenario;
+    $('simWeather').value = weather;
+    $('simDaylight').value = daylight;
+    for (const id of ['simScenario','simWeather','simDaylight','simReset','simHold']) $(id).disabled = !control;
+    $('simAdd').disabled = !control || feedHeld || tracks.length >= 60;
+    $('simAlert').disabled = !control || alerts.length >= 24;
+    $('simAck').disabled = !control || !alerts.length;
+    $('simAll').disabled = !alerts.length;
+    setText('simHold',feedHeld ? 'Restore feed' : 'Hold feed');
+    const mode = historical ? 'REPLAY' : !online ? 'OFFLINE' : state.room.status.toUpperCase();
+    setText('simStatus',mode + (feedHeld ? ' · FEED HELD' : ' · SHARED'));
+    setText('simCount',tracks.length+' TRACKS');
+    const top = orderedAlerts()[0];
+    setText('simAll',alerts.length + (alerts.length === 1 ? ' alert' : ' alerts'));
+    setText('simAlertText',top ? alertText(top) : 'No open map alerts');
+    if (top) $('simNotices').dataset.level = top.severity;
+    else delete $('simNotices').dataset.level;
+    if (!visible) return;
+    if (!frame.hasAttribute('src')) frame.src = './index.html?roomMap=1&v=1.5.0';
+    const list = $('simTracks');
+    if (tracks.length !== list.childElementCount || tracks.some((t,i) => t.id !== list.children[i].dataset.trackId)) {
+      const buttons = tracks.map(track => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.trackId = track.id;
+        button.dataset.identity = track.identity;
+        button.textContent = track.id.slice(-2)+' '+track.identity;
+        button.title = track.id+' · '+track.label+' · '+track.altMeters+' m';
+        button.setAttribute('aria-label',button.title+' · '+track.identity);
+        return button;
+      });
+      list.replaceChildren(...buttons);
+      pickTrack(tracks.some(t => t.id === pickedTrack) ? pickedTrack : null);
+    }
+    paintShared(performance.now(),true);
+    if (!animation) animation = requestAnimationFrame(animateShared);
+  }
+  function changeMap(action,value) {
+    if (!controller() || !canWrite()) return;
+    return mutate('/map',{action,expectedRevision:state.room.map.revision,value});
+  }
+  for (const [id,action] of [['simScenario','scenario'],['simWeather','weather'],['simDaylight','daylight']]) {
+    $(id).onchange = safeAction(() => changeMap(action,$(id).value));
+  }
+  $('simAdd').onclick = safeAction(() => changeMap('add'));
+  $('simReset').onclick = safeAction(() => changeMap('reset'));
+  $('simHold').onclick = safeAction(() => changeMap(state.room.map.feedHeld ? 'restore' : 'hold'));
+  $('simAlert').onclick = safeAction(() => changeMap('alert'));
+  $('simAck').onclick = safeAction(() => changeMap('ack',orderedAlerts()[0].id));
+  $('simAll').onclick = () => openDialog('Open alerts at '+duration(roomSeconds()),
+    orderedAlerts().map(a => '<p><strong>'+esc(a.severity.toUpperCase())+'</strong> '+esc(alertText(a))+'</p>').join(''),
+    {submit:null,cancel:'Close'});
+  $('simExpand').onclick = () => expandMap(!workspace.classList.contains('map-wide'));
+  $('simToEvidence').onclick = () => { evidenceView = true; render(); $('simToMap').focus(); };
+  $('simToMap').onclick = () => { evidenceView = false; render(); $('simToEvidence').focus(); };
+  $('simTracks').onclick = e => {
+    const button = e.target.closest('[data-track-id]');
+    if (button) pickTrack(button.dataset.trackId);
+  };
+  $('simBase').onchange = () => {
+    show('simCredit',$('simBase').value === 'SAT');
+    paintShared(performance.now(),true);
+  };
+  frame.addEventListener('load',() => paintShared(performance.now(),true));
+  frame.addEventListener('picktrack',e => pickTrack(e.detail));
+  frame.addEventListener('localtactical',() => { $('simBase').value = 'TAC'; $('simBase').onchange(); });
+
   function renderControls() {
     const write = canWrite(), control = write && controller(), editable = canReview(), ended = state?.room?.status === 'ended';
+    renderSim(control);
     $('inviteButton').disabled = !control;
     const canTransfer = state.participants?.some(p => p.id !== state.participant?.id && p.role === 'reviewer');
     $('handoverButton').disabled = !control || !canTransfer || state.handovers?.some(h => h.status === 'pending');
@@ -403,8 +553,7 @@
   function updateAges() {
     if (!state) return;
     document.querySelectorAll('[data-age-at]').forEach(e => e.textContent = ageText(e.dataset.ageAt));
-    const runningAddition = online && !historical && state.room?.status === 'running' ? Math.max(0,Date.now()-stateReceived)/1000 : 0;
-    setText('exerciseClock', duration((state.room?.elapsedSeconds || 0) + runningAddition));
+    setText('exerciseClock', duration(roomSeconds()));
     const channel = !online ? 'Offline' : live ? 'Live' : 'Polling';
     setText('connectionAge', lastSync ? channel + ' · Synced ' + ageText(lastSync,Date.now()) + ' ago' : health ? 'Shared service available' : 'No shared state received');
   }
@@ -712,7 +861,7 @@
     if(tiles.size>240){const first=tiles.keys().next().value;tiles.delete(first);}return item;
   }
   function drawMap(){
-    if(!ctx||!state)return;const rect=canvas.getBoundingClientRect();const dpr=Math.min(window.devicePixelRatio||1,2);
+    if(!ctx||!state||$('evidenceMap').hidden)return;const rect=canvas.getBoundingClientRect();const dpr=Math.min(window.devicePixelRatio||1,2);
     if(canvas.width!==Math.round(rect.width*dpr)||canvas.height!==Math.round(rect.height*dpr)){canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);}
     map.width=rect.width;map.height=rect.height;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,map.width,map.height);ctx.fillStyle='#13212b';ctx.fillRect(0,0,map.width,map.height);
     const center=worldPoint(map.lat,map.lon,map.zoom),left=center.x-map.width/2,top=center.y-map.height/2;

@@ -8,6 +8,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import math
 import secrets
 import threading
 import zlib
@@ -31,6 +32,19 @@ CHECKPOINTS = (
     ("Review and handover", "Review the record, open requests and current owner before ending the exercise."),
 )
 COLLECTIONS = ("participants", "reports", "requests", "handovers", "takAttempts")
+MAP_SCENARIOS = {
+    "washington": "Washington", "sandiego": "San Diego", "miramar": "Miramar",
+    "elpaso": "El Paso", "norfolk": "Norfolk", "guam": "Guam",
+}
+MAP_VALUES = {"scenario": MAP_SCENARIOS, "weather": ("CLEAR", "WIND", "RAIN"),
+              "daylight": ("DAY", "NIGHT")}
+MAP_ACTIONS = {*MAP_VALUES, "reset", "add", "hold", "restore", "alert", "ack"}
+MAP_TRACK_LIMIT = 60
+MAP_CHECKPOINTS = {
+    1: ("warning", "Conflicting accounts. Review both reports."),
+    2: ("critical", "Report delivery interrupted. Check observation times."),
+    4: ("warning", "Coordination pending. Check open reviews."),
+}
 
 
 def utcnow() -> datetime:
@@ -58,6 +72,77 @@ class ExerciseError(Exception):
         self.status = status
         self.detail = detail
         super().__init__(detail)
+
+
+def _elapsed(room):
+    seconds = room["elapsedSeconds"]
+    if room.get("clockStartedAt") and room["status"] == "running":
+        seconds += max(0, (utcnow() - parse_time(room["clockStartedAt"])).total_seconds())
+    return round(seconds, 1)
+
+
+def _map_tracks(room_id, generation, first, count):
+    """Synthetic loops in display-radius fractions, independent of real-world coordinates."""
+    # The server stores each complete motion definition. A participant can
+    # join at any time, including after a handover, without a host browser.
+    salt = (int.from_bytes(room_id.encode()[-4:], "big") + generation * 7919) % 65536
+    result = []
+    for i in range(first, first + count):
+        # A golden-angle distribution keeps the additional groups separated.
+        angle = salt * 0.007 + i * 2.399963
+        radius = (0.24, 0.47, 0.60, 0.38)[i % 4]
+        identity = ("FRIEND", "NEUTRAL", "UNKNOWN", "SUSPECT", "NEUTRAL", "UNKNOWN")[i % 6]
+        label = ("Echo", "Kilo", "Lima", "Delta", "Indigo", "Juliet")[i % 6]
+        result.append({
+            "id": f"SIM-{salt:04X}-{i+1:02d}", "identity": identity, "label": f"{label} {i+1:02d}",
+            "x": round(radius * math.cos(angle), 5), "y": round(radius * math.sin(angle), 5),
+            "rx": (12 + i % 7) / 100, "ry": (9 + i % 5) / 100,
+            "phase": round((angle + i * 0.43) % math.tau, 5),
+            "period": 25 + (i * 7 + salt) % 19, "altMeters": 70 + (i * 41 + salt) % 310,
+        })
+    return result
+
+
+def _new_map(room, scenario="washington", generation=1, revision=1, epoch=0):
+    return {
+        "revision": revision, "generation": generation, "scenario": scenario,
+        "weather": "CLEAR", "daylight": "DAY", "feedHeld": False,
+        "epochSeconds": epoch, "heldAtSeconds": None, "alerts": [],
+        "tracks": _map_tracks(room["id"], generation, 0, 9),
+    }
+
+
+def _map_alert(picture, elapsed, severity, message):
+    # One alert per revision at most. Acknowledgments bind to both its
+    # identifier and the map version the controller was actually viewing.
+    alert = {"id": "notice-" + str(picture["revision"]), "severity": severity,
+             "message": message, "atSeconds": elapsed}
+    picture["alerts"].append(alert)
+    return alert
+
+
+def _map_input(data):
+    """The same strict command contract is used by FastAPI and the hosted Worker."""
+    if not isinstance(data, dict):
+        raise ExerciseError(422, "Expected a map change")
+    action, version = data.get("action"), data.get("expectedRevision")
+    if not isinstance(action, str) or action not in MAP_ACTIONS:
+        raise ExerciseError(422, "Unknown map action")
+    if type(version) is not int or not 1 <= version <= 2**53 - 1:
+        raise ExerciseError(422, "A positive map revision is required")
+    fields = {"action", "expectedRevision"}
+    value = data.get("value")
+    if action in MAP_VALUES or action == "ack":
+        fields.add("value")
+        if not isinstance(value, str) or not 1 <= len(value) <= 64:
+            raise ExerciseError(422, "Invalid map value")
+        if action in MAP_VALUES and value not in MAP_VALUES[action]:
+            raise ExerciseError(422, "Unsupported map selection")
+        if action == "ack" and not (value.startswith("notice-") and value[7:].isascii() and value[7:].isdigit()):
+            raise ExerciseError(422, "Invalid alert identifier")
+    if set(data) != fields:
+        raise ExerciseError(422, "Missing or unexpected map fields")
+    return action, version, value
 
 
 class Store:
@@ -123,7 +208,13 @@ class Store:
         row = db.execute("SELECT state FROM rooms WHERE id=?", (room_id,)).fetchone()
         if not row:
             raise ExerciseError(404, "Exercise room not found")
-        return json.loads(row["state"])
+        state = json.loads(row["state"])
+        # Existing open rooms join the map feature without a destructive
+        # migration. A read alone never writes history or reopens old rooms.
+        room = state["room"]
+        if "map" not in room and room["status"] != "ended":
+            room["map"] = _new_map(room)
+        return state
 
     @staticmethod
     def _participant(state, participant_id):
@@ -257,6 +348,7 @@ class Store:
             person = {"id": new_id("person"), "name": participant_name, "role": "controller", "joinedAt": iso()}
             room = {"id": new_id("room"), "name": name, "status": "ready", "createdAt": iso(),
                     "elapsedSeconds": 0, "scenarioStep": -1, "clockStartedAt": None}
+            room["map"] = _new_map(room)
             state = {"room": room, "participants": [person], "reports": [], "requests": [], "handovers": []}
             db.execute("INSERT INTO rooms VALUES (?,?)", (room["id"], json.dumps(state)))
             self._append(db, state, person, "room.created", "Fictional exercise room created", {"room": room, "participant": person})
@@ -299,9 +391,7 @@ class Store:
     def _project_state(state):
         result = copy.deepcopy(state)
         room = result["room"]
-        if room.get("clockStartedAt") and room["status"] == "running":
-            room["elapsedSeconds"] += max(0, (utcnow() - parse_time(room["clockStartedAt"])).total_seconds())
-        room["elapsedSeconds"] = round(room["elapsedSeconds"], 1)
+        room["elapsedSeconds"] = _elapsed(room)
         room.pop("clockStartedAt", None)
         step = room["scenarioStep"]
         if 0 <= step < len(CHECKPOINTS):
@@ -539,14 +629,87 @@ class Store:
                     if offer["status"] == "pending":
                         offer.update(status="closed", closedAt=iso())
                         self._append(db, state, actor, "handover.closed", "Offer closed at exercise end", offer)
-            room["elapsedSeconds"] = self._project_state(state)["room"]["elapsedSeconds"]
+            room["elapsedSeconds"] = _elapsed(room)
             room["status"] = {"start": "running", "pause": "paused", "resume": "running", "end": "ended"}[action]
             room["clockStartedAt"] = iso() if room["status"] == "running" else None
             if action == "end":
                 room["endedAt"] = iso()
             result = self._project_state(state)["room"]
-            event = self._append(db, state, actor, f"clock.{action}", f"Exercise clock: {action}", result)
+            # The saved snapshot already contains the motion definitions.
+            # Keep repeated pause/resume entries in the event ledger compact.
+            payload = {key: value for key, value in result.items() if key != "map"}
+            payload["mapRevision"] = room["map"]["revision"]
+            event = self._append(db, state, actor, f"clock.{action}", f"Exercise clock: {action}", payload)
             return {"event": event, "result": result}
+
+    def update_map(self, auth, data):
+        """Apply one versioned map change under the same lock as ownership and closure."""
+        action, version, value = _map_input(data)
+        with self.transaction() as db:
+            state, actor = self._authorize(db, auth, {"controller"}, True)
+            room = state["room"]
+            picture = room["map"]
+            if version != picture["revision"]:
+                raise ExerciseError(409, "The map changed. Review the current picture before retrying")
+            elapsed = _elapsed(room)
+            picture["revision"] += 1
+            payload = {"atSeconds": elapsed, "revision": picture["revision"]}
+            if action in ("scenario", "reset"):
+                scenario = value or picture["scenario"]
+                previous = picture
+                picture = room["map"] = _new_map(room, scenario, previous["generation"] + 1,
+                                                 picture["revision"], elapsed)
+                picture.update(weather=previous["weather"], daylight=previous["daylight"])
+                summary = ("Scenario changed to " if action == "scenario" else "Map reset for ") + MAP_SCENARIOS[scenario]
+                payload.update(scenario=scenario, tracks=picture["tracks"])
+                payload["alert"] = _map_alert(picture, elapsed, "warning", summary + ". Review the new tracks.")
+            elif action == "add":
+                first = len(picture["tracks"])
+                if first + 3 > MAP_TRACK_LIMIT:
+                    raise ExerciseError(409, "The map has 60 tracks. Reset the map to start a new set")
+                if picture["feedHeld"]:
+                    raise ExerciseError(409, "Restore the track feed before adding tracks")
+                tracks = _map_tracks(room["id"], picture["generation"], first, 3)
+                picture["tracks"].extend(tracks)
+                payload["tracks"] = tracks
+                summary = "Three simulated tracks added"
+            elif action in ("weather", "daylight"):
+                picture[action] = value
+                payload[action] = value
+                summary = f"{action.capitalize()} changed to {value.lower()}"
+            elif action in ("alert", "hold"):
+                if action == "hold" and picture["feedHeld"]:
+                    raise ExerciseError(409, "The track feed is already held")
+                # Reserve room for a hold and the three scripted notices.
+                # Never remove an unacknowledged notice to fit a new one.
+                if len(picture["alerts"]) >= (24 if action == "alert" else 28):
+                    raise ExerciseError(409, "Acknowledge an open map alert before adding another")
+                if action == "hold":
+                    picture.update(feedHeld=True, heldAtSeconds=elapsed)
+                    summary = "Track feed held. Positions frozen"
+                    severity = "critical"
+                else:
+                    summary = "Training alert. Review the shared picture"
+                    severity = "warning"
+                payload["alert"] = _map_alert(picture, elapsed, severity, summary)
+            elif action == "restore":
+                if not picture["feedHeld"]:
+                    raise ExerciseError(409, "The track feed is already available")
+                frozen = picture["heldAtSeconds"]
+                # Keep the phase at restoration exactly equal to the held phase.
+                picture["epochSeconds"] = round(picture["epochSeconds"] + elapsed - frozen, 1)
+                picture.update(feedHeld=False, heldAtSeconds=None)
+                summary = "Track feed restored"
+            else:  # ack
+                alert = next((a for a in picture["alerts"] if a["id"] == value), None)
+                if alert is None:
+                    raise ExerciseError(409, "This map alert is no longer active")
+                picture["alerts"].remove(alert)
+                payload["acknowledged"] = value
+                summary = f"Map alert {value} acknowledged"
+            payload.update(generation=picture["generation"], epochSeconds=picture["epochSeconds"])
+            event = self._append(db, state, actor, "map." + action, summary, payload)
+            return {"event": event, "result": picture}
 
     def advance_scenario(self, auth):
         def change(state, actor):
@@ -575,7 +738,12 @@ class Store:
                 report = self._new_report(state, actor, {"title": title, "source": source, "text": text,
                           "observedAt": iso(utcnow() - timedelta(seconds=delay)), "lat": lat, "lon": lon,
                           "scenarioCheckpoint": step})
-            return {"checkpoint": step, "scriptElapsedSeconds": step * 60, "report": report,
+            notice = None
+            if step in MAP_CHECKPOINTS:
+                room = state["room"]
+                room["map"]["revision"] += 1
+                notice = _map_alert(room["map"], _elapsed(room), *MAP_CHECKPOINTS[step])
+            return {"checkpoint": step, "scriptElapsedSeconds": step * 60, "report": report, "mapAlert": notice,
                     "fictional": True, "note": "Instructor-paced checkpoint; scenario time is separate from the saved room clock."}
         return self.record(auth, "scenario.checkpoint", "Fictional coordination checkpoint published", None, change, {"controller"})
 

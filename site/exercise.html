@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="C-UAS C2 shared training rooms for fictional evidence review, team coordination and replay.">
+  <meta name="description" content="C-UAS C2 shared training rooms for synchronized map simulation, evidence review and replay.">
   <title>C-UAS C2</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="exercise.css?v=1.4.0">
-  <script src="exercise.js?v=1.4.0" defer></script>
+  <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="favicon.ico"><link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="exercise.css?v=1.5.0">
+  <script src="exercise.js?v=1.5.0" defer></script>
 </head>
 <body>
 <div id="exerciseApp">
@@ -55,10 +55,43 @@
         <div class="button-row"><button id="takExportButton" type="button" disabled>Export XML</button><button id="takSendButton" type="button" disabled>Send to server</button><button id="takDetailsButton" type="button" class="small">Details</button></div>
       </section>
     </aside>
-    <section class="map-panel" aria-label="Geographic context">
-      <div class="map-toolbar"><div><span class="eyebrow">GEOGRAPHIC CONTEXT</span><strong id="mapSelection">Fictional Washington-area exercise</strong></div><label>Map <select id="basemapSelect"><option value="imagery" selected>Terrain imagery</option><option value="tactical">Tactical</option></select></label></div>
+    <section class="map-panel" aria-label="Exercise maps">
+      <div id="simNotices" class="sim-row" hidden>
+        <button type="button" id="simAll" aria-label="View all shared alerts">0 alerts</button>
+        <span id="simAlertText" role="status"></span>
+        <button type="button" id="simAck" disabled>Acknowledge</button>
+      </div>
+      <section id="simPanel" aria-label="Shared simulation map" hidden>
+        <div class="sim-row">
+          <select id="simScenario" aria-label="Shared scenario" title="Change location and replace this set of tracks and alerts">
+            <option value="washington">Washington</option><option value="sandiego">San Diego</option><option value="miramar">Miramar</option><option value="elpaso">El Paso</option><option value="norfolk">Norfolk</option><option value="guam">Guam</option>
+          </select>
+          <select id="simWeather" aria-label="Shared weather"><option value="CLEAR">Clear</option><option value="WIND">Wind</option><option value="RAIN">Rain</option></select>
+          <select id="simDaylight" aria-label="Shared lighting"><option value="DAY">Day</option><option value="NIGHT">Night</option></select>
+          <span class="sim-space"></span>
+          <button type="button" id="simToEvidence" title="Show the separate Washington-area evidence locations">Report map</button>
+          <button type="button" id="simExpand" aria-pressed="false">Expand map</button>
+        </div>
+        <div class="sim-row">
+          <strong id="simStatus" class="sim-space"></strong>
+          <button type="button" id="simAdd">+3 tracks</button>
+          <button type="button" id="simHold">Hold feed</button>
+          <button type="button" id="simAlert">Add alert</button>
+          <button type="button" id="simReset" title="Replace all shared tracks and alerts in this location">Reset map</button>
+        </div>
+        <div class="sim-stage">
+          <iframe id="simFrame" title="Shared training map" referrerpolicy="no-referrer"></iframe>
+          <select id="simBase" aria-label="Personal basemap"><option value="TAC">Tactical</option><option value="SAT">Imagery</option></select>
+          <span id="simCredit" hidden>Imagery © Esri and its data providers</span>
+        </div>
+        <div class="sim-row sim-readout"><strong id="simCount"></strong><span id="simTrackInfo"></span></div>
+        <div id="simTracks" role="group" aria-label="Select a shared track"></div>
+      </section>
+      <div id="evidenceMap">
+      <div class="map-toolbar"><div><span class="eyebrow">GEOGRAPHIC CONTEXT</span><strong id="mapSelection">Fictional Washington-area exercise</strong></div><button id="simToMap" type="button" hidden>Shared map</button><label>Map <select id="basemapSelect"><option value="imagery" selected>Terrain imagery</option><option value="tactical">Tactical</option></select></label></div>
       <div class="map-surface"><canvas id="exerciseMap" tabindex="0" role="img" aria-label="Geographic context map. Drag or use arrow keys to pan. Plus and minus zoom. Select evidence from the inbox for accessible details."></canvas><div class="map-controls"><button id="zoomInButton" type="button" aria-label="Zoom in">+</button><button id="zoomOutButton" type="button" aria-label="Zoom out">−</button><button id="fitMapButton" type="button" aria-label="Center on reports">⌖</button></div><div class="map-notice">TRAINING REPORT LOCATIONS<br><span>Reported points, not validated tracks</span></div><div id="mapTileStatus" class="tile-status" hidden>Imagery unavailable. Select Tactical or retry your connection.</div><div class="map-bottom"><span id="mapCoordinate">38.8900° N · 77.0350° W</span><span id="mapScale">5 km</span></div></div>
       <div class="map-attribution"><span id="mapAttribution">Imagery © Esri and its data providers. Imagery is not an elevation model.</span><span>Drag to pan · Scroll to zoom</span></div>
+      </div>
       <section class="incident-summary"><div><span class="eyebrow">CURRENT CHECKPOINT</span><strong id="caseTitle">Shared evidence review</strong><p id="caseSummary">Review conflicting reports, record human decisions, and preserve the history available at each step.</p></div><div class="summary-numbers"><div><strong id="activeParticipantCount">0</strong><span>Participants</span></div><div><strong id="openRequestCount">0</strong><span>Unresolved requests</span></div></div></section>
     </section>
     <aside class="right-rail" aria-label="Selected evidence and history">

@@ -16,6 +16,7 @@ Usage:
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import re
 import sys
@@ -27,7 +28,12 @@ DEMO = ROOT / "cuas-cop-demo.html"
 SERVED = ROOT / "services" / "c2-core" / "app" / "static" / "cop.html"
 
 STAMP_RE = re.compile(r'(const COP_BUILD = ")[0-9a-f]{8}(";)')
-FAVICON = '<link rel="icon" href="data:,"></head><body>'
+
+
+def embedded_icon() -> str:
+    """The offline preview server provides HTML, JS and CSS routes only."""
+    data = base64.b64encode((ROOT / "site" / "favicon.svg").read_bytes()).decode("ascii")
+    return f'<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,{data}">'
 
 
 def read_lf(path: Path) -> str:
@@ -55,11 +61,11 @@ def strip_wrapper(full: str) -> str:
     assert lines[0] == "<!doctype html>", "unexpected source prologue"
     i = lines[1].index("<title>")
     title_line = lines[1][i:]
-    line3 = lines[2].replace(FAVICON, "")
+    line3 = lines[2].split('<link rel="icon"', 1)[0]
     body = "\n".join(lines[3:]).rstrip("\n")
     assert body.endswith("</body></html>"), "unexpected source epilogue"
     body = body[: -len("</body></html>")].rstrip("\n")
-    return title_line + "\n" + line3 + "\n" + body + "\n"
+    return title_line + "\n" + line3 + embedded_icon() + "\n" + body + "\n"
 
 
 def main() -> int:
@@ -67,7 +73,10 @@ def main() -> int:
     full = stamped_source()
     outputs = {SOURCE: full, DEMO: full, SERVED: strip_wrapper(full)}
     for asset in ("exercise.html", "exercise.js", "exercise.css"):
-        outputs[SERVED.parent / asset] = read_lf(ROOT / "site" / asset)
+        content = read_lf(ROOT / "site" / asset)
+        if asset == "exercise.html":
+            content = re.sub(r'<link rel="icon"[^\n]+', embedded_icon(), content, count=1)
+        outputs[SERVED.parent / asset] = content
     drift = [
         str(p.relative_to(ROOT))
         for p, want in outputs.items()
