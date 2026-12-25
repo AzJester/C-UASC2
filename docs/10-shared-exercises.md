@@ -1,18 +1,23 @@
-# Shared evidence and coordination exercises
+# Shared map, evidence and coordination exercises
 
-The Exercise room is a desktop workspace for a fictional incident shared by named
-participants. It preserves reports, corrections, review requests, acknowledgments,
-handover, and the evidence available at each event. It does not mount c2-core's
-sensor-tasking, engagement, or command endpoints.
+In v1.5.0, everyone in an exercise room sees the same fictional tracks, alerts,
+scenario and clock. The room records map changes alongside evidence, review
+requests and handovers. Use a desktop browser and fictional training data.
 
 ## Join a hosted room
 
-Open [C-UAS C2](https://cuas.insightfuldefense.com/) and select **Shared exercise room**.
+Open [C-UAS C2](https://cuas.insightfuldefense.com/) and select **Shared room**
+on the toolbar or **Shared exercise room** under **Session**.
 You can also [open the room directly](https://cuas.insightfuldefense.com/exercise.html).
-Create a room under a training name. Each **Invite** link belongs to a single
-reviewer or observer, works once and expires after one hour. Send links privately.
-Opening a link requires an explicit **Join exercise** action. A controller can
-offer responsibility to a reviewer. Observers have read-only access.
+
+1. Choose **Join / create**, enter the exercise and display names and select
+   **Create room**. You are the controller. The example shown before joining
+   is read-only.
+2. Select **Invite** for each reviewer or observer and send their link privately.
+   Each link works once for up to one hour.
+3. Have each participant open their own link and select **Join exercise**.
+   Check **Participants** to see who has joined. A reviewer can accept a
+   controller handover. Observers have read-only access.
 
 The public demo allows any visitor to create a separate room. Invite holders can
 see that room's history and export its contents. Display names are self-asserted.
@@ -24,9 +29,45 @@ Ending a room freezes edits. It remains available for review until expiry.
 **Live** means the server pushes a notification and the client reads the latest
 changes. **Polling** means that the app checks every two seconds while it
 reconnects. An offline client shows the last received record and disables edits.
-The clock, reports, assigned work, handovers and history are shared. Each
-participant controls their own map view and audio. The separate solo simulation
-does not broadcast its map, local review or instructor controls into the room.
+
+## Run a shared map exercise
+
+The controller can set up the map before starting the clock. Try the following
+sequence with another participant watching from a second browser.
+
+1. Check that both maps open on Washington with the same nine track IDs.
+   Choose **Start exercise** to move them. **Pause** stops the clock and
+   motion together. **Resume** restarts the clock.
+2. Choose a scenario, weather and lighting. Everyone sees the changes. The
+   location choices are Washington, San Diego, Miramar, El Paso, Norfolk and
+   Guam. Weather and lighting are visual settings.
+3. Select **+3 tracks**. The room adds three simulated tracks, up to 60 in
+   total. Select a track to inspect it on your own screen.
+4. While the clock runs, select **Hold feed**. All positions freeze and a
+   critical alert appears. The clock continues. **Restore feed** resumes
+   from the held positions and allows more tracks to be added.
+5. Select **Add alert** to prompt a review. Open the alert count to see the
+   queue. Critical alerts appear first, newest first within each priority.
+   **Acknowledge** clears the displayed alert for everyone and records
+   who acknowledged it. Restoring the feed leaves the hold alert available
+   for acknowledgment. Map acknowledgments are separate from report reviews.
+6. Use **Reset map** to start a fresh set of tracks in the current location.
+   Resetting or changing location replaces the tracks and active alerts,
+   releases a feed hold and posts one new alert. The clock, weather, lighting,
+   reports, checkpoint progress and history are preserved.
+
+**Personal views.** Use **Expand map** for more space and **Restore layout**
+to bring the side panels back. Camera position, zoom,
+track selection, basemap and audio are personal. Choose **Tactical** if
+**Imagery** tiles are unavailable. Select **Report map** to see the fictional
+Washington-area case locations. **Shared map** returns to the simulation.
+Switching views leaves the exercise running for everyone.
+
+**Training limits.** The map animates synthetic paths from the room clock.
+It receives no operational feeds and offers no sensor tasking or engagement
+commands. The scripted evidence case stays in Washington whichever scenario
+you choose. Its report markers are independent of the moving tracks.
+The separate solo simulator keeps its own run, controls and local records.
 
 Choose **Voice off** to enable prerecorded US English cues in the shared room.
 On the solo map, use **Demo audio**. Voices start off. The recordings contain
@@ -36,7 +77,7 @@ retention and release instructions.
 
 ## Start a local pilot
 
-From the repository root, use Python 3.11 or later:
+Run these commands from the repository root with Python 3.11 or later.
 
 ```powershell
 python -m venv .venv
@@ -47,24 +88,26 @@ python -m venv .venv
 Open `http://127.0.0.1:8787/exercise.html`. Create a room with an exercise name and
 your participant name. Invite a reviewer or observer using the Invite control.
 Invitation links are single-use and have an expiry. A participant receives a
-room-scoped bearer session; the service stores token hashes, not readable tokens.
+room-scoped bearer session. The service stores token hashes.
 Participant sessions live in browser session storage so two tabs can hold
 different exercise identities. This is invitation-based exercise authentication,
 not proof of a person's organizational identity or an accredited identity system.
 
 The default database is `work/exercise.sqlite3`. Room records survive browser
-refresh and service restart. Back up that database when the service is stopped;
-do not publish it in the repository. Session expiry is independent of saved rooms.
+refresh and service restart. Back up that database when the service is stopped.
+Keep it outside the repository. Session expiry is independent of saved rooms.
 
 For Linux or macOS, the corresponding executable is `.venv/bin/python`.
 The service uses the existing local hardware and has no mandatory hosted-service
 subscription. Setup, maintenance, backups, and any optional cloud hosting remain
 the deployment owner's responsibility.
 
-## Desktop exercise walkthrough
+## Review evidence and hand over control
 
-1. Create a room and invite a reviewer in a second tab or browser.
-2. Start the clock. Advance the fictional case checkpoint or add a training report.
+1. With a reviewer in the room, switch to **Report map**.
+2. Choose **Next case checkpoint** or add a training report. Checkpoints for
+   conflicting accounts, delayed delivery and pending coordination also
+   publish alerts on the shared map.
 3. Inspect the report's source, observed time, receipt time, original text, and
    optional text attachment. Report marker coordinates provide map context only.
 4. Assign a review to the named reviewer. The reviewer acknowledges the report
@@ -76,8 +119,10 @@ the deployment owner's responsibility.
 6. Pause or disconnect a participant. Reconnect and reconcile to the saved room.
 7. Offer a controller handover. The recipient can accept or decline. The owner
    can withdraw an unanswered offer and choose a replacement.
-8. Review a historical event snapshot, return to the current incident, and export
-   the final record. Ended rooms preserve unresolved requests and become read-only.
+8. Open **Review history** and inspect a past map change. Choose **Return to
+   current incident**. The controller can now select **End** to freeze the room.
+   Select **Export record** to save the map, evidence and event history.
+   Ended rooms preserve unresolved requests and become read-only.
 
 The exercise clock measures elapsed room time. The scripted checkpoint's narrative
 time is separate, so advancing a five-minute case does not invent five minutes of
@@ -90,6 +135,26 @@ The routes below use the `/api/exercise` prefix. Refresh the room client when
 upgrading the service. Stop the service and back up the database before upgrade.
 The new service reads legacy JSON snapshots alongside compressed checkpoints.
 Earlier versions cannot read the new rows. To roll back, restore the backup.
+
+### Map changes
+
+Read `room.map` from `GET /state`. Only the current controller can call
+`POST /map`. Send `action`, the positive integer `expectedRevision` from
+`room.map.revision` and the indicated `value` when required.
+
+| Action | Required value |
+| --- | --- |
+| `scenario` | `washington`, `sandiego`, `miramar`, `elpaso`, `norfolk` or `guam` |
+| `weather` | `CLEAR`, `WIND` or `RAIN` |
+| `daylight` | `DAY` or `NIGHT` |
+| `ack` | An active alert ID from `room.map.alerts` |
+| `add`, `alert`, `hold`, `restore`, `reset` | Omit `value` |
+
+Each successful action increments the map revision and writes a `map.<action>`
+event. Checkpoints that add an alert also increment the revision. A stale
+revision or closed room returns 409. Read the latest state and check what
+changed before retrying. Reviewers and observers receive 403. Invalid fields,
+including client-supplied tracks or alert text, return 422.
 
 ### Review revisions
 
@@ -124,7 +189,8 @@ The event log records every transition. Only acceptance changes ownership.
 
 Use `GET /state` to initialize the room and `GET /state?after={latestSeq}`
 for subsequent refreshes. A valid cursor returns only newer events and changed
-entities, plus the clock, participant, capacity and sequence. Merge entities by
+entities, plus the room with its map and clock, participant, capacity and
+sequence. Replace the room from the response. Merge other entities by
 stable ID and use the returned sequence as the next cursor. Event numbers may
 skip when other rooms are active. Re-fetch a full snapshot if the cursor,
 event count or participant does not match. An unknown cursor automatically
@@ -146,6 +212,8 @@ A warning appears at 10% remaining in either budget. Legacy rooms already
 over these reservations can finish outstanding transitions and close, even if
 the terminal records exceed the former room budget. End and export the room
 before starting another. The client retains unresolved review requests.
+At 24 open map alerts, acknowledge an alert before using **Add alert** again.
+The room reserves extra space for feed holds and scripted notices.
 
 ## Optional local TAK connection
 
@@ -160,7 +228,7 @@ Keep downloaded packages and generated credentials outside the checkout, or in
 the ignored `work/` directory. Never commit a connection package, database, or
 participant invitation.
 
-For a supplied TAK connection package, inspect its configuration metadata first:
+For a supplied TAK connection package, inspect its configuration metadata first.
 
 ```powershell
 .venv\Scripts\python scripts/configure_exercise_tak.py --package C:\private\connection.zip --inspect
@@ -192,7 +260,7 @@ successful TLS write from a verified WinTAK receipt. A complete interoperability
 test must inspect the actual authorized client and confirm the intended marker,
 source information, timestamp, and stale behavior.
 
-Source references:
+### TAK references
 
 - [TAK product descriptions](https://tak.gov/products.com)
 - [TAK Server source](https://github.com/TAK-Product-Center/Server)

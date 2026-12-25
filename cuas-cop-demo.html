@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>C-UAS C2</title>
-<meta name="description" content="C-UAS C2 training simulator. Explore the common operating picture, practice evidence review or invite participants to a shared exercise."><link rel="icon" href="data:,"></head><body>
+<meta name="description" content="C-UAS C2 training simulator. Explore the common operating picture, practice evidence review or invite participants to a shared exercise."><link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="favicon.ico"><link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"></head><body>
 <style>
   :root {
     color-scheme: dark;
@@ -1176,6 +1176,13 @@
   .desk .local-recovery summary {cursor:pointer;color:#8adeff;padding:5px 0;}
   #reviewBody .review-table-wrap {scrollbar-width:auto;}
   #reviewBody summary {cursor:pointer;color:#a8d8ef;margin:6px 0;}
+  .room-plot #cuas, .room-plot #cuas > .main, .room-plot .plotwrap {
+    display:block!important; position:absolute!important; inset:0; width:100%!important; height:100%!important;
+    transform:none!important; min-height:0!important; min-width:0!important; border:none!important;
+  }
+  .room-plot #cuas > :not(.main), .room-plot #cuas > .main > :not(.plotwrap),
+  .room-plot .plotwrap > :is(.legend,.hint,.topstack,.fedhud,.map-mode-badge) {display:none!important;}
+  .room-plot .map-recenter {top:8px; right:8px; font-size:9px; padding:6px;}
 </style>
 
 <div id="cuas" data-workspace="COP">
@@ -1185,7 +1192,7 @@
     <div class="brand">
       <b>C-UAS C2</b>
       <button type="button" id="sessionBtn" title="Session modes, local records and notes">Session · Observe</button>
-      <span class="app-version" id="appVersion" title="Application release and content-build identifier">v1.4.0</span>
+      <span class="app-version" id="appVersion" title="Application release and content-build identifier">v1.5.0</span>
       <div id="missionSummary" class="mission-summary" aria-label="Scenario and simulation clock"></div>
     </div>
     <div class="stat-group">
@@ -1716,7 +1723,7 @@
     <button data-session="practice"><strong>Practice an evidence review</strong>Five minutes of conflicting reports, corrections and coordination.</button>
     <button data-session="brief"><strong>Guided briefing</strong>Choose a scripted demonstration and duration.</button>
     <button data-session="instructor"><strong>Instructor workspace</strong>Inspect scripted facts and export an instructor record.</button>
-    <button data-session="room"><strong>Shared exercise room ↗</strong>Create a room or join by invitation in a new tab. This run stays here.</button>
+    <button data-session="room"><strong>Shared exercise room ↗</strong>Share a live simulation map, alerts and evidence. Create a room or join by invitation.</button>
     <button data-session="tour"><strong>Take the tour</strong>See controls while the simulation clock is paused.</button>
   </div>
   <section id="reviewNotesBox" hidden>
@@ -1753,6 +1760,7 @@
 (() => {
   "use strict";
 
+  const roomPlot = window.parent !== window && new URLSearchParams(location.search).get("roomMap") === "1";
   // ---- doctrinal + policy constants (mirror services/c2-core authority.py) ----
   const COLORS = {
     HOSTILE: "#ff4256", FRIEND: "#3da5ff", SUSPECT: "#ffb02e",
@@ -3108,8 +3116,8 @@
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
   const randi = (a, b) => a + Math.floor(rand() * (b - a + 1));
-  const COP_VERSION = "1.4.0";    // human-readable application release
-  const COP_BUILD = "6466b1e5";   // stamped by scripts/build_cop.py (content hash)
+  const COP_VERSION = "1.5.0";    // human-readable application release
+  const COP_BUILD = "c458a0d9";   // stamped by scripts/build_cop.py (content hash)
   $("appVersion").textContent = `v${COP_VERSION} · ${COP_BUILD}`;
   const IDENT_CODE = { HOSTILE: 0, SUSPECT: 1, FRIEND: 2, ASSUMED_FRIEND: 2, UNKNOWN: 3, NEUTRAL: 4 };
   const IDENT_COLOR = ["#ff4256", "#ffb02e", "#3da5ff", "#9aa7b5", "#46c66e"];
@@ -4409,7 +4417,10 @@
     canvas.width = w * dpr; canvas.height = h * dpr;
     canvas.style.width = w + "px"; canvas.style.height = h + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const baseScale = Math.max(0.001, (Math.min(w, h) / 2 - 28) / aoRadius());
+    // Room tracks stay within 0.8 display radii. Fit their full paths even
+    // in a short split view, leaving enough room for the identity marks.
+    const fit = roomPlot ? (Math.min(w,h) / 2 - 16) / .8 : Math.min(w,h) / 2 - 28;
+    const baseScale = Math.max(0.001, fit / aoRadius());
     VIEW = { w, h, cx: w / 2, cy: h / 2, baseScale, scale: baseScale * clamp(S.mapView.zoom || 1, 0.7, 6), dpr };
     updateMapControls();
   }
@@ -4796,7 +4807,7 @@
     if (S.basemap === "SAT") {
       ctx.fillStyle = "#0a0d12"; ctx.fillRect(0, 0, w, h);
       const imageryTiles = drawSatellite(), unavailable = imageryTiles < 0;
-      if (unavailable && !satDead) logEvent("INFO", "INFO", "Terrain imagery unavailable; retry or select tactical manually");
+      if (unavailable && !satDead && !roomPlot) logEvent("INFO", "INFO", "Terrain imagery unavailable; retry or select tactical manually");
       satDead = unavailable;
       if (imageryStatus.hidden === unavailable) imageryStatus.hidden = !unavailable;
       if (imageryTiles > 0) {
@@ -4863,7 +4874,7 @@
       ctx.fillStyle = "#0d1410"; ctx.fillRect(0, 0, w, h);
       drawContours();
       ctx.fillStyle = "rgba(155,190,165,0.45)"; ctx.font = "10px " + MONO; ctx.textAlign = "center";
-      ctx.fillText("MCAS MIRAMAR \u00B7 INLAND SAN DIEGO", w / 2, h - 26);
+      ctx.fillText(SCN.label.toUpperCase(), w / 2, h - 26);
     } else {
       // coast: water to the WEST, coastline anchored in the meters frame so
       // the Navy ship offshore stays in the water at any window size/aspect. The
@@ -6694,6 +6705,7 @@
       }
       return;
     }
+    if (roomPlot) return;
     canvas.style.cursor = transportNodeHit(p.x, p.y) || systemNodeHit(p.x, p.y) ? "pointer" : "";
   });
   function finishMapPan(ev) {
@@ -6725,6 +6737,7 @@
   }, { passive: false });
   canvas.addEventListener("click", (ev) => {
     if (S.mapView.suppressClick) return;
+    if (roomPlot) return;
     // Inspecting the map leaves the briefing timer unchanged.
     const { x: px, y: py } = plotEventPoint(ev);
     if (transportNodeHit(px, py)) {
@@ -7696,7 +7709,7 @@
   $("auditDone").onclick = hideAuditHistory;
   $("auditBack").addEventListener("click", (e) => { if (e.target === $("auditBack")) hideAuditHistory(); });
   document.addEventListener("keydown", (e) => {
-    if ($("desk").open || $("leaveReview").open) return;
+    if (roomPlot || $("desk").open || $("leaveReview").open) return;
     if (trapModalFocus(e)) return;
     if (e.key === "Escape") {
       if (_tourEl) endTour();
@@ -8248,6 +8261,155 @@
     _tourStep = 0; showTourStep();
   }
 
+  // Shared training projection. Only the room service chooses the paths and
+  // advances time. A viewer never starts the solo simulation or polls c2-core.
+  function sampleSharedTrack(path, seconds, radius) {
+    const theta = path.phase + 2 * Math.PI * seconds / path.period;
+    const x = (path.x + path.rx * Math.cos(theta)) * radius;
+    const y = (path.y + path.ry * Math.sin(theta)) * radius;
+    return {x, y, heading: Math.atan2(path.ry * Math.cos(theta), -path.rx * Math.sin(theta))};
+  }
+  function drawRoomGrid() {
+    // Choose one readable spacing for a small panel and a zoomed-in map.
+    const {w,h,scale} = VIEW;
+    const meters = [100,200,500,1000,2000,5000,10000,20000,50000].find(m => m * scale >= 36) || 50000;
+    const step = meters * scale;
+    ctx.save();
+    ctx.strokeStyle = "rgba(119,177,207,.11)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = sx(0) % step; x < w; x += step) { ctx.moveTo(x,0); ctx.lineTo(x,h); }
+    for (let y = sy(0) % step; y < h; y += step) { ctx.moveTo(0,y); ctx.lineTo(w,y); }
+    ctx.stroke();
+    ctx.strokeStyle = "#8ba9bf"; ctx.fillStyle = "#b5cfe1";
+    ctx.font = "10px " + MONO; ctx.textAlign = "center";
+    ctx.fillText(meters < 1000 ? meters + " m" : meters/1000 + " km", w-14-step/2, h-18);
+    ctx.beginPath(); ctx.moveTo(w-14-step,h-14); ctx.lineTo(w-14-step,h-10);
+    ctx.lineTo(w-14,h-10); ctx.lineTo(w-14,h-14); ctx.stroke();
+    ctx.restore();
+  }
+  function bootSharedPlot() {
+    document.body.classList.add("room-plot");
+    S.paused = true;
+    S.basemap = "TAC";
+    S.view = "ALL";
+    let generation = null, latest = null;
+    const choose = id => window.frameElement?.dispatchEvent(new CustomEvent("picktrack", {detail:id}));
+    canvas.setAttribute("aria-label", "Shared fictional track map. Pan with the arrow keys or drag. Use plus and minus to zoom.");
+    canvas.tabIndex = 0;
+    $("plotAccessNote").textContent = "Use the track buttons below the map to select a contact.";
+    $("btnRecenterMap").onclick = () => resetMapView(false);
+    $("btnChooseTactical").onclick = () => {
+      window.frameElement?.dispatchEvent(new CustomEvent("localtactical"));
+    };
+    $("btnRetryImagery").onclick = () => { imageryGeneration++; tileCache.clear(); satDead = false; };
+    canvas.addEventListener("keydown", e => {
+      if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","+","=","-","0"].includes(e.key)) return;
+      e.preventDefault();
+      if (e.key === "0") resetMapView(false);
+      else if (e.key.startsWith("Arrow")) {
+        S.mapView.centerX += ((e.key === "ArrowRight") - (e.key === "ArrowLeft")) * 40 / VIEW.scale;
+        S.mapView.centerY += ((e.key === "ArrowUp") - (e.key === "ArrowDown")) * 40 / VIEW.scale;
+      } else S.mapView.zoom = clamp(S.mapView.zoom * (e.key === "-" ? .8 : 1.25), .7, 6);
+      _labelSlots.clear(); resize();
+    });
+    canvas.addEventListener("click", e => {
+      if (S.mapView.suppressClick) return;
+      const point = plotEventPoint(e);
+      let found = null, distance = 18;
+      for (const [id,t] of S.tracks) {
+        const d = dist(point.x, point.y, sx(t.observation.x), sy(t.observation.y));
+        if (d < distance) { found = id; distance = d; }
+      }
+      choose(found);
+    });
+    new ResizeObserver(resize).observe(canvas.parentElement);
+    resize();
+
+    // Preserve the COP basemaps, labels, trails, identity marks and camera.
+    // Incoming data is a room projection with no membership or session secrets.
+    window.sharedPlot = function(map, seconds, selected, base, roomId) {
+      const key = roomId + "/" + map.scenario + "/" + map.generation;
+      if (key !== generation) {
+        if (!Object.hasOwn(SCENARIOS, map.scenario)) return [];
+        generation = key;
+        SCN = SCENARIOS[map.scenario]; S.scenario = SCN.id; ASSET = SCN.asset;
+        S.tracks.clear(); resetMapView(false);
+      }
+      if (VIEW.w !== canvas.parentElement.clientWidth || VIEW.h !== canvas.parentElement.clientHeight) resize();
+      const {w,h,scale} = VIEW;
+      if (!w || !h) return [];
+      S.basemap = base === "SAT" ? "SAT" : "TAC";
+      S.selected = selected;
+      S.wx = map.weather; S.tod = map.daylight;
+      const phaseTime = Math.max(0,(map.heldAtSeconds ?? seconds) - map.epochSeconds);
+      const radius = aoRadius();
+      const rows = [];
+      S.tracks.clear();
+      for (const path of map.tracks) {
+        const sample = sampleSharedTrack(path, phaseTime, radius);
+        const track = {trackId:path.id,identity:path.identity,observation:sample,trail:[]};
+        for(let i=12;i>0;i--) {
+          if (phaseTime >= i * 0.65) track.trail.push(sampleSharedTrack(path,phaseTime - i * 0.65,radius));
+        }
+        S.tracks.set(path.id,track);
+        rows.push({id:path.id,x:Math.round(sample.x),y:Math.round(sample.y)});
+      }
+      ctx.clearRect(0,0,w,h);
+      _labelRects = [];
+      drawTerrain();
+      if (map.daylight === "NIGHT" || map.weather !== "CLEAR") {
+        ctx.fillStyle = map.daylight === "NIGHT" ? "rgba(0,4,24,.48)" :
+          map.weather === "RAIN" ? "rgba(82,118,147,.15)" : "rgba(151,129,64,.1)";
+        ctx.fillRect(0,0,w,h);
+      }
+      drawRoomGrid();
+      const cx = sx(0), cy = sy(0);
+      ctx.save();
+      ctx.lineWidth = 1; ctx.setLineDash([4,6]); ctx.strokeStyle = "rgba(117,198,234,.32)";
+      for (const r of aoRings()) {
+        ctx.beginPath(); ctx.arc(cx,cy,r * scale,0,Math.PI*2); ctx.stroke();
+      }
+      ctx.restore();
+      ctx.fillStyle = "#87acbe"; ctx.fillRect(cx-2,cy-2,4,4);
+      if (h > 440) placeLabel(ASSET.name,cx,cy+15,"#a2baca","10px "+MONO);
+      if (latest !== map.revision) { _labelSlots.clear(); latest = map.revision; }
+      for (const track of S.tracks.values()) drawTrail(track);
+      const paint = path => {
+        const track = S.tracks.get(path.id);
+        const p = track.observation, x = sx(p.x), y = sy(p.y);
+        const active = path.id === selected, color = COLORS[path.identity] || COLORS.UNKNOWN;
+        if (x < -10 || x > w + 10 || y < -10 || y > h + 10) return;
+        ctx.save();
+        ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2;
+        drawIdentityMark(path.identity, x, y, active ? 8 : 6);
+        if (map.feedHeld) ctx.fillRect(x-4,y+10,8,2);
+        else {
+          ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(x,y);
+          ctx.lineTo(x+Math.cos(p.heading)*15,y-Math.sin(p.heading)*15); ctx.stroke();
+        }
+        if (active) {
+          ctx.beginPath(); ctx.arc(x,y,14,0,Math.PI*2);
+          ctx.strokeStyle="#f3fdff"; ctx.lineWidth=1.5; ctx.stroke();
+        }
+        if (active || map.tracks.length <= 18 || S.mapView.zoom > 1.65) {
+          const text = active ? path.label + " · " + path.altMeters + " m" : path.id.slice(-2);
+          placeLabel(text, x+12, y-7,active ? "#ffffff" : "#d6ecfa",
+                     (active ? "bold 12px " : "11px ") + MONO,"left","track:"+path.id);
+        }
+        ctx.restore();
+      };
+      for (const path of map.tracks) if (path.id !== selected) paint(path);
+      const focus = map.tracks.find(t => t.id === selected);
+      if (focus) paint(focus);
+      if (canvas.dataset.revision !== String(map.revision) || canvas.dataset.scenario !== map.scenario) {
+        Object.assign(canvas.dataset, {scenario:map.scenario, revision:map.revision,
+                                      generation:map.generation, tracks:rows.length});
+      }
+      return rows;
+    };
+  }
+
   // ---- main loops ----
   let lastT = perf();
   let fpsFrames = 0, fpsT = perf();
@@ -8267,6 +8429,7 @@
 
   // ---- boot ----
   async function boot() {
+    if (roomPlot) return bootSharedPlot();
     configureSplitRails();
     bindReviewControls();
     bindSession();

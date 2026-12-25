@@ -234,6 +234,18 @@ def create_app(db_path: str | Path | None = None, setup_token: str | None = None
             return JSONResponse({"detail": "Exercise workspace file is unavailable"}, 404)
         return FileResponse(path)
 
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon_ico():
+        return static_file("favicon.ico")
+
+    @app.get("/favicon.svg", include_in_schema=False)
+    def favicon_svg():
+        return static_file("favicon.svg")
+
+    @app.get("/apple-touch-icon.png", include_in_schema=False)
+    def touch_icon():
+        return static_file("apple-touch-icon.png")
+
     @app.get("/exercise.html")
     def exercise_html():
         return static_file("exercise.html")
@@ -313,6 +325,10 @@ def create_app(db_path: str | Path | None = None, setup_token: str | None = None
     @app.post(API + "/clock")
     def clock(body: Clock, request: Request):
         return store.clock(auth(request), body.action)
+
+    @app.post(API + "/map")
+    def map_change(body: dict, request: Request):
+        return store.update_map(auth(request), body)
 
     @app.post(API + "/scenario/advance")
     def advance(body: Empty, request: Request):

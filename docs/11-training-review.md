@@ -1,8 +1,18 @@
-# Simulation training and review in version 1.3
+# Simulation training and review in v1.5.0
 
-The [public workstation](https://cuas.insightfuldefense.com/) starts paused. Session opens the mode chooser. It also contains recovery, export, and dated notes for final records. The standalone map is a fictional local simulation. Version 1.4 adds a separate [shared room](10-shared-exercises.md) with networked collaboration.
+Open the [public workstation](https://cuas.insightfuldefense.com/) for a solo run or [create a shared room](https://cuas.insightfuldefense.com/exercise.html) to work with other participants. The solo map starts paused. **Session** opens the mode chooser, local recovery, export and dated notes for final records. Joining a room keeps the solo run separate.
 
-## Try a five-minute review
+## Check the shared map with a partner
+
+1. Select **Join / create** and **Create room**. Use **Invite** to send a reviewer their own link. Have them select **Join exercise** on another computer.
+2. Choose **Start exercise**, select Guam and use **+3 tracks**. Compare the track count and selected track ID on both screens. The reviewer can choose **Expand map**, change basemap or move the camera independently.
+3. Select **Hold feed**. Compare positions while the clock continues. Choose **Restore feed**, then **Acknowledge** the hold alert. Use **Add alert** to practice clearing a shared notice. Only the controller can make these changes.
+4. Open **Report map** to check Washington-area evidence, then **Shared map** to return. The case locations remain fixed as the scenario changes. The moving tracks follow synthetic paths and do not corroborate reports.
+5. Select **Reset map**. Check **Review history** to compare track IDs before and after the reset. **Return to current incident** restores the latest picture. Select **End** and **Export record** to keep the final map and the event history.
+
+The [participant guide](10-shared-exercises.md) covers room limits, controller handover and reconnects. The solo exercise below uses a separate clock and browser-local records.
+
+## Try a five-minute solo review
 
 1. Choose **Practice an evidence review**. Leave Remote ID, flight plans, and multiple sources selected. Enable **Two desks** to practice ownership transfer. Clear all modules to use the earlier four-report exercise.
 2. Start the exercise. It has a separate clock. The map stays paused. Move to 01:00 and read the conflicting accounts. Compare the age of each observation with its receipt age. Record a reason for your decision.
@@ -44,7 +54,9 @@ The [public workstation](https://cuas.insightfuldefense.com/) starts paused. Ses
 
 ## Retention and deployment
 
-Saved snapshots are local to this browser and origin. Automatic saves are opt-in per run. The app removes expired copies on the next storage scan after 24 hours. Clear copies before leaving a shared workstation. A saved practice case from the same build can resume paused under a linked ID. Other snapshots can be downloaded. An exported file is a review record, not an executable save of the map, in-flight callbacks or briefing. Keep the original for comparison.
+Hosted rooms expire 24 hours after creation. Use **Export record** before expiry. Reloading the same tab can restore the participant session. Hand over control before leaving the only controller tab.
+
+Solo snapshots are local to this browser and origin. Automatic saves are opt-in per run. The app removes expired copies on the next storage scan after 24 hours. Clear copies before leaving a shared workstation. A saved practice case from the same build can resume paused under a linked ID. Other snapshots can be downloaded. An exported file is a review record, not an executable save of the map, in-flight callbacks or briefing. Keep the original for comparison.
 
 Standalone training has presentation roles. Anyone with access to the static application can inspect its scripts or open instructor mode. For assessed work, use access-controlled service sessions and server-side records. Do not use sensitive or operational data.
 

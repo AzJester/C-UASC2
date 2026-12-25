@@ -55,6 +55,8 @@ def dispatch(store, method, path, query, body, token):
             return store.invite(member, item["name"], item["role"]), 201
         if path == "/clock":
             return store.clock(member, checked("Clock", body)["action"]), 200
+        if path == "/map":
+            return store.update_map(member, body), 200
         if path == "/scenario/advance":
             checked("Empty", body)
             return store.advance_scenario(member), 200
