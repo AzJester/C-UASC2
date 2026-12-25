@@ -1,0 +1,11 @@
+{
+  "main_module": "worker.py",
+  "compatibility_date": "2026-03-20",
+  "compatibility_flags": ["python_workers"],
+  "bindings": [
+    {"type": "durable_object_namespace", "name": "ROOMS", "class_name": "ExerciseRoom"},
+    {"type": "ratelimit", "name": "CREATE_LIMIT", "namespace_id": "984761", "simple": {"limit": 6, "period": 60}},
+    {"type": "ratelimit", "name": "REQUEST_LIMIT", "namespace_id": "984762", "simple": {"limit": 240, "period": 60}}
+  ],
+  "observability": {"enabled": false}
+}

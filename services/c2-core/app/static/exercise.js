@@ -2,7 +2,10 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const API = '/api/exercise';
+  // Only the published workstation sends exercise data off-origin. Local
+  // FastAPI, offline previews and other copies never connect to hosted rooms.
+  const published = location.origin === 'https://cuas.insightfuldefense.com';
+  const API = (published ? 'https://cuas-c2-exercise.shane0372.workers.dev' : '') + '/api/exercise';
   const SESSION_KEY = 'cuas.exercise.session.v1';
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const dateMs = value => value == null || value === '' ? NaN : typeof value === 'number' ? (value < 1e12 ? value * 1000 : value) : Date.parse(value);
@@ -21,6 +24,9 @@
   let state = null, currentState = null, session = null, health = null, healthChecked = false, selectedId = null;
   let online = false, historical = false, fetching = false, refreshDone = Promise.resolve(), lastSync = 0, stateReceived = 0, tak = null;
   let dialogHandler = null, dialogReturnFocus = null, busy = false, toastTimer = null, pendingInvite = '';
+  let socket = null, live = false, retry = null, handshake = null, reconnects = 0, invalidated = false;
+  let suspended = false, expired = false, submitting = false;
+  const hosted = () => published || health?.hosted;
   try { session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); } catch (_) { /* An unavailable local session is not a connected session. */ }
   const controller = () => state?.participant?.role === 'controller';
   const canWrite = () => Boolean(session?.token && online && !historical && !busy && state?.room?.status !== 'ended');
@@ -48,11 +54,102 @@
     toastTimer = setTimeout(() => show('toast', false), error ? 10000 : 6500);
   }
   const reviewDrafts = new Map();
+  // Only pre-recorded, generic cues. Text, names and identifiers never
+  // become audio or leave the room for narration.
+  const cues = new Map([
+    ['participant.joined','joined'], ['clock.start','running'], ['clock.resume','running'],
+    ['clock.pause','paused'], ['report.created','report'], ['report.corrected','report'],
+    ['request.created','assigned'], ['request.acknowledged','acknowledged'],
+    ['request.resolved','resolved'], ['handover.offered','offered'],
+    ['handover.accepted','accepted'], ['clock.end','ended']
+  ]);
+  let voice = null;
+  function muteVoice() {
+    const previous = voice;
+    voice = null;
+    if (previous) previous.pause();
+    $('voiceButton').setAttribute('aria-pressed','false');
+    setText('voiceButton','Voice off');
+  }
+  async function playCue(name) {
+    const player = voice;
+    if (!player || !player.paused || !name) return;
+    try {
+      player.src = './audio/' + name + '.mp3';
+      await player.play();
+    } catch (_) {
+      if (player !== voice) return;
+      muteVoice();
+      toast('Spoken cues are unavailable. Follow the incident ledger for updates.',true);
+    }
+  }
+  $('voiceButton').onclick = () => {
+    if (voice) { muteVoice(); return; }
+    if (!hosted() || !session || !online || historical) return;
+    voice = new Audio();
+    $('voiceButton').setAttribute('aria-pressed','true');
+    setText('voiceButton','Voice on');
+    playCue('ready');
+  };
+  function announceLatest(delta) {
+    const event = delta.events.at(-1);
+    if (!voice || !event || historical || document.hidden) return;
+    const age = dateMs(delta.serverTime) - dateMs(event.at);
+    if (!(age >= 0 && age <= 5000)) return;
+    playCue(event.type === 'scenario.checkpoint' && event.payload?.report ? 'report' : cues.get(event.type));
+  }
   function saveSession(value) {
-    if (session?.token !== value?.token) { reviewDrafts.clear(); currentState = null; tak = null; lastSync = 0; }
+    if (session?.token !== value?.token) {
+      stopLive(); muteVoice();
+      reviewDrafts.clear();
+      currentState = null; tak = null; lastSync = 0; selectedId = null;
+      online = false; expired = false; historical = false; reconnects = 0;
+      $('reportSearch').value = '';
+      show('replayBanner',false);
+      state = value ? waitingState(value) : previewState();
+    }
     session = value;
     try { if (value) sessionStorage.setItem(SESSION_KEY, JSON.stringify(value)); else sessionStorage.removeItem(SESSION_KEY); }
     catch (_) { toast('This browser cannot retain the session in this tab. Keep the page open.', true); }
+    render();
+  }
+  function stopLive() {
+    clearTimeout(handshake); clearTimeout(retry); retry = null;
+    const old = socket;
+    socket = null; live = false; invalidated = false;
+    if (old) old.close();
+  }
+  function connectLive() {
+    if (!session?.token || expired || suspended || socket || retry || health?.realtime !== 'websocket') return;
+    if (!window.WebSocket || !API.startsWith('https://')) return;
+    // Never put the session credential into a URL or a retry/error message.
+    let client;
+    const reconnect = () => {
+      const delay = Math.min(30000, 1000 * 2 ** Math.min(5, reconnects++));
+      retry = setTimeout(() => { retry = null; connectLive(); }, delay + Math.random() * 500);
+    };
+    try {
+      client = new WebSocket(API.replace(/^https:/,'wss:') + '/live', ['cuas-v1', 'session.' + session.token]);
+    } catch (_) { reconnect(); return; }
+    socket = client;
+    // A proxy can accept the upgrade and never forward notifications.
+    handshake = setTimeout(() => { if (socket === client && !live) client.close(); }, 8000);
+    client.onmessage = ({data}) => {
+      if (client !== socket || (data !== 'ready' && data !== 'changed')) return;
+      clearTimeout(handshake);
+      live = true; reconnects = 0;
+      // Notifications contain no room data. Fetch the authenticated delta.
+      // Coalesce bursts, retaining a final read if the first is still in flight.
+      if (fetching) invalidated = true;
+      else refresh();
+    };
+    client.onclose = () => {
+      if (client !== socket) return;
+      clearTimeout(handshake);
+      socket = null; live = false; updateAges();
+      reconnect();
+      refresh();
+    };
   }
   async function api(path, {method='GET', body, setupKey, raw=false, authenticated=true, timeout=10000} = {}) {
     const abort = new AbortController(); const timer = setTimeout(() => abort.abort(), timeout);
@@ -61,7 +158,7 @@
     if (authenticated && session?.token) headers.Authorization = 'Bearer ' + session.token;
     if (setupKey) headers['X-Setup-Key'] = setupKey;
     try {
-      const response = await fetch(API + path, {method, headers, body:body === undefined ? undefined : JSON.stringify(body), signal:abort.signal, cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer'});
+      const response = await fetch(API + path, {method, headers, body:body === undefined ? undefined : JSON.stringify(body), signal:abort.signal, cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer', redirect:'error'});
       if (!response.ok) {
         let data; try { data = await response.json(); } catch (_) { data = null; }
         const detail = data?.detail ?? data?.error ?? data?.message;
@@ -97,7 +194,7 @@
   }
   async function refresh(force = false) {
     if (fetching) { if (force) { await refreshDone; return refresh(true); } return; }
-    if (!session?.token || (!health && !force)) return;
+    if (!session?.token || !health || expired || suspended) return;
     let finishRefresh;
     refreshDone = new Promise(resolve => { finishRefresh = resolve; });
     fetching = true;
@@ -106,15 +203,18 @@
       const previous = currentState;
       const update = await api(previous?.latestSeq ? '/state?after=' + previous.latestSeq : '/state');
       if (sessionAtStart !== session) return;
-      const fresh = mergeRoomUpdate(previous, update) || await api('/state');
+      const merged = mergeRoomUpdate(previous, update);
+      const fresh = merged || await api('/state');
       if (sessionAtStart !== session) return;
+      if (merged && online && previous && update.after === previous.latestSeq) announceLatest(update);
       const changed = !online || !previous || previous.latestSeq !== fresh.latestSeq || state !== previous || update.after == null;
       currentState = fresh; online = true; lastSync = Date.now();
       if (!historical) {
         state = fresh; stateReceived = Date.now();
         if (changed) render(); else updateAges();
       } else renderConnection();
-      if (!tak || force || Date.now() - (tak._checkedAt || 0) > 15000) {
+      connectLive();
+      if (!hosted() && (!tak || force || Date.now() - (tak._checkedAt || 0) > 15000)) {
         try {
           const status = await api('/tak/status');
           if (sessionAtStart !== session) return;
@@ -126,9 +226,19 @@
       }
     } catch (error) {
       if (sessionAtStart !== session) return;
+      if (error.status === 401 || error.status === 410) { expired = true; stopLive(); muteVoice(); }
       online = false; renderConnection(); renderControls();
-      if (error.status === 401) setText('connectionBanner', error.message + ' Your last received snapshot remains visible.');
-    } finally { fetching = false; finishRefresh(); }
+    } finally {
+      fetching = false; finishRefresh();
+      if (invalidated) { invalidated = false; refresh(); }
+    }
+  }
+  function waitingState(value) {
+    return {
+      room:{id:value.roomId, name:'Waiting for shared room', status:'pending', scenarioStep:-1,
+        checkpointSummary:'No exercise records received yet. The service will retry automatically.'},
+      participant:value.participant, participants:[], reports:[], requests:[], handovers:[], events:[]
+    };
   }
   function previewState() {
     const now = Date.now();
@@ -147,19 +257,25 @@
   }
   function renderConnection() {
     const connected = Boolean(session && online);
-    const status = historical ? 'HISTORICAL' : connected ? 'CONNECTED' : session ? 'CONNECTION LOST' : health ? 'SERVICE READY' : 'READ-ONLY PREVIEW';
+    const status = !healthChecked ? 'CONNECTING' : expired ? 'SESSION EXPIRED' : historical ? 'HISTORICAL' : connected ? 'CONNECTED' : session ? 'CONNECTION LOST' : health ? 'SERVICE READY' : 'READ-ONLY PREVIEW';
     setText('connectionStatus', status);
     $('connectionStatus').className = 'pill ' + (historical ? '' : connected ? 'good' : 'warn');
     $('connectionBanner').className = 'connection-banner' + (connected && !historical ? ' connected' : '');
-    if (historical) setText('connectionBanner', 'Historical evidence snapshot. All changes are disabled. Return to the current incident to continue coordination.' + (!online ? ' The connection to the current incident is unavailable.' : ''));
+    if (!healthChecked) setText('connectionBanner', 'Checking the shared exercise service…');
+    else if (expired) setText('connectionBanner', 'This session is no longer valid. Use Session to leave this tab’s session and join with a new invitation.');
+    else if (historical) setText('connectionBanner', 'Historical evidence snapshot. All changes are disabled. Return to the current incident to continue coordination.' + (!online ? ' The connection to the current incident is unavailable.' : ''));
+    else if (connected && hosted()) setText('connectionBanner', 'Shared training room · Fictional data only · Export before ' + utc(dateMs(state.room.createdAt) + 86400000) + ' when the room expires.');
     else if (connected) setText('connectionBanner', 'Shared training room. Reports and decisions are saved by the service. Source age describes the evidence, not the connection.');
-    else if (session) setText('connectionBanner', 'Connection unavailable. Showing the last received snapshot. Changes are disabled until the service reconnects; open drafts are preserved.');
+    else if (session) setText('connectionBanner', lastSync ? 'Connection unavailable. Showing the last received snapshot. Changes are disabled until the service reconnects. Open drafts are preserved.' : 'Waiting for the first room update. Changes are disabled until the service connects.');
     else if (health) setText('connectionBanner', 'Shared exercise service is available. Create a room or use a named invitation to participate. The example below is a read-only preview.');
+    else if (published) setText('connectionBanner', 'Shared service unavailable. This example is read-only. Select Join / create to retry.');
     else markup('connectionBanner', 'Read-only preview. Shared participants, saved decisions, and TAK exchange require the exercise service.<a id="localServiceLink" href="http://127.0.0.1:8787/exercise.html">Open local exercise service ↗</a>');
     setText('participantName', session ? state?.participant?.name || session?.participant?.name || 'Participant' : 'Visitor');
     setText('participantRole', session ? state?.participant?.role || session?.participant?.role || 'participant' : 'Read-only preview');
     setText('sessionButton', session ? 'Session' : 'Join / create');
-    $('sessionButton').disabled = !healthChecked;
+    $('sessionButton').disabled = !healthChecked || busy;
+    show('voiceButton', Boolean(hosted() && session));
+    $('voiceButton').disabled = !voice && (!online || historical);
     const capacity = !historical && session && state?.capacity;
     const low = capacity?.nearLimit && state.room.status !== 'ended';
     $('capacityNotice').classList.toggle('warn', Boolean(low));
@@ -184,8 +300,10 @@
     $('newReportButton').disabled = !editable;
     $('reviseReportButton').disabled = !editable || !report();
     $('requestReviewButton').disabled = !editable || !report();
-    for (const id of ['exportButton','replayButton','takExportButton']) $(id).disabled = !session || !online || busy || historical;
-    $('takSendButton').disabled = !control || !tak?.configured || Boolean(tak?.pendingAttemptId) || historical;
+    $('sessionButton').disabled = !healthChecked || busy;
+    for (const id of ['exportButton','replayButton']) $(id).disabled = !session || !online || busy || historical;
+    $('takExportButton').disabled = hosted() || $('exportButton').disabled;
+    $('takSendButton').disabled = hosted() || !control || !tak?.configured || Boolean(tak?.pendingAttemptId) || historical;
     document.querySelectorAll('[data-request-action]').forEach(button => {
       const request = requests().find(r => r.id === button.dataset.requestId);
       const action = button.dataset.requestAction;
@@ -275,6 +393,8 @@
     }).join(''));
   }
   function renderTak() {
+    show('takPanel', !hosted());
+    if (hosted()) return;
     setText('takStatus', tak?.configured ? 'CONFIGURED' : 'MANUAL');
     $('takStatus').className = 'pill ' + (tak?.configured ? 'good' : '');
     setText('takSummary', !session ? 'Training report markers only. Connect the exercise service to export or send.' : tak?.unavailable ? 'TAK status unavailable. No delivery or client receipt is confirmed.' : tak?.lastError ? 'Last transfer failed. Open Details for the transport status.' : tak?.lastSentAt ? 'Last transport write ' + shortTime(tak.lastSentAt) + '. WinTAK receipt unverified.' : tak?.configured ? 'Manual training report transfer available. WinTAK receipt remains unverified.' : 'Export a training XML review bundle. Client import compatibility is unverified.');
@@ -285,7 +405,8 @@
     document.querySelectorAll('[data-age-at]').forEach(e => e.textContent = ageText(e.dataset.ageAt));
     const runningAddition = online && !historical && state.room?.status === 'running' ? Math.max(0,Date.now()-stateReceived)/1000 : 0;
     setText('exerciseClock', duration((state.room?.elapsedSeconds || 0) + runningAddition));
-    setText('connectionAge', lastSync ? 'Last state received ' + ageText(lastSync,Date.now()) + ' ago' : health ? 'Local service available' : 'No shared state received');
+    const channel = !online ? 'Offline' : live ? 'Live' : 'Polling';
+    setText('connectionAge', lastSync ? channel + ' · Synced ' + ageText(lastSync,Date.now()) + ' ago' : health ? 'Shared service available' : 'No shared state received');
   }
   function openDialog(title, html, {submit='Save', handler=null, cancel='Cancel'} = {}) {
     if (!$('exerciseDialog').open) dialogReturnFocus = document.activeElement;
@@ -298,7 +419,11 @@
     const first = $('dialogBody').querySelector('input:not([readonly]),textarea,select,button');
     (first || $('dialogCloseButton')).focus();
   }
-  function closeDialog() { $('exerciseDialog').close(); dialogHandler = null; dialogReturnFocus?.focus({preventScroll:true}); }
+  function closeDialog() {
+    $('exerciseDialog').close(); dialogHandler = null;
+    // Remove invitations and setup keys from the closed dialog.
+    $('dialogBody').replaceChildren(); dialogReturnFocus?.focus({preventScroll:true});
+  }
   function dialogError(message) { setText('dialogError',message); show('dialogError',true); }
   function field(id,label,{value='',type='text',required=false,placeholder='',hint='',maxLength=200}={}) {
     return `<label class="field" for="${id}">${esc(label)}<input id="${id}" name="${id}" type="${type}" value="${esc(value)}" ${required?'required':''} maxlength="${maxLength}" placeholder="${esc(placeholder)}">${hint?`<small>${esc(hint)}</small>`:''}</label>`;
@@ -313,35 +438,83 @@
     catch (error) { if (error.status === 409) await refresh(true); throw error; }
     finally { busy = false; renderControls(); }
   }
+  function trainingNote() {
+    return hosted()
+      ? '<div class="form-note">Use fictional names and data only. Anyone with a valid invitation can access this exercise. Rooms expire 24 hours after creation. Export the record before then.</div>'
+      : '<div class="form-note">The server saves fictional reports and decisions. No operational commands are exchanged.</div>';
+  }
   function sessionDialog() {
+    if (!health && published) {
+      openDialog('Shared service unavailable', '<p>Check your connection and retry. The example behind this window is read-only.</p>',
+        {submit:'Retry connection',handler:async()=>{
+          if (!await checkHealth()) throw new Error('Still unavailable. Try again in a moment.');
+          if (session) await refresh(true);
+          sessionDialog();
+        }});
+      return;
+    }
     if (!health) {
-      openDialog('Connect the shared exercise service','<p>This public page is a read-only preview. Shared rooms run through the exercise service on your computer or an approved host.</p><div class="form-note">Start the local exercise service, then open its address. The service keeps participant tokens out of the public website and is the place to configure the optional TAK server connection.</div><p><a href="http://127.0.0.1:8787/exercise.html">Open http://127.0.0.1:8787/exercise.html ↗</a></p><p>A TAK account or downloaded connection package is configured on the service host. No certificate or private key is uploaded to this public page.</p>',{submit:null,cancel:'Close'}); return;
+      openDialog('Connect the shared exercise service','<p>This copy is a read-only preview. For a shared room, open the <a href="https://cuas.insightfuldefense.com/exercise.html" rel="noopener" target="_blank">hosted training service ↗</a> or your own server.</p><div class="form-note">Start the local exercise service to use your own database or configure optional TAK exchange.</div><p><a href="http://127.0.0.1:8787/exercise.html">Open http://127.0.0.1:8787/exercise.html ↗</a></p>',{submit:null,cancel:'Close'}); return;
+    }
+    if (pendingInvite) {
+      const invite = pendingInvite;
+      pendingInvite = '';
+      const change = session ? `<div class="form-note warn">Joining will replace the session for ${esc(session.participant?.name)} in this tab. Open the original link in a different browser or tab to keep your existing role.</div>` : '';
+      openDialog('Join a shared exercise', `<p>Your single-use invitation is ready. Join only if the controller sent it to you.</p>${change}${trainingNote()}`,
+        {submit:'Join exercise',handler:()=>join(invite)});
+      return;
     }
     if (session) {
-      openDialog('Your exercise session',`<p>You are signed into this training room as <strong>${esc(state.participant?.name)}</strong>, with the <strong>${esc(state.participant?.role)}</strong> role.</p><div class="form-note">This tab keeps its participant token in session storage. A different participant should open their named invitation in a separate tab or browser. The service enforces role permissions.</div><p>Room: ${esc(state.room?.name)}<br>Room ID: ${esc(state.room?.id)}</p><button id="leaveSessionButton" type="button" class="danger">Leave this tab's session</button>`,{submit:null,cancel:'Close'});
-      $('leaveSessionButton').onclick = () => { saveSession(null); online = false; historical = false; currentState = null; state = previewState(); tak = null; show('replayBanner',false); closeDialog(); render(); }; return;
+      openDialog('Your exercise session',`<p>${esc(state.participant?.name)} · ${esc(state.participant?.role)}</p>
+        <p>Room · ${esc(state.room?.name)}<br>Room ID · ${esc(state.room?.id)}</p>
+        ${expired ? '<div class="form-note warn">Your session expired. Ask the controller for a new invitation to an active room.</div>' : '<div class="form-note">This tab holds your access to the room. Reload to reconnect. Leaving removes access in this tab. Transfer responsibility to a reviewer before leaving an active room as controller.</div>'}
+        <button id="leaveSessionButton" type="button" class="danger">Leave this tab's session</button>`,{submit:null,cancel:'Close'});
+      $('leaveSessionButton').onclick = () => {
+        if (!expired && controller() && state.room.status !== 'ended') {
+          openDialog('Leave as controller?', '<p>The room will lose its controller if this is your only session. Cancel and use Handover or End first to preserve the record.</p>',
+            {submit:'Leave anyway', handler:()=>{ saveSession(null); closeDialog(); }});
+        } else { saveSession(null); closeDialog(); }
+      };
+      return;
     }
-    openDialog('Create a shared training room',`<p>Give the exercise a name and identify its controller. Invite each additional participant by name after creating the room.</p>${field('createRoomName','Exercise name',{value:'Washington-area evidence exercise',required:true,maxLength:100})}${field('createParticipantName','Your name',{required:true,placeholder:'Named exercise controller',maxLength:80})}${health.setupRequired ? field('setupKey','Service setup key',{type:'password',required:true,hint:'Required by this service. The value is sent once and is not stored.'}) : ''}<div class="form-note">All reports are fictional training data. The server saves the room and action history. No operational commands are exchanged.</div><details><summary>Already have an invitation?</summary><label class="field" for="joinInviteToken">Paste the invitation token or this service's invitation link<input id="joinInviteToken" autocomplete="off"></label><button id="joinExistingButton" type="button">Join invitation</button></details>`,{submit:'Create room',handler:async()=>{
+    openDialog('Create a shared training room',`
+      <div class="join-switch"><span>Already have an invitation?</span><button id="joinExistingButton" type="button">Join with a link</button></div>
+      <p>Start as controller, then use Invite to share a private link with each reviewer or observer.</p>
+      ${field('createRoomName','Exercise name',{value:'Washington-area evidence exercise',required:true,maxLength:100})}
+      ${field('createParticipantName','Your display name',{required:true,placeholder:'Exercise controller',maxLength:80})}
+      ${health.setupRequired ? field('setupKey','Service setup key',{type:'password',required:true,hint:'Required by this service. The value is sent once and is not stored.'}) : ''}
+      ${trainingNote()}`,{submit:'Create room',cancel:'View example',handler:async()=>{
       const data = await api('/rooms',{method:'POST',authenticated:false,body:{name:value('createRoomName'),participantName:value('createParticipantName')},setupKey:$('setupKey')?.value});
-      saveSession(data); closeDialog(); await refresh(true); toast('Shared training room created. Invite a named participant to begin coordination.');
+      saveSession(data); await refresh(true); closeDialog();
+      if (session === data) toast('Shared room created. Select Invite to add a participant.');
     }});
+    $('createRoomName').focus();
     $('dialogSubmitButton').disabled = !health.canCreate;
-    if (!health.canCreate) dialogError('Room creation is not available from this connection. Join with an invitation or create the room on the service host.');
-    $('joinExistingButton').onclick = async () => {
-      try {
+    if (!health.canCreate) dialogError('Room creation is unavailable from this connection. Join with an invitation or create the room on the service host.');
+    $('joinExistingButton').onclick = () => {
+      openDialog('Join a shared exercise',`
+        <p>Use the invitation sent directly to you by the controller. Each link works once.</p>
+        <label class="field" for="joinInviteToken">Invitation link or token<input id="joinInviteToken" type="password" autocomplete="off" required maxlength="600"></label>
+        ${trainingNote()}`, {submit:'Join exercise',handler:async()=>{
         let token = value('joinInviteToken');
-        if (token.includes('://')) { const url = new URL(token); if (url.origin !== location.origin) throw new Error('Use an invitation issued by this service.'); token = new URLSearchParams(url.hash.slice(1)).get('invite') || ''; }
-        if (!token) throw new Error('Paste a valid invitation token.');
-        await join(token); closeDialog();
-      } catch(error) { dialogError(error.message); }
+        if (token.includes('://')) {
+          let url;
+          try { url = new URL(token); } catch (_) { throw new Error('Paste a valid invitation link.'); }
+          if (url.origin !== location.origin || url.pathname !== location.pathname) throw new Error('Use an invitation issued by this service.');
+          token = new URLSearchParams(url.hash.slice(1)).get('invite') || '';
+        }
+        await join(token);
+      }});
     };
   }
   async function join(inviteToken) {
+    if (!/^[a-zA-Z0-9._-]{20,256}$/.test(inviteToken)) throw new Error('Paste a valid invitation link or token.');
     const data = await api('/join',{method:'POST',body:{inviteToken},authenticated:false});
-    saveSession(data); historical = false; show('replayBanner',false); await refresh(true); toast('Joined the shared training room as ' + (data.participant?.name || 'the invited participant') + '.');
+    saveSession(data); await refresh(true); closeDialog();
+    if (session === data) toast('Joined the shared training room as ' + (data.participant?.name || 'the invited participant') + '.');
   }
   function inviteDialog() {
-    openDialog('Invite a named participant',`${field('inviteName','Participant name',{required:true,maxLength:80})}${selectField('inviteRole','Role',[{value:'reviewer',label:'Reviewer · Reports and assigned review requests'},{value:'observer',label:'Observer · Read-only access'}])}<div class="form-note">The invitation grants the named role to whoever redeems it. Share it directly with that participant. The token is carried in the URL fragment and removed after joining.</div>`,{submit:'Create invitation',handler:async()=>{
+    openDialog('Invite a named participant',`${field('inviteName','Participant name',{required:true,maxLength:80})}${selectField('inviteRole','Role',[{value:'reviewer',label:'Reviewer · Reports and assigned review requests'},{value:'observer',label:'Observer · Read-only access'}])}<div class="form-note">The invitation grants the named role to whoever redeems it. Share it directly with that participant. The token is carried in the URL fragment and removed when the link opens.</div>`,{submit:'Create invitation',handler:async()=>{
       const data = await mutate('/invitations',{name:value('inviteName'),role:value('inviteRole')});
       const link = location.origin + location.pathname + '#invite=' + encodeURIComponent(data.inviteToken);
       openDialog('Invitation ready',`<p>Send this link to the intended participant. It opens the same shared room with their assigned identity.</p><label class="field" for="joinLink">Named invitation link<div class="link-copy"><input id="joinLink" readonly value="${esc(link)}"><button id="copyInviteButton" type="button">Copy link</button></div></label><p>Expires: ${esc(utc(data.expiresAt))}</p><div class="form-note warn">Anyone with this link can redeem this invitation. Keep it out of public screenshots and shared reports.</div>`,{submit:null,cancel:'Close'});
@@ -502,10 +675,28 @@
   $('exportButton').onclick=safeAction(async()=>{const data=await api('/export');download(JSON.stringify(data,null,2),'training-incident-'+state.room.id+'.json','application/json');toast('Saved incident record exported. Participant tokens are not part of the export.');});
   $('takExportButton').onclick=safeAction(async()=>{const response=await api('/tak/export',{raw:true});download(await response.blob(),'training-report-review-'+state.room.id+'.xml','application/xml');toast('Training XML review file exported. WinTAK import compatibility is unverified.');});
   $('takSendButton').onclick=()=>openDialog('Send training reports to TAK',`<p>This manually sends ${reports().filter(r=>r.lat!=null&&r.lon!=null).length} located report(s) from this exercise through the configured server transport.</p><div class="form-note">Markers are labeled fictional training data. A successful write confirms transport activity only. Check WinTAK separately to verify client receipt and display.</div>`,{submit:'Send training markers',handler:async()=>{const result=await mutate('/tak/send',{});closeDialog();tak=null;await refresh(true);toast(result.message || 'Training markers written to configured transport. WinTAK client receipt is unverified.');}});
-  $('dialogCancelButton').onclick=closeDialog;
-  $('dialogCloseButton').onclick=closeDialog;
-  $('exerciseDialog').addEventListener('cancel',event=>{event.preventDefault();if(!busy)closeDialog();});
-  $('dialogForm').onsubmit=async event=>{event.preventDefault();if(!dialogHandler)return;$('dialogSubmitButton').disabled=true;show('dialogError',false);try{await dialogHandler();}catch(error){dialogError(error.message || 'Unable to save this action. Your draft is preserved.');}finally{$('dialogSubmitButton').disabled=false;}};
+  function dismissDialog() { if (!submitting && !busy) closeDialog(); }
+  $('dialogCancelButton').onclick = dismissDialog;
+  $('dialogCloseButton').onclick = dismissDialog;
+  $('exerciseDialog').addEventListener('cancel',event=>{ event.preventDefault(); dismissDialog(); });
+  $('dialogForm').onsubmit = async event => {
+    event.preventDefault();
+    if (!dialogHandler || submitting || $('dialogSubmitButton').disabled) return;
+    const handler = dialogHandler;
+    submitting = true;
+    $('dialogSubmitButton').disabled = true;
+    if ($('joinExistingButton')) $('joinExistingButton').disabled = true;
+    show('dialogError',false);
+    try { await handler(); }
+    catch (error) { dialogError(error.message || 'Unable to save this action. Your draft is preserved.'); }
+    finally {
+      submitting = false;
+      if (dialogHandler === handler) {
+        $('dialogSubmitButton').disabled = false;
+        if ($('joinExistingButton')) $('joinExistingButton').disabled = false;
+      }
+    }
+  };
 
   /* Geographic context only. Imagery is the default; tactical grid is an explicit choice. */
   const canvas=$('exerciseMap'), ctx=canvas.getContext('2d');
@@ -555,19 +746,58 @@
   canvas.addEventListener('wheel',event=>{event.preventDefault();mapZoom(event.deltaY<0?1:-1);},{passive:false});
   canvas.addEventListener('keydown',event=>{if(['+','=','-','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();if(['+','=','-'].includes(event.key))mapZoom(event.key==='-'?-1:1);else{const p=worldPoint(map.lat,map.lon,map.zoom),dx=event.key==='ArrowLeft'?-80:event.key==='ArrowRight'?80:0,dy=event.key==='ArrowUp'?-80:event.key==='ArrowDown'?80:0;const next=coordinate(p.x+dx,p.y+dy,map.zoom);map.lat=next.lat;map.lon=next.lon;drawMap();}}});
   new ResizeObserver(drawMap).observe(canvas);
-  async function initialize(){
-    const fragment=new URLSearchParams(location.hash.slice(1));pendingInvite=fragment.get('invite')||'';
-    if(pendingInvite)history.replaceState(null,'',location.pathname+location.search);
-    state=previewState();render();
-    try{health=await api('/health',{authenticated:false,timeout:4000});if(health.service!=='exercise')throw new Error('Unexpected service');}catch(_){health=null;online=false;}
-    healthChecked=true;
-    if(health&&pendingInvite){try{await join(pendingInvite);}catch(error){toast('Invitation could not be redeemed: '+error.message,true);}}
-    else if(health&&session)await refresh(true);
-    else if(pendingInvite)toast('This address has no shared exercise service. Open the invitation on the service host.',true);
+  function readInvitation() {
+    const fragment = new URLSearchParams(location.hash.slice(1));
+    pendingInvite = fragment.get('invite') || '';
+    if (pendingInvite) history.replaceState(null,'',location.pathname + location.search);
+  }
+  async function checkHealth() {
+    try {
+      const result = await api('/health',{authenticated:false,timeout:published ? 10000 : 4000});
+      if (result.service !== 'exercise') throw new Error('Unexpected service');
+      health = result;
+    } catch (_) { health = null; online = false; }
+    healthChecked = true;
     render();
-    setInterval(()=>refresh(),2000);setInterval(updateAges,1000);
-    window.addEventListener('online',()=>refresh(true));
-    window.addEventListener('offline',()=>{online=false;renderConnection();renderControls();});
+    return Boolean(health);
+  }
+  async function initialize(){
+    readInvitation();
+    state = session ? waitingState(session) : previewState();
+    render();
+    await checkHealth();
+    if (health && session) await refresh(true);
+    if (health && (pendingInvite || (hosted() && !session))) sessionDialog();
+    else if (pendingInvite) toast('Unable to reach this invitation’s service. Select Join / create to retry.',true);
+    // WebSocket invalidations trigger immediate refresh. Periodic reads
+    // still catch idle expiry and recover from missing network events.
+    setInterval(() => {
+      if (!live || !online || Date.now() - lastSync >= 45000) refresh();
+    }, 2000);
+    setInterval(updateAges,1000);
+    const resume = async () => {
+      suspended = false;
+      if (!health && published) {
+        if (!await checkHealth()) return;
+        if (pendingInvite && !$('exerciseDialog').open) sessionDialog();
+      }
+      if (session) { connectLive(); await refresh(true); }
+    };
+    window.addEventListener('online',resume);
+    window.addEventListener('offline',()=>{
+      stopLive(); online = false; renderConnection(); renderControls();
+    });
+    window.addEventListener('pagehide',()=>{ suspended = true; stopLive(); });
+    window.addEventListener('pageshow',event=>{ if (event.persisted) resume(); });
+    document.addEventListener('visibilitychange',()=>{
+      if (document.visibilityState === 'visible' && session && !suspended) refresh();
+    });
+    window.addEventListener('hashchange',()=>{
+      readInvitation();
+      if (!pendingInvite) return;
+      if (!$('exerciseDialog').open && !busy) sessionDialog();
+      else toast('Finish your current edit, then open Session to review the invitation.');
+    });
   }
   initialize();
 })();

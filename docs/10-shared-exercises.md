@@ -5,9 +5,34 @@ participants. It preserves reports, corrections, review requests, acknowledgment
 handover, and the evidence available at each event. It does not mount c2-core's
 sensor-tasking, engagement, or command endpoints.
 
-The public GitHub Pages route `/exercise.html` is a clearly labeled read-only
-preview. Shared rooms require the exercise service. Static hosting alone cannot
-provide shared persistence, participant authentication, or a TAK connection.
+## Join a hosted room
+
+Open [C-UAS C2](https://cuas.insightfuldefense.com/) and select **Shared exercise room**.
+You can also [open the room directly](https://cuas.insightfuldefense.com/exercise.html).
+Create a room under a training name. Each **Invite** link belongs to a single
+reviewer or observer, works once and expires after one hour. Send links privately.
+Opening a link requires an explicit **Join exercise** action. A controller can
+offer responsibility to a reviewer. Observers have read-only access.
+
+The public demo allows any visitor to create a separate room. Invite holders can
+see that room's history and export its contents. Display names are self-asserted.
+Use fictional data only. Keep your participant tab open. Closing it can lose the
+session, including controller access. If changing computers, hand control to a
+reviewer first. **Export record** before the room's 24-hour lifetime expires.
+Ending a room freezes edits. It remains available for review until expiry.
+
+**Live** means the server pushes a notification and the client reads the latest
+changes. **Polling** means that the app checks every two seconds while it
+reconnects. An offline client shows the last received record and disables edits.
+The clock, reports, assigned work, handovers and history are shared. Each
+participant controls their own map view and audio. The separate solo simulation
+does not broadcast its map, local review or instructor controls into the room.
+
+Choose **Voice off** to enable prerecorded US English cues in the shared room.
+On the solo map, use **Demo audio**. Voices start off. The recordings contain
+fixed prompts only. Participant names, notes and reports are never sent to a
+speech provider. See the [deployment notes](12-hosted-rooms.md) for validation,
+retention and release instructions.
 
 ## Start a local pilot
 
@@ -122,9 +147,9 @@ over these reservations can finish outstanding transitions and close, even if
 the terminal records exceed the former room budget. End and export the room
 before starting another. The client retains unresolved review requests.
 
-## TAK connection
+## Optional local TAK connection
 
-WinTAK is a separate Windows client. The exercise service has an optional adapter
+The hosted service has no TAK transport. WinTAK is a separate Windows client. The exercise service has an optional adapter
 for generic training report markers. It uses a configured TAK Server connection
 with server certificate validation and a client certificate. Destinations and
 private keys are set on the service, not accepted from browser requests.
@@ -173,7 +198,7 @@ Source references:
 - [TAK Server source](https://github.com/TAK-Product-Center/Server)
 - [TAK distribution and access policy](https://tak.gov/pages/our-process)
 
-## Hosting beyond the local computer
+## Self-hosting the local FastAPI service
 
 The launcher binds to loopback by default. To allow other computers, configure a
 long random `EXERCISE_SETUP_TOKEN` (or `--setup-key-file`) and a controlled network
