@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>C-UAS C2</title>
+  <rect width="64" height="64" rx="13" fill="#081622"/>
+  <path d="M49 17a22 22 0 1 0 0 30" fill="none" stroke="#39d5f4" stroke-width="8"/>
+  <path d="M30 4h4v14h-4zM4 30h14v4H4zM30 46h4v14h-4z" fill="#39d5f4"/>
+  <path d="M32 32l12-10v10z" fill="#166d88"/>
+  <path d="M32 32l12-10" stroke="#ecfaff" stroke-width="4"/>
+  <circle cx="32" cy="32" r="4.5" fill="#ecfaff"/>
+  <path d="M51 24l8 8-8 8-8-8z" fill="#ffb947"/>
+</svg>
