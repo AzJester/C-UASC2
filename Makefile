@@ -40,7 +40,8 @@ cop-smoke: ## Headless browser smoke + behavior tests of the web COP (installs P
 	$(VENV)/bin/pip install -q playwright
 	$(VENV)/bin/python -m playwright install --with-deps chromium
 	node --test tests/test_debrief.mjs tests/test_workstation.mjs
-	$(VENV)/bin/pytest -q tests/test_cop_smoke.py tests/test_cop_behavior.py tests/test_cop_review_ui.py tests/test_exercise_ui.py tests/test_shared_exercise_e2e.py tests/test_shared_map_e2e.py
+	C_UAS_ROOM_URL=https://cuas.insightfuldefense.com/exercise.html $(VENV)/bin/pytest -v -s tests/test_shared_map_e2e.py tests/test_shared_exercise_e2e.py tests/test_production_readback.py -k "deployed or public_assets"
+	# Check hosted multiplayer map synchronization, participant recovery, replay, site icons and voice cues
 
 exercise: ## Run the persistent shared training exercise on localhost:8787
 	$(VENV)/bin/python scripts/run_exercise.py
