@@ -31,6 +31,7 @@ venv: ## Create a local venv and install c2-core + test deps
 	$(VENV)/bin/pip install -r services/exercise_service/requirements.txt
 
 test: ## Run the unit tests (no broker needed)
+	$(VENV)/bin/python scripts/verify_hosted.py
 	$(VENV)/bin/pytest -q || ( echo "run 'make venv' first if deps are missing" && exit 1 )
 
 validate-specs: ## Validate JSON Schemas / OpenAPI / AsyncAPI structure
