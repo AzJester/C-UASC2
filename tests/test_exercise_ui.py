@@ -166,7 +166,7 @@ def test_observer_cannot_mutate_and_dialog_focus_survives_poll(page):
     assert observer.locator("#inviteButton").is_disabled()
     assert observer.locator("#clockButton").is_disabled()
     page.click("#newReportButton")
-    with page.expect_response("**/api/exercise/state"):
+    with page.expect_response("**/api/exercise/state?after=*"):
         page.fill("#reportText", "Draft remains while the shared state refreshes.")
     assert page.input_value("#reportText") == "Draft remains while the shared state refreshes."
     assert page.evaluate("document.activeElement.id") == "reportText"
@@ -189,7 +189,60 @@ def test_desktop_layout_and_terrain_default(page, width, height):
 
 
 def test_cop_entry_opens_shared_workspace(page, service):
-    page.goto(service + "/index.html?basemap=tac")
-    page.click("#btnExerciseRoom")
-    page.wait_for_url("**/exercise.html")
-    assert page.locator("#exerciseApp").is_visible()
+    page.goto(service + "/index.html?basemap=tac&debug=1")
+    original = page.url
+    with page.context.expect_page() as opened:
+        page.click("#btnExerciseRoom")
+    room = opened.value
+    room.wait_for_url("**/exercise.html")
+    expect(room.locator("#exerciseApp")).to_be_visible()
+    assert page.url == original
+    room.close()
+
+
+def test_room_revision_conflict_and_reacknowledgment(page):
+    create_room(page)
+    add_report(page)
+    expect(page.locator("#capacityNotice")).to_contain_text("Closure reserved")
+    page.click("#requestReviewButton")
+    page.fill("#requestSummary", "Check the training report")
+    page.click("#dialogSubmitButton")
+    page.click('[data-request-action="ack"]')
+    expect(page.locator("#requestList")).to_contain_text("Acknowledged rev 1")
+    page.click('[data-request-action="resolve"]')
+    page.fill("#resolutionReason", "Old rationale")
+    page.click("#dialogCancelButton")
+    page.click("#reviseReportButton")
+    page.fill("#revisionText", "Withdrawn by the source")
+    page.fill("#revisionReason", "Source correction")
+    page.click("#dialogSubmitButton")
+    expect(page.locator('[data-request-action="resolve"]')).to_be_disabled()
+    page.get_by_role("button", name="Compare revisions").click()
+    expect(page.locator(".revision-compare")).to_have_count(2)
+    expect(page.locator("#dialogBody")).to_contain_text("Withdrawn by the source")
+    page.click("#dialogSubmitButton")
+    page.click('[data-request-action="resolve"]')
+    expect(page.locator("#resolutionReason")).to_have_value("")
+    expect(page.locator("#dialogBody")).to_contain_text("Unsaved draft for revision 1")
+    page.click("#reuseDraft")
+    expect(page.locator("#resolutionReason")).to_have_value("Old rationale")
+    page.fill("#resolutionReason", "The corrected account is withdrawn")
+    page.click("#dialogSubmitButton")
+    expect(page.locator("#requestList")).to_contain_text("Outcome on rev 2")
+
+
+def test_room_owner_can_withdraw_an_unanswered_offer(page):
+    create_room(page)
+    reviewer = page.context.new_page()
+    reviewer.goto(invite_participant(page))
+    expect(reviewer.locator("#participantName")).to_have_text("Alex")
+    expect(page.locator("#activeParticipantCount")).to_have_text("2")
+    page.click("#handoverButton")
+    page.fill("#handoverNote", "Review outstanding requests")
+    page.click("#dialogSubmitButton")
+    expect(reviewer.locator('[data-handover-action="decline"]')).to_be_visible()
+    page.click('[data-handover-action="withdraw"]')
+    expect(reviewer.locator("#handoverNotice")).to_be_empty()
+    expect(page.locator("#handoverButton")).to_be_enabled()
+    expect(page.locator("#participantRole")).to_have_text("controller")
+    reviewer.close()

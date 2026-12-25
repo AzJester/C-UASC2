@@ -80,7 +80,7 @@ range, and no-fire checks. Exercise injects and resets require confirmation and
 are audited separately from operational actions.
 
 AutoBrief is a scripted exercise workflow with three selectable narratives
-(joint defense, airport defense, and network resilience) and real-time 2-, 5-,
+(joint defense, airport defense, and network resilience) and active foreground 2-, 5-,
 10-, or 15-minute limits. It performs detect, fuse, task, warning, simulated
 release confirmation, and joint engagement without operator clicks, then
 sustains bounded waves until the chosen time expires. LIVE release remains
@@ -103,7 +103,7 @@ future modeled observations rather than directly changing quality.
 
 Operator details distinguish supplied observations, scenario/source declarations,
 and unavailable information. True scenario intent, assigned objectives, and flight
-profiles appear in Exercise Control's instructor panel. The existing scripted
+profiles appear in the separate instructor workspace. The existing scripted
 HOSTILE declaration rule is explicitly labeled; it is not independent evidence
 of intent. Missing identity confidence, altitude datum, declaring authority, or
 source timestamp remains unavailable instead of being invented.
@@ -134,21 +134,23 @@ The public demo's AAR captures an in-memory snapshot of the run counters,
 inventory, assumptions, and recorded events. It is not a tamper-proof audit or an
 independently reconciled lifecycle ledger. The backend scaffold has separate
 audit capabilities; those do not make the standalone browser record immutable.
-Defeats divided by engagements is labeled “observed defeats per engagement,” never
+Defeats divided by engagements is labeled “Observed defeats / attempt,” never
 “hit rate (Pk).” Missing denominators are shown as **Not measured**.
 
 An open run is an interim review. Ending a run freezes the embedded simulation;
 active hostile contacts, unresolved identities (including expired reports), or
 pending outcomes keep the review incomplete. An illustrative objective-met result
 also requires at least one recorded defeat and no recorded arrivals at scenario
-objectives. LIVE data does not establish mission completion. Reopening the AAR
-captures a new snapshot; a snapshot already being reviewed stays fixed.
+objectives. LIVE data does not establish mission completion. Reopening an interim AAR captures a new snapshot. The final snapshot stays
+fixed. Subsequent notes carry their own creation times. Continuing starts a
+linked run.
 
-JSON export contains the run/build/seed identifiers, starting random state and
-configuration, configuration events, both labeled operator and instructor ledgers,
-inventory, coordination, case reports/decisions, and replay frames. Reset/reload
-clears the in-memory record; export before resetting. The on-screen history shows
-the latest 200 operator events, while export retains the full recorded ledger.
+Operator exports include build, run ID, settings, recorded operator events,
+inventory, coordination, received case evidence, decisions and replay frames.
+Instructor exports also include the starting random state, seed, case script and
+instructor events. The on-screen history shows the latest 200 operator events.
+The local recovery option keeps browser records for 24 hours. See the
+[review guide](11-training-review.md) for the scope and limits of recovery.
 Replay preserves its first and last recorded frames and decimates intermediate
 positions when exceeding 7,200 frames or 600,000 points. Sampling is disclosed.
 A seed reproduces the initial laydown, not all timing-dependent outcomes.

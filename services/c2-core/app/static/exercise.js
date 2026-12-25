@@ -18,8 +18,6 @@
     const n = Math.max(0, Math.floor(Number(seconds) || 0));
     return (n >= 3600 ? String(Math.floor(n / 3600)).padStart(2,'0') + ':' : '') + String(Math.floor(n / 60) % 60).padStart(2,'0') + ':' + String(n % 60).padStart(2,'0');
   };
-  const trainingTitles = ['Initial observation','Conflicting source reports','Source delivery interrupted','Source correction received','Coordination still pending','Review and handover'];
-  const trainingNotes = ['A visual report needs a named human review. Its classification is unresolved.','Two sources disagree. Preserve both observations and request clarification.','A quiet source does not prove the situation has cleared. Check the age of each report.','A correction changes the evidence record. The earlier report remains in its revision history.','Assign the outstanding review and record its acknowledgment and outcome.','Review the record, unresolved requests, and handover before ending the exercise.'];
   let state = null, currentState = null, session = null, health = null, healthChecked = false, selectedId = null;
   let online = false, historical = false, fetching = false, refreshDone = Promise.resolve(), lastSync = 0, stateReceived = 0, tak = null;
   let dialogHandler = null, dialogReturnFocus = null, busy = false, toastTimer = null, pendingInvite = '';
@@ -49,7 +47,9 @@
     clearTimeout(toastTimer); setText('toast', message); $('toast').className = 'toast' + (error ? ' error' : ''); show('toast', true);
     toastTimer = setTimeout(() => show('toast', false), error ? 10000 : 6500);
   }
+  const reviewDrafts = new Map();
   function saveSession(value) {
+    if (session?.token !== value?.token) { reviewDrafts.clear(); currentState = null; tak = null; lastSync = 0; }
     session = value;
     try { if (value) sessionStorage.setItem(SESSION_KEY, JSON.stringify(value)); else sessionStorage.removeItem(SESSION_KEY); }
     catch (_) { toast('This browser cannot retain the session in this tab. Keep the page open.', true); }
@@ -73,22 +73,59 @@
       return await response.json();
     } finally { clearTimeout(timer); }
   }
+  function mergeRoomUpdate(previous, update) {
+    // A cursor belongs to a room. Global event IDs may have gaps from other
+    // rooms, so validate the room count and ordering, not consecutive IDs.
+    if (update.after == null) return update;
+    if (!previous || previous.room.id !== update.room.id || previous.latestSeq !== update.after ||
+        previous.participant.id !== update.participant.id || !Array.isArray(update.events)) return null;
+    let seq = previous.latestSeq;
+    for (const event of update.events) {
+      if (!Number.isSafeInteger(event.seq) || event.seq <= seq) return null;
+      seq = event.seq;
+    }
+    if (seq !== update.latestSeq || previous.events.length + update.events.length !== update.capacity?.eventsUsed) return null;
+    const {after, changes, ...meta} = update;
+    const merged = {...previous, ...meta, events:previous.events.concat(update.events)};
+    for (const [key, rows] of Object.entries(changes)) {
+      if (!['reports','participants','requests','handovers','takAttempts'].includes(key) || !Array.isArray(rows)) return null;
+      const items = new Map((previous[key] || []).map(item => [item.id, item]));
+      for (const row of rows) items.set(row.id, row);
+      merged[key] = [...items.values()];
+    }
+    return merged;
+  }
   async function refresh(force = false) {
     if (fetching) { if (force) { await refreshDone; return refresh(true); } return; }
     if (!session?.token || (!health && !force)) return;
     let finishRefresh;
     refreshDone = new Promise(resolve => { finishRefresh = resolve; });
     fetching = true;
+    const sessionAtStart = session;
     try {
-      const fresh = await api('/state');
+      const previous = currentState;
+      const update = await api(previous?.latestSeq ? '/state?after=' + previous.latestSeq : '/state');
+      if (sessionAtStart !== session) return;
+      const fresh = mergeRoomUpdate(previous, update) || await api('/state');
+      if (sessionAtStart !== session) return;
+      const changed = !online || !previous || previous.latestSeq !== fresh.latestSeq || state !== previous || update.after == null;
       currentState = fresh; online = true; lastSync = Date.now();
-      if (!historical) { state = fresh; stateReceived = Date.now(); render(); }
-      else renderConnection();
+      if (!historical) {
+        state = fresh; stateReceived = Date.now();
+        if (changed) render(); else updateAges();
+      } else renderConnection();
       if (!tak || force || Date.now() - (tak._checkedAt || 0) > 15000) {
-        try { tak = {...await api('/tak/status'), _checkedAt:Date.now()}; renderTak(); }
-        catch (_) { tak = {configured:false, unavailable:true, _checkedAt:Date.now()}; renderTak(); }
+        try {
+          const status = await api('/tak/status');
+          if (sessionAtStart !== session) return;
+          tak = {...status, _checkedAt:Date.now()}; renderTak();
+        } catch (_) {
+          if (sessionAtStart !== session) return;
+          tak = {configured:false, unavailable:true, _checkedAt:Date.now()}; renderTak();
+        }
       }
     } catch (error) {
+      if (sessionAtStart !== session) return;
       online = false; renderConnection(); renderControls();
       if (error.status === 401) setText('connectionBanner', error.message + ' Your last received snapshot remains visible.');
     } finally { fetching = false; finishRefresh(); }
@@ -96,14 +133,15 @@
   function previewState() {
     const now = Date.now();
     return {
-      room:{id:'preview',name:'Washington-area evidence exercise',status:'preview',createdAt:iso(now - 150000),elapsedSeconds:120,scenarioStep:1},
+      room:{id:'preview',name:'Washington-area evidence exercise',status:'preview',createdAt:iso(now - 150000),elapsedSeconds:120,scenarioStep:1,
+        checkpointTitle:'Conflicting source reports',checkpointSummary:'Two sources disagree. Compare their reports and record what remains unknown.'},
       participant:{id:'visitor',name:'Visitor',role:'observer'},
       participants:[{id:'preview-control',name:'Exercise Control',role:'controller'},{id:'preview-review',name:'Evidence Reviewer',role:'reviewer'}],
       reports:[
         {id:'TRAIN-A',title:'Source A: object classification unresolved',text:'Fictional observer reports a small airborne object near the exercise reference point. No independent confirmation is available. Request a human review; do not infer intent from location.',source:'Fictional observer A',observedAt:iso(now-95000),receivedAt:iso(now-82000),lat:38.903,lon:-77.055,version:1,revisions:[],createdBy:'preview-control'},
         {id:'TRAIN-B',title:'Source B: possible biological observation',text:'A second fictional observer describes the same area as possible bird activity. The observations conflict and require clarification. This preview has no live sensor connection.',source:'Fictional observer B',observedAt:iso(now-65000),receivedAt:iso(now-57000),lat:38.879,lon:-77.016,version:1,revisions:[],createdBy:'preview-control'}
       ],
-      requests:[{id:'preview-request',reportId:'TRAIN-A',assigneeId:'preview-review',summary:'Compare source accounts and record the unresolved disagreement.',status:'open',createdAt:iso(now-40000),createdBy:'preview-control'}],
+      requests:[{id:'preview-request',reportId:'TRAIN-A',requestedVersion:1,assigneeId:'preview-review',summary:'Compare source accounts and record the unresolved disagreement.',status:'open',createdAt:iso(now-40000),createdBy:'preview-control'}],
       handovers:[],events:[{seq:3,type:'request.created',actorId:'preview-control',createdAt:iso(now-40000),summary:'Human review assigned to Evidence Reviewer'},{seq:2,type:'report.created',actorId:'preview-control',createdAt:iso(now-57000),summary:'Source B reported possible biological activity'},{seq:1,type:'report.created',actorId:'preview-control',createdAt:iso(now-82000),summary:'Source A report received; classification unresolved'}],latestSeq:3,serverTime:iso(now)
     };
   }
@@ -122,12 +160,23 @@
     setText('participantRole', session ? state?.participant?.role || session?.participant?.role || 'participant' : 'Read-only preview');
     setText('sessionButton', session ? 'Session' : 'Join / create');
     $('sessionButton').disabled = !healthChecked;
+    const capacity = !historical && session && state?.capacity;
+    const low = capacity?.nearLimit && state.room.status !== 'ended';
+    $('capacityNotice').classList.toggle('warn', Boolean(low));
+    setText('capacityNotice', !capacity ? 'To resume a previous run, return to its tab' :
+      state.room.status === 'ended' ? 'Exercise ended · Export the complete record for review' :
+      (low ? 'Low capacity · End and export soon · ' : 'Available · ') +
+      Math.max(0, capacity.eventsRemaining) + ' events · ' + Math.max(0, capacity.bytesRemaining).toLocaleString() +
+      ' bytes · Closure reserved');
     setText('footerState', historical ? 'Historical sequence ' + (state?.throughSeq ?? 'unknown') : session ? (online ? 'Shared service · Record ' : 'Offline snapshot · Record ') + (state?.latestSeq ?? 0) : 'Public preview · No shared room joined');
     updateAges();
   }
   function renderControls() {
     const write = canWrite(), control = write && controller(), editable = canReview(), ended = state?.room?.status === 'ended';
-    for (const id of ['inviteButton','handoverButton']) $(id).disabled = !control;
+    $('inviteButton').disabled = !control;
+    const canTransfer = state.participants?.some(p => p.id !== state.participant?.id && p.role === 'reviewer');
+    $('handoverButton').disabled = !control || !canTransfer || state.handovers?.some(h => h.status === 'pending');
+    $('handoverButton').title = canTransfer ? 'Offer responsibility to a reviewer' : 'A reviewer must join before transfer';
     $('clockButton').disabled = !control || ended;
     $('clockButton').textContent = state?.room?.status === 'running' ? 'Pause' : state?.room?.status === 'paused' ? 'Resume' : 'Start exercise';
     $('advanceButton').disabled = !control || ended || Number(state?.room?.scenarioStep) >= 5;
@@ -140,9 +189,12 @@
     document.querySelectorAll('[data-request-action]').forEach(button => {
       const request = requests().find(r => r.id === button.dataset.requestId);
       const action = button.dataset.requestAction;
-      button.disabled = !editable || !request || request.assigneeId !== state?.participant?.id || (action === 'ack' ? request.status !== 'open' : request.status !== 'acknowledged');
+      const report = reports().find(r => r.id === request?.reportId);
+      const acked = request?.status === 'acknowledged' && request.acknowledgedVersion === report?.version;
+      button.disabled = !editable || !request || !report || request.assigneeId !== state?.participant?.id ||
+        request.status === 'resolved' || (action === 'ack' ? acked : !acked);
     });
-    document.querySelectorAll('[data-handover-accept]').forEach(button => button.disabled = !write);
+    document.querySelectorAll('[data-handover-action]').forEach(button => button.disabled = !write);
   }
   function render() {
     if (!state) return;
@@ -152,8 +204,8 @@
     $('roomStatus').className = 'pill ' + (state.room?.status === 'running' && !historical ? 'good' : '');
     const step = Number(state.room?.scenarioStep);
     setText('checkpointLabel', step >= 0 ? 'Case checkpoint ' + (step + 1) + ' / 6' : 'Case not started');
-    setText('caseTitle', trainingTitles[step] || 'Shared evidence review');
-    setText('caseSummary', trainingNotes[step] || 'Start the fictional case or submit a training report. Each checkpoint is advanced by the controller so discussion can take the time it needs.');
+    setText('caseTitle', state.room.checkpointTitle || 'Shared evidence review');
+    setText('caseSummary', state.room.checkpointSummary || 'Start the fictional case or submit a training report. Each checkpoint is advanced by the controller so discussion can take the time it needs.');
     setText('activeParticipantCount', state.participants?.length || 0);
     setText('openRequestCount', requests().filter(r => r.status !== 'resolved').length);
     renderConnection(); renderReports(); renderEvidence(); renderRequests(); renderEvents(); renderTak(); renderControls(); updateAges(); drawMap();
@@ -177,7 +229,29 @@
   function renderRequests() {
     const items = [...requests()].sort((a,b) => Number(a.status === 'resolved') - Number(b.status === 'resolved') || dateMs(b.createdAt) - dateMs(a.createdAt));
     setText('requestCount', items.filter(r => r.status !== 'resolved').length);
-    markup('requestList', items.length ? items.map(r => `<div class="request-card ${esc(r.status)}"><div class="request-meta"><span>${esc(r.reportId)}</span><span>${esc(r.status?.toUpperCase())}</span></div><p>${esc(r.summary)}</p><div class="request-assignee">Assigned: ${esc(actorName(r.assigneeId))}</div>${r.dueAt ? `<p class="muted fine-print">Due ${esc(utc(r.dueAt))}</p>` : ''}${r.resolution ? `<p class="muted">Outcome: ${esc(r.resolution)}</p>` : ''}${r.status !== 'resolved' ? `<div class="button-row">${r.status === 'open' ? `<button type="button" class="small" data-request-action="ack" data-request-id="${esc(r.id)}">Acknowledge</button>` : ''}<button type="button" class="small" data-request-action="resolve" data-request-id="${esc(r.id)}">Record outcome</button></div>` : ''}</div>`).join('') : '<p class="empty-state">No review requests. Assign a report to a named participant to begin coordination.</p>');
+    const html = items.map(r => {
+      const evidence = reports().find(item => item.id === r.reportId);
+      const version = evidence?.version;
+      const changed = (r.acknowledgedVersion ?? r.requestedVersion) !== version;
+      const acked = r.status === 'acknowledged' && r.acknowledgedVersion === version;
+      const resolved = r.status === 'resolved';
+      const needsReview = changed && !resolved;
+      return `<div class="request-card ${esc(r.status)}">
+        <div class="request-meta"><span>${esc(r.reportId)}</span><span>${esc(needsReview ? 'REVIEW CHANGE' : r.status?.toUpperCase())}</span></div>
+        <p>${esc(r.summary)}</p>
+        <div class="request-assignee">Assigned to ${esc(actorName(r.assigneeId))}</div>
+        <p>Requested rev ${esc(r.requestedVersion ?? 'unknown')} · Current rev ${esc(version ?? 'unknown')}</p>
+        ${r.acknowledgedAt ? `<p>Acknowledged rev ${esc(r.acknowledgedVersion ?? 'unknown')} · ${esc(shortTime(r.acknowledgedAt))}</p>` : ''}
+        ${needsReview ? '<p class="review-due">Review the changes before recording an outcome.</p>' : ''}
+        ${r.dueAt ? `<p class="muted fine-print">Due ${esc(utc(r.dueAt))}</p>` : ''}
+        ${resolved ? `<p>Outcome on rev ${esc(r.reviewedVersion ?? 'unknown')} · ${esc(r.resolution)}</p>` :
+          `<div class="button-row">
+            ${!acked ? `<button type="button" class="small" data-request-action="ack" data-request-id="${esc(r.id)}">${needsReview ? 'Compare revisions' : 'Acknowledge rev ' + esc(version)}</button>` : ''}
+            <button type="button" class="small" data-request-action="resolve" data-request-id="${esc(r.id)}">Record outcome</button>
+          </div>`}
+      </div>`;
+    });
+    markup('requestList', html.join('') || '<p class="empty-state">No review requests. Assign a report to a named participant to begin coordination.</p>');
   }
   function eventSummary(event) {
     if (event.summary || event.message || event.description) return event.summary || event.message || event.description;
@@ -190,8 +264,15 @@
     const events = [...(state.events || [])].sort((a,b) => Number(b.seq) - Number(a.seq));
     setText('eventCount', events.length);
     markup('eventList', events.length ? events.slice(0,120).map(e => `<div class="event-row"><div class="event-meta"><span>${esc(shortTime(e.createdAt || e.at || e.timestamp))}</span><span>#${esc(e.seq)} · ${esc(actorName(e.actor || e.actorId || e.participantId))}</span></div><p>${esc(eventSummary(e))}</p></div>`).join('') : '<p class="empty-state">Saved participant actions will appear here.</p>');
-    const pending = (state.handovers || []).filter(h => h.status !== 'accepted' && !h.acceptedAt && h.toParticipantId === state.participant?.id);
-    markup('handoverNotice', pending.map(h => `<div class="handover-pending"><strong>Handover awaits your acceptance</strong><p>${esc(h.note)}</p><button type="button" class="small" data-handover-accept="${esc(h.id)}">Accept handover</button></div>`).join(''));
+    const pending = (state.handovers || []).filter(h => h.status === 'pending' &&
+      [h.fromParticipantId,h.toParticipantId].includes(state.participant?.id));
+    markup('handoverNotice', pending.map(h => {
+      const incoming = h.toParticipantId === state.participant.id;
+      const action = (name,label) => `<button type="button" class="small" data-handover-action="${name}" data-handover-id="${esc(h.id)}">${label}</button>`;
+      return `<div class="handover-pending"><strong>${incoming ? 'From ' + esc(actorName(h.fromParticipantId)) : 'Offered to ' + esc(actorName(h.toParticipantId))}</strong>
+        · Expires ${esc(shortTime(h.expiresAt))}<details><summary>Handover notes</summary><p>${esc(h.note)}</p></details>
+        <div class="button-row">${incoming ? action('accept','Accept handover') + action('decline','Decline') : action('withdraw','Withdraw offer')}</div></div>`;
+    }).join(''));
   }
   function renderTak() {
     setText('takStatus', tak?.configured ? 'CONFIGURED' : 'MANUAL');
@@ -229,6 +310,7 @@
     if (!canWrite()) throw new Error('A current service connection is required. Your draft is preserved.');
     busy = true; renderControls();
     try { const result = await api(path,{method:'POST',body}); await refresh(true); if (message) toast(message); return result; }
+    catch (error) { if (error.status === 409) await refresh(true); throw error; }
     finally { busy = false; renderControls(); }
   }
   function sessionDialog() {
@@ -305,16 +387,65 @@
     const r = report(); if (!r) return;
     const people = (state.participants || []).filter(p=>['reviewer','controller'].includes(p.role));
     openDialog('Request a human review',`<p>Evidence: <strong>${esc(r.title)}</strong><br>Report ${esc(r.id)}, revision ${esc(r.version || 1)}</p>${selectField('requestAssignee','Assign to',people.map(p=>({value:p.id,label:p.name+' · '+p.role})))}${textField('requestSummary','What must the participant review?','',true,2000)}${field('requestDueAt','Optional due time (UTC)',{type:'datetime-local'})}<div class="form-note">The recipient acknowledges receipt and records an outcome. A request remains unresolved until an outcome is saved.</div>`,{submit:'Send review request',handler:async()=>{
-      await mutate('/requests',{reportId:r.id,assigneeId:value('requestAssignee'),summary:value('requestSummary'),...(value('requestDueAt')?{dueAt:value('requestDueAt')+'Z'}:{})},'Review request saved and assigned.'); closeDialog();
+      await mutate('/requests',{reportId:r.id,reportVersion:r.version,assigneeId:value('requestAssignee'),summary:value('requestSummary'),...(value('requestDueAt')?{dueAt:value('requestDueAt')+'Z'}:{})},'Review request saved and assigned.'); closeDialog();
     }});
+  }
+  function acknowledgeDialog(requestId) {
+    const request = requests().find(r => r.id === requestId);
+    const evidence = reports().find(r => r.id === request?.reportId);
+    if (!evidence) return;
+    const reportVersion = evidence.version;
+    const before = request.acknowledgedVersion ?? request.requestedVersion;
+    const acknowledge = () => mutate('/requests/'+encodeURIComponent(requestId)+'/ack',
+      {reportVersion}, 'Acknowledged revision '+reportVersion+'.');
+    if (before === reportVersion) return acknowledge();
+    const revisions = (evidence.revisions || []).filter(row => before == null || row.version >= before);
+    const comparison = revisions.map(row => `<section class="revision-compare">
+      <strong>Revision ${esc(row.version)} · ${esc(row.source)} · ${esc(utc(row.receivedAt))}</strong>
+      <p>${esc(row.text)}</p><p>Reason for revision · ${esc(row.reason)}</p>
+      <p>Observed ${esc(utc(row.observedAt))}</p></section>`).join('');
+    openDialog('Review changed evidence', `<p>${esc(request.summary)}</p>${comparison}
+      <p>Confirm you have reviewed revision ${esc(reportVersion)} before recording an outcome.</p>`,
+      {submit:'Acknowledge rev '+reportVersion, handler:async()=>{await acknowledge(); closeDialog();}});
   }
   function resolveDialog(requestId) {
     const request = requests().find(r=>r.id===requestId); if(!request) return;
-    openDialog('Record the review outcome',`<p>${esc(request.summary)}</p>${textField('resolutionReason','Outcome and supporting reason','',true,2000)}<div class="form-note">Describe what was established, what remains uncertain, and any further action required. This will become part of the incident record.</div>`,{submit:'Resolve request',handler:async()=>{ await mutate('/requests/'+encodeURIComponent(requestId)+'/resolve',{reason:value('resolutionReason')},'Review outcome recorded.'); closeDialog(); }});
+    // Capture the exact version when opening this draft. Background updates
+    // must never silently move a reviewer’s rationale to another revision.
+    const reportVersion = request.acknowledgedVersion;
+    const draft = reviewDrafts.get(requestId);
+    openDialog('Record the review outcome',`<p>${esc(request.summary)}</p>
+      <p>Reviewing revision ${esc(reportVersion)} of ${esc(request.reportId)}</p>
+      ${draft ? `<section class="revision-compare"><strong>Unsaved draft for revision ${esc(draft.version)}</strong>
+        <p>${esc(draft.reason)}</p><button type="button" id="reuseDraft">Copy draft for editing</button></section>` : ''}
+      ${textField('resolutionReason','Outcome and supporting reason','',true,2000)}
+      <div class="form-note">Describe what was established, what remains uncertain and any follow-up required.</div>`,
+      {submit:'Resolve request',handler:async()=>{
+        const reason = value('resolutionReason');
+        reviewDrafts.set(requestId,{version:reportVersion, reason});
+        try {
+          await mutate('/requests/'+encodeURIComponent(requestId)+'/resolve',
+            {reportVersion, reason},'Review outcome recorded.');
+        } catch (error) {
+          if (error.status === 409) throw new Error('The report changed. Your draft is kept in this tab. Close and review the current revision before recording an outcome.');
+          throw error;
+        }
+        reviewDrafts.delete(requestId);
+        closeDialog();
+      }});
+    if (draft) $('reuseDraft').onclick=()=>{
+      $('resolutionReason').value=draft.reason;
+      $('resolutionReason').focus();
+    };
+    $('resolutionReason').oninput=()=>{
+      const reason=value('resolutionReason');
+      if (reason) reviewDrafts.set(requestId,{version:reportVersion,reason});
+      else reviewDrafts.delete(requestId);
+    };
   }
   function handoverDialog() {
-    const people = (state.participants || []).filter(p=>p.id!==state.participant?.id && p.role!=='observer');
-    openDialog('Transfer exercise responsibility',`${people.length ? '<p>The current controller remains responsible until the named recipient accepts the handover.</p>' : '<p>Invite a reviewer before offering a handover.</p>'}${selectField('handoverTo','Incoming controller',people.map(p=>({value:p.id,label:p.name+' · '+p.role})))}${textField('handoverNote','Current situation, unresolved items, and handover notes','',true,2000)}`,{submit:people.length?'Offer handover':null,handler:async()=>{ await mutate('/handover',{toParticipantId:value('handoverTo'),note:value('handoverNote')},'Handover offered. Responsibility transfers when the recipient accepts.'); closeDialog(); }});
+    const people = (state.participants || []).filter(p=>p.id!==state.participant?.id && p.role==='reviewer');
+    openDialog('Transfer exercise responsibility',`${people.length ? '<p>The current controller remains responsible until the recipient accepts. The offer expires after 15 minutes and can be withdrawn or declined.</p>' : '<p>Invite a reviewer before offering a handover.</p>'}${selectField('handoverTo','Incoming controller',people.map(p=>({value:p.id,label:p.name+' · '+p.role})))}${textField('handoverNote','Current situation, unresolved items, and handover notes','',true,2000)}`,{submit:people.length?'Offer handover':null,handler:async()=>{ await mutate('/handover',{toParticipantId:value('handoverTo'),note:value('handoverNote')},'Handover offered. Responsibility transfers when the recipient accepts.'); closeDialog(); }});
   }
   function replayDialog() {
     const events = [...(currentState?.events || state.events || [])].sort((a,b)=>Number(b.seq)-Number(a.seq));
@@ -348,8 +479,21 @@
   $('takDetailsButton').onclick=takDialog;
   $('reportSearch').oninput=renderReports;
   $('reportList').onclick=event=>{ const button=event.target.closest('[data-report-id]'); if(button){selectedId=button.dataset.reportId;renderReports();renderEvidence();renderControls();updateAges();drawMap();} };
-  $('requestList').onclick=event=>{const button=event.target.closest('[data-request-action]');if(!button||button.disabled)return;if(button.dataset.requestAction==='ack')safeAction(()=>mutate('/requests/'+encodeURIComponent(button.dataset.requestId)+'/ack',{},'Review request acknowledged.'))();else resolveDialog(button.dataset.requestId);};
-  $('handoverNotice').onclick=event=>{const button=event.target.closest('[data-handover-accept]');if(button&&!button.disabled)safeAction(()=>mutate('/handover/'+encodeURIComponent(button.dataset.handoverAccept)+'/accept',{},'Handover accepted. The shared room now reflects the new controller.'))();};
+  $('requestList').onclick=event=>{
+    const button=event.target.closest('[data-request-action]');
+    if (!button || button.disabled) return;
+    if (button.dataset.requestAction === 'ack') safeAction(()=>acknowledgeDialog(button.dataset.requestId))();
+    else resolveDialog(button.dataset.requestId);
+  };
+  $('handoverNotice').onclick=event=>{
+    const button=event.target.closest('[data-handover-action]');
+    if (!button || button.disabled) return;
+    const {handoverId, handoverAction} = button.dataset;
+    const confirmation = {accept:'Handover accepted. You are now the controller.',
+      decline:'Offer declined. The current controller remains responsible.',
+      withdraw:'Offer withdrawn. You may now select another recipient.'};
+    safeAction(()=>mutate('/handover/'+encodeURIComponent(handoverId)+'/'+handoverAction,{},confirmation[handoverAction]))();
+  };
   $('evidenceDetail').onclick=event=>{if(event.target.closest('#viewAttachmentButton')){const attachment=report()?.attachment;if(attachment)openDialog(attachment.name||'Source attachment',`<p>Stored source text from this fictional report.</p><pre>${esc(attachment.content)}</pre>`,{submit:null,cancel:'Close'});}};
   $('clockButton').onclick=safeAction(()=>mutate('/clock',{action:state.room.status==='running'?'pause':state.room.status==='paused'?'resume':'start'},'Exercise clock updated.'));
   $('advanceButton').onclick=safeAction(()=>mutate('/scenario/advance',{},'Next fictional case checkpoint recorded.'));

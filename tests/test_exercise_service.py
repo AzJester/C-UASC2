@@ -137,16 +137,16 @@ def test_request_has_assignee_enforced_transitions(client):
     reviewer = participant(client, controller)
     other = participant(client, controller, "Other reviewer")
     item = report(client, controller)
-    response = post(client, controller, "/requests", {"reportId": item["id"], "assigneeId": reviewer["participant"]["id"], "summary": "Clarify the source account"})
+    response = post(client, controller, "/requests", {"reportVersion": item["version"], "reportId": item["id"], "assigneeId": reviewer["participant"]["id"], "summary": "Clarify the source account"})
     assert response.status_code == 201, response.text
     request_id = response.json()["result"]["id"]
-    assert post(client, controller, f"/requests/{request_id}/ack").status_code == 403
-    assert post(client, other, f"/requests/{request_id}/resolve", {"reason": "Not assigned"}).status_code == 403
-    assert post(client, reviewer, f"/requests/{request_id}/resolve", {"reason": "Too soon"}).status_code == 409
-    assert post(client, reviewer, f"/requests/{request_id}/ack").status_code == 200
-    assert post(client, reviewer, f"/requests/{request_id}/ack").status_code == 409
-    assert post(client, reviewer, f"/requests/{request_id}/resolve", {"reason": "  "}).status_code == 422
-    assert post(client, reviewer, f"/requests/{request_id}/resolve", {"reason": "Source contacted; disagreement remains documented"}).status_code == 200
+    assert post(client, controller, f"/requests/{request_id}/ack", {"reportVersion": item["version"]}).status_code == 403
+    assert post(client, other, f"/requests/{request_id}/resolve", {"reportVersion": item["version"], "reason": "Not assigned"}).status_code == 403
+    assert post(client, reviewer, f"/requests/{request_id}/resolve", {"reportVersion": item["version"], "reason": "Too soon"}).status_code == 409
+    assert post(client, reviewer, f"/requests/{request_id}/ack", {"reportVersion": item["version"]}).status_code == 200
+    assert post(client, reviewer, f"/requests/{request_id}/ack", {"reportVersion": item["version"]}).status_code == 409
+    assert post(client, reviewer, f"/requests/{request_id}/resolve", {"reportVersion": item["version"], "reason": "  "}).status_code == 422
+    assert post(client, reviewer, f"/requests/{request_id}/resolve", {"reportVersion": item["version"], "reason": "Source contacted; disagreement remains documented"}).status_code == 200
     saved = state(client, controller)["requests"][0]
     assert saved["status"] == "resolved"
     assert saved["acknowledgedAt"] <= saved["resolvedAt"]
@@ -214,16 +214,16 @@ def test_request_and_pending_handover_history_survive_later_completion(client):
     outgoing = room(client)
     incoming = participant(client, outgoing)
     item = report(client, outgoing)
-    request_id = post(client, outgoing, "/requests", {"reportId": item["id"],
+    request_id = post(client, outgoing, "/requests", {"reportVersion": item["version"], "reportId": item["id"],
         "assigneeId": incoming["participant"]["id"], "summary": "Clarify the conflicting account"}).json()["result"]["id"]
-    assert post(client, incoming, f"/requests/{request_id}/ack").status_code == 200
+    assert post(client, incoming, f"/requests/{request_id}/ack", {"reportVersion": item["version"]}).status_code == 200
     handover_id = post(client, outgoing, "/handover", {"toParticipantId": incoming["participant"]["id"],
         "note": "Clarification is acknowledged but still unresolved"}).json()["result"]["id"]
     saved = state(client, outgoing)
     assert post(client, outgoing, "/handover", {"toParticipantId": incoming["participant"]["id"], "note": "Duplicate pending"}).status_code == 409
     assert state(client, outgoing)["latestSeq"] == saved["latestSeq"]
     assert post(client, incoming, f"/handover/{handover_id}/accept").status_code == 200
-    assert post(client, incoming, f"/requests/{request_id}/resolve", {"reason": "Source contacted; uncertainty retained"}).status_code == 200
+    assert post(client, incoming, f"/requests/{request_id}/resolve", {"reportVersion": item["version"], "reason": "Source contacted; uncertainty retained"}).status_code == 200
     with TestClient(create_app(client.app.state.exercise_store.db_path, setup_token="test-setup")) as restarted:
         historical = restarted.get(API + f"/replay?through={saved['latestSeq']}", headers=headers(outgoing)).json()
         assert historical["requests"][0]["status"] == "acknowledged"
@@ -323,7 +323,7 @@ def test_clock_and_ended_room_are_durable_and_read_only(client):
         ("/clock", {"action": "resume"}), ("/scenario/advance", {}),
         ("/reports", {"title": "After end", "source": "Person", "text": "Should not save"}),
         (f"/reports/{item['id']}/revisions", {"expectedVersion": 1, "text": "After end", "reason": "Should not save"}),
-        ("/requests", {"reportId": item["id"], "assigneeId": reviewer["participant"]["id"], "summary": "After end"}),
+        ("/requests", {"reportVersion": item["version"], "reportId": item["id"], "assigneeId": reviewer["participant"]["id"], "summary": "After end"}),
         ("/invitations", {"name": "After end", "role": "reviewer"}),
         ("/handover", {"toParticipantId": reviewer["participant"]["id"], "note": "After end"}),
     ]:
@@ -362,3 +362,193 @@ def test_untrusted_report_fields_are_bounded(client, change):
     data = {"title": "Test", "source": "Test source", "text": "Fictional report", "lat": 38, "lon": -77}
     data.update(change)
     assert post(client, controller, "/reports", data).status_code == 422
+
+
+def test_review_is_bound_to_the_revision_seen_by_the_assignee(client):
+    owner = room(client)
+    reviewer = participant(client, owner)
+    item = report(client, owner)
+    payload = {"reportId": item["id"], "assigneeId": reviewer["participant"]["id"],
+               "summary": "Confirm the original observation"}
+    assert post(client, owner, "/requests", payload).status_code == 422
+    payload["reportVersion"] = 1
+    request = post(client, owner, "/requests", payload).json()["result"]
+    path = f"/requests/{request['id']}"
+    ack = post(client, reviewer, path + "/ack", {"reportVersion": 1}).json()
+    assert post(client, owner, f"/reports/{item['id']}/revisions", {
+        "expectedVersion": 1, "text": "Witness withdrew the report", "reason": "Correction"}).status_code == 200
+    assert state(client, owner)["requests"][0]["status"] == "open"
+    assert post(client, owner, "/requests", payload).status_code == 409
+    assert post(client, reviewer, path + "/ack", {"reportVersion": 1}).status_code == 409
+    for version in (1, 2):
+        stale = post(client, reviewer, path + "/resolve", {"reportVersion": version, "reason": "Stale"})
+        assert stale.status_code == 409
+    assert post(client, reviewer, path + "/ack", {"reportVersion": 2}).status_code == 200
+    assert post(client, reviewer, path + "/resolve", {"reportVersion": 1, "reason": "Old draft"}).status_code == 409
+    final = post(client, reviewer, path + "/resolve", {"reportVersion": 2, "reason": "Withdrawn"}).json()["result"]
+    assert (final["requestedVersion"], final["acknowledgedVersion"], final["reviewedVersion"]) == (1, 2, 2)
+    assert final["resolvedBy"] == final["acknowledgedBy"] == reviewer["participant"]["id"]
+    assert final["resolution"] == "Withdrawn"
+    saved = client.get(API + "/export", headers=headers(owner)).json()
+    versions = [e["payload"]["acknowledgedVersion"] for e in saved["events"] if e["type"] == "request.acknowledged"]
+    assert versions == [1, 2]
+    before = client.get(API + "/replay?through=" + str(ack["event"]["seq"]), headers=headers(owner)).json()
+    assert before["reports"][0]["version"] == before["requests"][0]["acknowledgedVersion"] == 1
+    assert before["requests"][0]["status"] == "acknowledged"
+
+
+def test_handover_withdraw_decline_expiry_and_replacement(client, monkeypatch):
+    instant = utcnow()
+    monkeypatch.setattr("services.exercise_service.store.utcnow", lambda: instant)
+    owner = room(client)
+    first, second = participant(client, owner, "A"), participant(client, owner, "B")
+    assert post(client, owner, "/invitations", {"name": "Second owner", "role": "controller"}).status_code == 409
+
+    def offer(recipient):
+        data = {"toParticipantId": recipient["participant"]["id"], "note": "Training shift change"}
+        return post(client, owner, "/handover", data).json()["result"]["id"]
+
+    old = offer(first)
+    assert post(client, first, f"/handover/{old}/withdraw").status_code == 403
+    assert post(client, owner, f"/handover/{old}/withdraw").status_code == 200
+    refused = offer(first)
+    assert post(client, second, f"/handover/{refused}/decline").status_code == 403
+    assert post(client, first, f"/handover/{refused}/decline").status_code == 200
+    timed = offer(first)
+    instant += timedelta(minutes=15)
+    assert post(client, first, f"/handover/{timed}/accept").status_code == 409
+    assert state(client, owner)["participant"]["role"] == "controller"
+    current = offer(second)
+    assert post(client, second, f"/handover/{current}/accept").status_code == 200
+    for prior in (old, refused, timed):
+        assert post(client, first, f"/handover/{prior}/accept").status_code == 409
+    saved = state(client, owner)
+    assert [h["status"] for h in saved["handovers"]] == ["withdrawn", "declined", "expired", "accepted"]
+    assert [p["name"] for p in saved["participants"] if p["role"] == "controller"] == ["B"]
+    assert sum(e["type"] == "handover.expired" for e in saved["events"]) == 1
+
+
+def test_handover_accept_withdraw_race_has_a_single_winner(client):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    owner = room(client)
+    reviewer = participant(client, owner)
+    offer = post(client, owner, "/handover", {
+        "toParticipantId": reviewer["participant"]["id"], "note": "Test race"}).json()["result"]
+    barrier = Barrier(2)
+
+    def attempt(person, action):
+        barrier.wait(timeout=5)
+        return post(client, person, f"/handover/{offer['id']}/{action}").status_code
+
+    with ThreadPoolExecutor(2) as pool:
+        accepted = pool.submit(attempt, reviewer, "accept")
+        withdrawn = pool.submit(attempt, owner, "withdraw")
+        assert sorted([accepted.result(), withdrawn.result()]) == [200, 409]
+    saved = state(client, owner)
+    assert sum(p["role"] == "controller" for p in saved["participants"]) == 1
+    assert sum(e["type"] in {"handover.accepted", "handover.withdrawn"} for e in saved["events"]) == 1
+
+
+def test_room_scoped_deltas_and_checkpoint_recovery(client):
+    owner = room(client)
+    reviewer = participant(client, owner)
+    item = report(client, owner)
+    before = state(client, reviewer)
+    other = room(client, "Unrelated room")
+    other_seq = state(client, other)["latestSeq"]
+    for i in range(1, 30):
+        correction = post(client, owner, f"/reports/{item['id']}/revisions",
+                          {"expectedVersion": i, "text": f"Change {i}", "reason": "Correction"})
+        assert correction.status_code == 200
+        if i == 18:
+            middle = correction.json()["event"]["seq"]
+    fresh = state(client, reviewer)
+
+    def delta(seq):
+        return client.get(API + "/state?after=" + str(seq), headers=headers(reviewer)).json()
+
+    update = delta(before["latestSeq"])
+    assert before["events"] + update["events"] == fresh["events"]
+    assert update["changes"] == {"reports": fresh["reports"]}
+    assert update["latestSeq"] == fresh["latestSeq"]
+    unchanged = delta(update["latestSeq"])
+    assert unchanged["events"] == [] and unchanged["changes"] == {}
+    assert "reports" not in unchanged
+    for cursor in (other_seq, fresh["latestSeq"] + 1):
+        recovered = delta(cursor)
+        assert "after" not in recovered
+        assert recovered["events"] == fresh["events"]
+    old = client.get(API + f"/replay?through={middle}", headers=headers(reviewer)).json()
+    assert old["reports"][0]["version"] == 19
+    assert old["reports"][0]["text"] == "Change 18"
+
+
+@pytest.mark.parametrize("limit", ["events", "bytes"])
+def test_capacity_reserves_room_for_export_and_end(client, monkeypatch, limit):
+    owner = room(client)
+    if limit == "events":
+        monkeypatch.setattr("services.exercise_service.store.EVENT_LIMIT", 4)
+        report(client, owner)
+        report(client, owner)
+    else:
+        initial = state(client, owner)["capacity"]
+        used = 1_000_000 - initial["bytesRemaining"]
+        monkeypatch.setattr("services.exercise_service.store.STATE_LIMIT", used + 32)
+    saved = state(client, owner)
+    assert saved["capacity"]["nearLimit"]
+    failed = post(client, owner, "/reports", {"title": "Too much", "text": "Room full", "source": "Test"})
+    assert failed.status_code == 409
+    assert state(client, owner)["latestSeq"] == saved["latestSeq"]
+    assert post(client, owner, "/clock", {"action": "end"}).status_code == 200
+    record = client.get(API + "/export", headers=headers(owner)).json()
+    assert record["room"]["status"] == "ended"
+    assert record["events"][-1]["type"] == "clock.end"
+    assert len(record["events"]) == len(saved["events"]) + 1
+
+
+def test_only_published_checkpoint_prompts_reach_participants(client):
+    owner = room(client)
+    reviewer = participant(client, owner)
+    assert "checkpointTitle" not in state(client, reviewer)["room"]
+    post(client, owner, "/scenario/advance")
+    first = state(client, reviewer)
+    assert first["room"]["checkpointTitle"] == "Initial observation"
+    assert "Source correction received" not in json.dumps(first)
+    for _ in range(3):
+        post(client, owner, "/scenario/advance")
+    assert state(client, reviewer)["room"]["checkpointTitle"] == "Source correction received"
+    replay = client.get(API + f"/replay?through={first['latestSeq']}", headers=headers(reviewer))
+    assert "Source correction received" not in replay.text
+
+
+def test_end_with_pending_offer_uses_reserved_capacity(client, monkeypatch):
+    owner = room(client)
+    reviewer = participant(client, owner)
+    # Three creation/join events, the offer, closure of the offer and room end.
+    monkeypatch.setattr("services.exercise_service.store.EVENT_LIMIT", 6)
+    assert post(client, owner, "/handover", {
+        "toParticipantId": reviewer["participant"]["id"], "note": "Outstanding handover"}).status_code == 201
+    assert state(client, owner)["capacity"]["eventsRemaining"] == 0
+    assert post(client, owner, "/clock", {"action": "end"}).status_code == 200
+    saved = state(client, owner)
+    assert [event["type"] for event in saved["events"][-2:]] == ["handover.closed", "clock.end"]
+    assert saved["capacity"]["eventsUsed"] == 6
+    assert saved["participant"]["role"] == "controller"
+    assert saved["handovers"][0]["status"] == "closed"
+
+
+def test_legacy_room_without_reservations_can_still_close(client, monkeypatch):
+    owner = room(client)
+    reviewer = participant(client, owner)
+    post(client, owner, "/handover", {"toParticipantId": reviewer["participant"]["id"],
+                                     "note": "Before the reservation upgrade"})
+    current = state(client, owner)
+    # Simulate a room at its former limit, before closure capacity was reserved.
+    monkeypatch.setattr("services.exercise_service.store.EVENT_LIMIT", len(current["events"]))
+    assert post(client, owner, "/clock", {"action": "start"}).status_code == 409
+    assert post(client, owner, "/clock", {"action": "end"}).status_code == 200
+    exported = client.get(API + "/export", headers=headers(owner)).json()
+    assert exported["room"]["status"] == "ended"
+    assert exported["handovers"][0]["status"] == "closed"

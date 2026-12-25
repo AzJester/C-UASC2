@@ -151,14 +151,18 @@ class Revision(Input):
     observedAt: AwareDatetime | None = None
 
 
-class ReviewRequest(Input):
+class ReportVersion(Input):
+    reportVersion: int = Field(ge=1, le=200)
+
+
+class ReviewRequest(ReportVersion):
     reportId: str = Field(min_length=1, max_length=80)
     assigneeId: str = Field(min_length=1, max_length=80)
     summary: str = Field(min_length=1, max_length=2_000)
     dueAt: AwareDatetime | None = None
 
 
-class Resolution(Input):
+class Resolution(ReportVersion):
     reason: str = Field(min_length=1, max_length=2_000)
 
 
@@ -265,8 +269,10 @@ def create_app(db_path: str | Path | None = None, setup_token: str | None = None
         return store.join(body.inviteToken)
 
     @app.get(API + "/state")
-    def state(request: Request):
-        return store.state_for(auth(request))
+    def state(request: Request, after: int = 0):
+        if not 0 <= after <= 2**63 - 1:
+            raise ExerciseError(422, "Invalid room sequence")
+        return store.state_for(auth(request), after=after)
 
     @app.post(API + "/reports", status_code=201)
     def reports(body: Report, request: Request):
@@ -281,12 +287,12 @@ def create_app(db_path: str | Path | None = None, setup_token: str | None = None
         return store.add_request(auth(request), body.model_dump(mode="json"))
 
     @app.post(API + "/requests/{request_id}/ack")
-    def acknowledge(request_id: str, body: Empty, request: Request):
-        return store.transition_request(auth(request), request_id, "ack")
+    def acknowledge(request_id: str, body: ReportVersion, request: Request):
+        return store.transition_request(auth(request), request_id, "ack", report_version=body.reportVersion)
 
     @app.post(API + "/requests/{request_id}/resolve")
     def resolve(request_id: str, body: Resolution, request: Request):
-        return store.transition_request(auth(request), request_id, "resolve", body.reason)
+        return store.transition_request(auth(request), request_id, "resolve", body.reason, report_version=body.reportVersion)
 
     @app.post(API + "/handover", status_code=201)
     def handover(body: Handover, request: Request):
@@ -295,6 +301,14 @@ def create_app(db_path: str | Path | None = None, setup_token: str | None = None
     @app.post(API + "/handover/{handover_id}/accept")
     def accept(handover_id: str, body: Empty, request: Request):
         return store.accept_handover(auth(request), handover_id)
+
+    @app.post(API + "/handover/{handover_id}/withdraw")
+    def withdraw(handover_id: str, body: Empty, request: Request):
+        return store.transition_handover(auth(request), handover_id, "withdraw")
+
+    @app.post(API + "/handover/{handover_id}/decline")
+    def decline(handover_id: str, body: Empty, request: Request):
+        return store.transition_handover(auth(request), handover_id, "decline")
 
     @app.post(API + "/clock")
     def clock(body: Clock, request: Request):
@@ -306,14 +320,14 @@ def create_app(db_path: str | Path | None = None, setup_token: str | None = None
 
     @app.get(API + "/events")
     def events(request: Request, after: int = 0):
-        if after < 0:
+        if not 0 <= after <= 2**63 - 1:
             raise ExerciseError(422, "Event sequence cannot be negative")
         result = store.events_for(auth(request), after)
         return {"events": result, "latestSeq": result[-1]["seq"] if result else after}
 
     @app.get(API + "/replay")
     def replay(request: Request, through: int):
-        if through < 1:
+        if not 1 <= through <= 2**63 - 1:
             raise ExerciseError(422, "Choose a saved event sequence")
         return store.state_for(auth(request), through)
 
@@ -325,7 +339,7 @@ def create_app(db_path: str | Path | None = None, setup_token: str | None = None
     def tak_status(request: Request):
         member = auth(request)
         result = adapter(member["roomId"]).status()
-        attempts = store.state_for(member).get("takAttempts", [])
+        attempts = store.transfer_history(member)
         if attempts:
             latest = attempts[-1]
             outcome = latest.get("result", {})

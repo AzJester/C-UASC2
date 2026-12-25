@@ -39,6 +39,8 @@ def page():
         pg.on("pageerror", lambda e: errors.append(f"pageerror {e}"))
         pg.console_errors = errors  # type: ignore[attr-defined]
         pg.goto(URL)
+        # The shared mechanics fixture explicitly starts a simulation in its test role.
+        pg.evaluate("window.__CUAS__.S.role='FIRE_CONTROL_AUTHORITY'; window.__CUAS__.setPaused(false)")
         pg.wait_for_timeout(800)
         yield pg
         browser.close()
@@ -448,7 +450,7 @@ def test_washington_airports_coast_and_every_effector_share_the_data_mesh(page):
     assert "DATA-SHARING PATH" in out["sensorDetails"] and "SHARED COP" in out["sensorDetails"]
     assert "MAGAZINE DEPTH" in out["effectorDetails"] and "COMMS LINK" in out["effectorDetails"]
     assert out["selected"]["kind"] == "effector"
-    assert out["version"].startswith("v1.2.0") and out["versionPx"] >= 9
+    assert out["version"].startswith("v1.3.0") and out["versionPx"] >= 9
 
 
 def test_washington_joint_air_package_joins_a_ground_started_weapons_free_mission(page):
@@ -1041,8 +1043,8 @@ def test_replay_recorder_and_scrubber(page):
     assert page.evaluate("!document.getElementById('aarBack').hidden")
     assert page.evaluate("+document.getElementById('repSlider').max >= 1")
     aar_text = page.locator("#aarBack").text_content()
-    assert "Observed defeats / engagement" in aar_text
-    assert "Pending effect / BDA" in aar_text
+    assert "Observed defeats / attempt" in aar_text
+    assert "Pending outcomes" in aar_text
     assert "Hit rate (Pk)" not in aar_text
     page.evaluate("document.getElementById('aarClose').click()")
 

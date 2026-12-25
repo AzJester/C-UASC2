@@ -46,6 +46,13 @@ to GitHub Pages so anyone can view it with no install:
 
 **<https://cuas.insightfuldefense.com/>**
 
+**Version 1.3 starts paused in the observer role.** Choose **Practice an evidence
+review** to try the five-minute case or **Observe the map** to inspect the
+workstation. Select **Session** for instructor mode, local recovery and exports.
+Read the [operator walkthrough and verification map](docs/11-training-review.md)
+for the new evidence modules, review queue, after-action replay, comparison and
+shared-service upgrade notes.
+
 The published page is the standalone build ([`site/index.html`](site/index.html)):
 it runs an embedded, seeded-random simulation entirely in the browser (no
 backend). Real-world terrain imagery is the default basemap, using public Esri
@@ -70,13 +77,13 @@ Confirmed WEAPONS FREE is a joint simulation state: eligible ground effectors,
 armed Blue aircraft, and designated naval close-in defenses all prosecute
 HOSTILE tracks within their modeled quality, range, identity, and no-fire gates.
 AutoBrief is hands-free: choose Joint Defense, Airport Defense, or Network
-Resilience, then choose a real-time 2-, 5-, 10-, or 15-minute run. The brief
+Resilience, then choose a foreground-time 2-, 5-, 10-, or 15-minute run. The brief
 detects, fuses, tasks, shows the red release warning, confirms simulated
 WEAPONS FREE, fires eligible joint effectors, and adds bounded waves until the
 selected time limit before presenting outcomes.
 Preset links: `?scn=guam&arch=NETWORKED&wx=WIND&tod=NIGHT&seed=N`.
 
-Version 1.2 adds **Exercise room**, a separate desktop workspace for shared,
+Version 1.2 added **Exercise room**, a separate desktop workspace for shared,
 persistent fictional evidence and coordination. Named participants can preserve
 source reports, record corrections, assign and acknowledge reviews, transfer
 controller responsibility, and replay the record. Terrain imagery remains the
@@ -93,7 +100,7 @@ See [Shared exercise setup and walkthrough](docs/10-shared-exercises.md).
 Version 1.1 added an evidence-review workflow for desktop use:
 
 - Operator details distinguish reports, declarations, and unknowns. Scripted
-  intent, assigned objectives, and flight profiles appear in **Exercise Control
+  intent, assigned objectives, and flight profiles appear in **Session → Instructor workspace → Exercise control
   → Instructor facts**.
 - **Inventory** opens every configured sensor and effector in a searchable
   table. Compact status cards open full details without clipping the operator rail.
@@ -103,19 +110,19 @@ Version 1.1 added an evidence-review workflow for desktop use:
 - AARs are fixed snapshots. An open run remains interim; **End run and review**
   accounts for active hostiles, unresolved identities (including expired reports),
   and pending outcomes. JSON export contains the run/build identifiers, starting
-  configuration and random state, labeled event ledgers, case decisions, inventory,
-  assumptions, and the replay.
+  configuration, operator events, received evidence, decisions, inventory,
+  assumptions and replay. Only instructor copies include the random state,
+  scripted facts and the separate instructor ledger.
 - Replay preserves its first and last recorded frames. Dense or long runs are
   sampled at a 7,200-frame / 600,000-point budget instead of losing the beginning.
-  Event history is retained separately in memory for export; reload/reset clears it.
+  Export or save before replacing a run. Local recovery retains the case, not running simulation callbacks.
 - **Definitions and sources** explain the illustrative score, mixed-unit inventory
   fraction, cost exclusions, and unequal architecture presets. Peer regional rows
   are explicitly preset data with no connected feed.
 
 These changes improve the demonstration's evidence handling and reporting.
 They do not validate its sensing, identification, engagement, command relationships,
-legal authority, or integration performance. The browser's existing simulation
-and backend release policy are unchanged.
+legal authority, or integration performance. The backend release policy is unchanged.
 
 The embedded simulation includes separate San Diego / North Island and MCAS
 Miramar maps plus El Paso, Norfolk / Hampton Roads, Washington / National

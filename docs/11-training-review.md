@@ -1,0 +1,56 @@
+# Simulation training and review in version 1.3
+
+The [public workstation](https://cuas.insightfuldefense.com/) starts paused. Session opens the mode chooser. It also contains recovery, export, and dated notes for final records. The public site is a fictional exercise. It has no shared database or live connections.
+
+## Try a five-minute review
+
+1. Choose **Practice an evidence review**. Leave Remote ID, flight plans, and multiple sources selected. Enable **Two desks** to practice ownership transfer. Clear all modules to use the earlier four-report exercise.
+2. Start the exercise. It has a separate clock. The map stays paused. Move to 01:00 and read the conflicting accounts. Compare the age of each observation with its receipt age. Record a reason for your decision.
+3. Advance to 02:00. The original plan arrives after the amendment. Verify that v2 remains current, and check the history for the older copy. A relay adds no independent corroboration.
+4. Advance to 03:00. Inspect the correction and the plan outage. If using Two desks, offer responsibility and switch to desk B to accept after reconnection. This is a single-browser role rehearsal. Use the [shared service](10-shared-exercises.md) for separate participants.
+5. Reach 04:00 and check the outstanding liaison request. Continue to 05:00 or end early. Verify that the decision controls disappear.
+6. Close the case. Select **Exercise control** and **End run and review**. Select the original decision in the case timeline. The evidence pane shows the versions available to the reviewer at that time. Switch the replay to the map for position history where samples exist.
+7. Download the JSON. To test matched inputs, run the full case again with identical configuration and checkpoint inputs, then open **Compare completed evidence cases**. The comparison reports differences and missing data. It makes no effectiveness ranking.
+
+## Implementation and verification map
+
+| ID | Change | Regression coverage |
+| --- | --- | --- |
+| F01 | Keep a delivered observation separate from hidden motion. Hold position and trail during gaps. | Workstation tests with two different unseen paths |
+| F02 | Age the original observation across heartbeats. Check observation sequence and source time. | Duplicate, missing and late sample tests |
+| F03 | Order active alerts by severity, identify revision on acknowledgment and preserve history. | 31 alerts, escalation and replacement races |
+| F04 | Pause briefing deadlines and scripted prompts with the map. Keep the case clock separate. | Ten-second pause, Space and tray controls |
+| F05 | Freeze final reviews and lock terminal cases. Continue under a child ID with a separate record. | Early and natural case closure, annotation and lineage checks |
+| F06 | Guard replacement, keep preview separate and support opt-in local saves. | Storage failure, cancel, scenario switch and recovery tests |
+| F07 | Require reportVersion in the shared service. Compare revisions and acknowledge again after corrections. | Stale write and two-version browser checks |
+| F08 | Let the current controller withdraw and the recipient decline. Expire unaccepted offers after 15 minutes. | Withdrawal, expiry, pending and concurrent transitions |
+| F09 | Display identity totals and a review queue with search, pin and unresolved filters. | Reconciliation, filtering and focus tests |
+| F10 | Lead reviews with completeness, pending work and missing reasons. Put points in optional model details. | Consistency across headline, clipboard and JSON |
+| F11 | Seek by elapsed time and retain event IDs, observed positions, historical outages and report versions. | Crossing contacts, corrections and loss/restoration tests |
+| F12 | Start as observer. Separate instructor facts and exports from practice. | Export projection and unpublished checkpoint tests |
+| F13 | Add a reading mode, larger controls and identity cues on dense maps. | Desktop viewport, keyboard and marker regressions |
+| F14 | Use site/date lighting, label overrides and integrate simulation time in 20 ms steps. Pause on long stalls. | 10, 30 and 60 fps, opposite lighting and slow frame tests |
+| F15 | Sync shared room deltas, reserve closure capacity and reconstruct history from checkpoints. | Sequence recovery, legacy records and both limits |
+| F16 | Compare versioned inputs, inventory and case event streams. | Matched, incomplete, altered and mismatched case records |
+
+## Experiments and limits
+
+- **Remote ID and UTM** use simulated observations with different location meanings, delayed amendments, expiry and loss of service. They cannot establish intent or permission.
+- **Multiple sensors, acoustic and 5G** show conflicting observations, delayed copies, poor input quality and outages. All reports are scripted. Changing the map transport overlay does not create independent sensing evidence.
+- **Evidence exchange** decodes two small offline formats. It rejects unknown versions and missing units. It is a teaching example, with no SAPIENT conformance claim.
+- **Classification** uses fixed suggestions, including an abstention and a correction. Run the case with and without this option to discuss automation bias. Human decisions remain separate.
+- **3D replay** projects local simulated heights. Unknown heights remain in the list. The view has no streamed terrain, line-of-sight model or terrain accuracy claim.
+- **Debrief** starts from deterministic evidence references. Optional on-device ordering sends only reference identifiers and flags to an already installed browser language model on a finalized simulation. Only a complete permutation of the original lines is accepted. All other results fall back to the template. Review the references and tick the review box before sharing. No cloud model, model download or automatic approval is used.
+
+## Retention and deployment
+
+Saved snapshots are local to this browser and origin. Automatic saves are opt-in per run. The app removes expired copies on the next storage scan after 24 hours. Clear copies before leaving a shared workstation. A saved practice case from the same build can resume paused under a linked ID. Other snapshots can be downloaded. An exported file is a review record, not an executable save of the map, in-flight callbacks or briefing. Keep the original for comparison.
+
+Standalone training has presentation roles. Anyone with access to the static application can inspect its scripts or open instructor mode. For assessed work, use access-controlled service sessions and server-side records. Do not use sensitive or operational data.
+
+The Pages workflow publishes the contents of site/ on changes to main. It does not deploy a Python service. Back up an existing exercise database before updating the service. Older code cannot read new compressed history. Deploy the room frontend and API together. See [migration and API details](10-shared-exercises.md).
+
+## Checks
+
+Run the spec validator, the copy drift check and the Python suite using the repository setup. The command `node --test tests/*.mjs` runs all JavaScript checks. The browser job uses Chromium. Tests cover synthetic software behavior. Operator workload, field performance, external interoperability and production capacity require separate evaluation.
+

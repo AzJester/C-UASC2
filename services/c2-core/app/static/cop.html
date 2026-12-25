@@ -826,6 +826,23 @@
     font-family: var(--mono);
   }
   .aar button { font-family: var(--mono); }
+  #aarBack .aar-foot, #aarBack .aar-tools { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+  #aarBack .aar-tools { margin:10px 0; }
+  #aarBack details { margin:10px 0; border-top:1px solid var(--hair); padding-top:10px; }
+  #aarBack summary { color:var(--accent); cursor:pointer; padding:5px 0; }
+  #aarBack .aar-col { min-width:0; }
+  #aarBack .aar-h { margin-top:10px; }
+  #aarBack .aar-timeline, #aarBack #repEvidence { font-size:13px; max-height:225px; overflow:auto; overflow-wrap:anywhere; }
+  #aarBack .aar-tl-row { text-align:left; width:100%; grid-template-columns:auto 1fr; font:inherit; background:transparent; color:var(--text); border:0; border-bottom:1px solid var(--hair); padding:6px; cursor:pointer; }
+  #aarBack .aar-tl-row .tt { color:var(--accent); }
+  #aarBack .aar-tl-row:is(:hover,:focus-visible,[aria-current="true"]) { background:var(--raised); }
+  #aarBack .aar-tl-row:focus-visible, #aarBack summary:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+  #aarBack select { background:var(--raised); color:var(--text); font:inherit; padding:6px; max-width:100%; }
+  #aarBack :is(.aar-tools, #repCv)[hidden] { display:none; }
+  #aarBack #repSlider { flex:1; min-width:120px; }
+  #aarBack #repEvidence p { margin:0 0 8px; }
+  #aarBack #aarCompare { max-width:100%; }
+  #aarBack .aar-assess { overflow-wrap:anywhere; max-height:220px; overflow:auto; }
   .aar-head { display: flex; align-items: flex-start; gap: 16px; border-bottom: 1px solid var(--hair); padding-bottom: 12px; }
   .aar-kicker { font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; color: var(--accent); }
   .aar-title { font-size: 20px; font-weight: 700; color: #e7eef7; margin-top: 3px; text-wrap: balance; }
@@ -1044,7 +1061,7 @@
   .review-search input, .review-field select { padding: 10px; background: #101822; color: #deebf8; border: 1px solid #456079; border-radius: 4px; font-size: 13px; }
   .review-table-wrap { overflow: auto; max-height: 49vh; margin-top: 10px; }
   .review-table { border-collapse: collapse; width: 100%; font-size: 12px; }
-  .review-table th { text-align: left; background: #172332; position: sticky; top: 0; }
+  .review-table thead th { text-align: left; background: #172332; position: sticky; top: 0; }
   .review-table td, .review-table th { padding: 10px 9px; border-bottom: 1px solid #304052; }
   .review-table td { vertical-align: top; }
   .review-definitions dt { margin-top: 15px; color: #c4e5f4; font-weight: 700; }
@@ -1081,6 +1098,83 @@
     #cuas[data-workspace="FIRES"] .decision-actions .btn { min-height: 26px; font-size: 10px; }
   }
 
+  .desk { width: min(720px,94vw); max-height: 88vh; overflow:auto; padding: 24px; border:1px solid #415469; background:#0c131d; color:#deebf8; box-shadow:0 20px 64px #000a; font:14px/1.5 var(--mono); border-radius:9px; }
+  .desk::backdrop { background:#040b14ab; }
+  .desk small, .desk-choices strong { color:#77d9f1; }
+  .desk h2 { margin:6px 0; font-size:21px; }
+  .desk h3 { margin:16px 0 6px; color:#aec6da; }
+  .desk p { margin:6px 0 12px; }
+  .desk-choices { display:grid; grid-template-columns: repeat(auto-fit,minmax(245px,1fr)); gap:9px; }
+  .desk-choices button { background:#111e2b; text-align:left; padding:13px; line-height:1.5; color:#bfd2e4; font-size:13px; border:1px solid #304658; border-radius:6px; cursor:pointer; }
+  .desk-choices button:hover { border-color:#77d9f1; background:#142c3e; }
+  .desk-choices strong { display:block; margin-bottom:6px; font-size:15px; }
+  .desk button:focus-visible, .evidence-options input:focus-visible { outline:2px solid #98eafd; outline-offset:2px; }
+  .desk .rail-tool, .desk .sbtn, .review-actions button { min-height:32px; font-size:13px; }
+  #savedRuns > div { padding:10px 0; border-top:1px solid #304658; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  #savedRuns span { flex:1; }
+  #saveError { color:#ffb36b; }
+  #sessionBtn { cursor:pointer; color:#88e4fb; border:1px solid #345269; font-size:12px; min-height:26px; padding:2px 8px; background:#112437; border-radius:4px; }
+  #sessionBtn[hidden], .desk [hidden] {display:none!important}
+  .evidence-options { display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; margin:14px 0; border:1px solid #39516c; }
+  .evidence-options label { display:flex; gap:9px; padding:5px; align-items:center; }
+  .evidence-options input { width:18px; height:18px; accent-color:#47b9d6; }
+  .desk input[type=checkbox] { width:17px; height:17px; vertical-align:middle; }
+  .evidence-sub { display:block; font-size:12px; color:#afc4d6; margin-top:3px; }
+  .desk ol, #reviewBody {overflow-wrap:anywhere;}
+  /* Operator review controls and alternate reading density */
+  .stat-group { gap: clamp(7px, .65vw, 14px); }
+  .stat .k { color: #bac9d8; font-size: 10px; letter-spacing: .02em; }
+  .workspace-nav button, .cmd-action { font-size: 11px; min-height: 26px; padding: 4px 6px; }
+  .event-strip .rail-tool, .rail-tool, .track-pager button { font-size: 11px; min-height: 24px; }
+  .alert-latch { font-size: 11px; padding: 1px 4px; min-height: 28px; }
+  .alert-latch .rail-tool { flex-shrink: 0; padding: 2px 6px; color: inherit; border-color: currentColor; }
+  .alert-manager { display: flex; align-items: center; gap: 12px; }
+  .alert-manager ~ table td { overflow-wrap: anywhere; }
+  .alert-manager ~ details { padding: 12px 0; overflow-wrap: anywhere; }
+  .track-filters { display: grid; grid-template-columns: 1fr 1.2fr; gap: 4px; }
+  .track-filters > * { width: 100%; min-width: 0; min-height: 28px; border: 1px solid #49617b; border-radius: 4px;
+    background: #111822; color: var(--text); font: 12px var(--mono); padding: 2px 4px; }
+  #trackSearch::placeholder { color: #aabed2; }
+  .track-tools { margin: 4px 0; display: flex; gap: 4px; align-items: center; }
+  .track-tools span { margin-right: auto; font: 11px var(--mono); color: #c3d2e4; }
+  .track-tools button { padding: 2px 5px; }
+  .track-tools button:disabled, .track-pager button:disabled { opacity: .55; }
+  .track-tools [aria-pressed="true"], #readableMode[aria-pressed="true"] { background: #234458; }
+  #readableMode { margin-top: 10px; }
+  .track-key { font-size: 12px; line-height: 1.4; color: #c3d2e4; }
+  .track-list { gap: 3px; }
+  .track-list-row { grid-template-columns: minmax(0, 1fr) auto; font-size: 12px; padding: 3px 5px; gap: 0 4px; }
+  .track-list-row .held { color: #ffcf83; }
+  .track-pager { margin-top: 2px; }
+  .track-pager span { font-size: 11px; color: #c3d2e4; }
+  #cuas :focus-visible { outline: 2px solid #a1e8ff; outline-offset: -2px; }
+  #cuas[data-density="large"] :is(.track-list-row, .track-filters > *, .track-pager button, .rail-tool, .track-pager span, .decision-status, .review-table, .track-key) { font-size: 14px; }
+  #cuas[data-density="large"] :is(.workspace-nav button, .cmd-action, .alert-latch, .track-tools span) { font-size: 12px; }
+  #cuas[data-density="large"] :is(.workspace-nav button, .cmd-action, .track-filters > *, .track-pager button, .track-tools button) { min-height: 28px; }
+  #cuas[data-density="large"] .rail-scroll > .card { overflow: auto; }
+  @media (max-width: 1450px) {
+    .workspace-nav button, .cmd-action { padding: 3px 4px; letter-spacing: 0; }
+    .modechip { letter-spacing: .02em; }
+  }
+  @media (max-height: 899px) {
+    .track-list-row { font-size: 11px; padding: 2px 4px; }
+    .track-tools { margin: 3px 0; }
+  }
+  .queue-info, .queue-buttons { display:flex; flex-wrap:wrap; align-items:center; gap:6px; justify-content:space-between; }
+  #queueOwner,#queueStatus,.queue-info { font-size:12px; color:#bbcee3; }
+  #reviewQueueCount {color:#ffd27a; font-size:14px;}
+  #queueStatus {margin:6px 0 9px;}
+  .queue-buttons .rail-tool { min-height:27px; flex:auto; }
+  .statusbar .brand {flex:1 1 auto; grid-template-columns: auto auto auto; max-width:100%; min-width:0;}
+  .statusbar .stat-group { flex:0 0 auto; }
+  .statusbar .modechip {white-space:nowrap;}
+  #sessionBtn {white-space:nowrap; justify-self:start;}
+  #missionSummary {max-width:100%; min-width:0;}
+  @media (max-width:1450px) { .statusbar .stat-group {gap:7px;} .statusbar .modechip {font-size:10px; padding:4px;} }
+  .desk .local-recovery {margin-top:18px;}
+  .desk .local-recovery summary {cursor:pointer;color:#8adeff;padding:5px 0;}
+  #reviewBody .review-table-wrap {scrollbar-width:auto;}
+  #reviewBody summary {cursor:pointer;color:#a8d8ef;margin:6px 0;}
 </style>
 
 <div id="cuas" data-workspace="COP">
@@ -1089,13 +1183,18 @@
   <div class="statusbar">
     <div class="brand">
       <b>JIATF&nbsp;C-UAS&nbsp;C2</b>
-      <span>Common Operating Picture</span>
+      <button type="button" id="sessionBtn" title="Session modes, local records and notes">Session · Observe</button>
       <span class="app-version" id="appVersion" title="Application release and content-build identifier">v1.1.0</span>
       <div id="missionSummary" class="mission-summary" aria-label="Scenario and simulation clock"></div>
     </div>
     <div class="stat-group">
-      <div class="stat hostile"><div class="v" id="sRed">0</div><div class="k">Red</div></div>
-      <div class="stat blue"><div class="v" id="sBlue">0</div><div class="k">Blue</div></div>
+      <div class="stat"><div class="v" id="sTotal">0</div><div class="k">Total</div></div>
+      <div class="stat hostile"><div class="v" id="sRed">0</div><div class="k">Hostile</div></div>
+      <div class="stat"><div class="v" id="sSuspect">0</div><div class="k">Suspect</div></div>
+      <div class="stat"><div class="v" id="sUnknown">0</div><div class="k">Unknown</div></div>
+      <div class="stat blue"><div class="v" id="sBlue">0</div><div class="k">Friend</div></div>
+      <div class="stat blue"><div class="v" id="sAssumed">0</div><div class="k">Assumed</div></div>
+      <div class="stat"><div class="v" id="sNeutral">0</div><div class="k">Neutral</div></div>
       <div class="stat ready"><div class="v" id="sReady">0</div><div class="k">Effectors</div></div>
       <div class="stat"><div class="v" id="sEng">0</div><div class="k">Engaged</div></div>
       <div class="stat"><div class="v" id="sFps">60</div><div class="k">FPS</div></div>
@@ -1112,20 +1211,20 @@
       <button type="button" role="tab" data-workspace="SENSORS" aria-selected="false">Sensors</button>
       <button type="button" role="tab" data-workspace="SUPERVISOR" aria-selected="false">Supervisor</button>
       <button type="button" role="tab" id="wsAar" data-workspace="AAR" aria-selected="false">AAR</button>
-      <button type="button" id="btnExerciseRoom" title="Open shared evidence and coordination exercises">Exercise room</button>
+      <button type="button" id="btnExerciseRoom" title="Separate read-only sample in a new tab">Room preview ↗</button>
     </nav>
     <span class="cmd-divider" aria-hidden="true"></span>
     <div class="cmd-states" aria-label="Command state">
       <div class="cmd-item"><span class="k">WCS</span><span class="v warn" id="cmdWcs">TIGHT</span></div>
       <div class="cmd-item"><span class="k">Delegated SD</span><span class="v bad" id="cmdDelegated">OFF</span></div>
       <div class="cmd-item"><span class="k">Auto release</span><span class="v bad" id="cmdAutoRelease">OFF</span></div>
-      <div class="cmd-item"><span class="k">Authority</span><span class="v" id="cmdAuthority">FCA</span></div>
+      <div class="cmd-item"><span class="k">Authority</span><span class="v" id="cmdAuthority">OBSERVER</span></div>
       <div class="cmd-item"><span class="k">Control</span><span class="v" id="cmdNode">C2-NODE-01</span></div>
       <div class="cmd-item"><span class="k">Comms</span><span class="v good" id="cmdComms">LOCAL</span></div>
       <div class="cmd-item"><span class="k">Display age</span><span class="v good" id="cmdAge">CURRENT</span></div>
     </div>
     <div class="alert-latch" id="alertLatch" role="status" aria-live="polite" aria-atomic="true">
-      <span aria-hidden="true">ALERT</span><span class="msg" id="alertText">NO UNACKNOWLEDGED ALERTS</span><span class="alert-count" id="alertCount"></span>
+      <button type="button" class="rail-tool" aria-haspopup="dialog" id="btnAlertQueue">Alerts</button><span class="msg" id="alertText">NO UNACKNOWLEDGED ALERTS</span><span class="alert-count" id="alertCount"></span>
     </div>
     <button type="button" class="cmd-action danger" id="btnHoldAbort" title="Abort the selected active engagement; with no active engagement, place the local simulation in WEAPONS HOLD">Hold / abort</button>
     <button type="button" class="cmd-action ack-alert" id="btnAckAlert" hidden>Acknowledge</button>
@@ -1177,9 +1276,11 @@
           <button type="button" class="rail-tool" data-review="assumptions">Definitions and sources</button>
           <div class="seg" id="viewSeg">
             <button data-v="ALL" aria-pressed="true">ALL</button>
-            <button data-v="RED">RED</button>
-            <button data-v="BLUE">BLUE</button>
+            <button data-v="UNRESOLVED">Unresolved</button>
+            <button data-v="PINNED">Pinned</button>
           </div>
+          <button type="button" id="readableMode" class="rail-tool" aria-pressed="false">Larger text and controls</button>
+          <p class="track-key">Map key · Diamond hostile, triangle suspect, cross unknown, circle friend, dotted circle assumed friend, square neutral. Unresolved includes unknown and suspect.</p>
 
           <div class="field" style="margin-top:10px;margin-bottom:0">
             <label>Selected data path</label>
@@ -1204,7 +1305,21 @@
         </div>
 
         <div class="card" id="trackListCard" data-workspaces="COP SENSORS">
-          <h3>Track List</h3>
+          <div class="track-filters">
+            <input type="search" id="trackSearch" autocomplete="off" aria-label="Filter map and list by track ID, callsign, class or identity" placeholder="Find track">
+            <select id="trackIdentityFilter" aria-label="Filter map and list by identity">
+              <option value="ALL">All identities</option><option value="UNRESOLVED">Unresolved</option>
+              <option value="UNKNOWN">Unknown</option><option value="SUSPECT">Suspect</option>
+              <option value="HOSTILE">Hostile</option><option value="FRIEND">Friend</option>
+              <option value="ASSUMED_FRIEND">Assumed friend</option><option value="NEUTRAL">Neutral</option>
+              <option value="PINNED">Pinned</option>
+            </select>
+          </div>
+          <div class="track-tools">
+            <span id="filteredCounts" role="status"></span>
+            <button type="button" class="rail-tool" id="pinTrack" disabled>Pin</button>
+            <button type="button" class="rail-tool" id="clearTracks" aria-label="Clear track filters">Clear</button>
+          </div>
           <div id="trackList" class="track-list"><p class="empty">No active tracks.</p></div>
         </div>
 
@@ -1223,10 +1338,10 @@
           <div class="field">
             <label>Operator role</label>
             <div class="seg" id="roleSeg">
-              <button data-v="OBSERVER">OBS</button>
+              <button data-v="OBSERVER" aria-pressed="true">OBS</button>
               <button data-v="SENSOR_MANAGER">SENSOR</button>
               <button data-v="ENGAGEMENT_OPERATOR">ENGAGE</button>
-              <button data-v="FIRE_CONTROL_AUTHORITY" aria-pressed="true">FCA</button>
+              <button data-v="FIRE_CONTROL_AUTHORITY" aria-pressed="false">FCA</button>
             </div>
           </div>
           <div class="field">
@@ -1288,7 +1403,7 @@
               <button data-v="NIGHT" title="Force night: EO/IR range cut to 55%">NIGHT</button>
             </div>
           </div></div>
-    <div class="exercise-actions"><button type="button" class="sbtn primary" data-review="case">5-minute evidence exercise</button><button type="button" class="sbtn" data-review="instructor">Instructor facts</button><button type="button" class="sbtn" data-review="coordination">Coordination record</button><button type="button" class="sbtn" data-review="assumptions">Definitions and sources</button><button type="button" class="sbtn" id="btnEndRun">End run and review</button></div>
+    <div class="exercise-actions"><button type="button" class="sbtn primary" data-review="case">5-minute evidence exercise</button><button type="button" class="sbtn" data-review="instructor" hidden>Instructor facts</button><button type="button" class="sbtn" data-review="coordination">Coordination record</button><button type="button" class="sbtn" data-review="assumptions">Definitions and sources</button><button type="button" class="sbtn" id="btnEndRun">End run and review</button></div>
     <div class="scenario">
       <div class="ctl-grp">
         <span class="glabel">AO</span>
@@ -1368,30 +1483,54 @@
     <div class="aar-head">
       <div>
         <div class="aar-kicker">AFTER ACTION REVIEW &middot; NOTIONAL</div>
-        <div class="aar-title" id="aarTitle">Engagement summary</div>
+        <div class="aar-title" id="aarTitle">Review completeness</div>
         <div class="aar-sub" id="aarSub"></div>
       </div>
       <button class="aar-x" id="aarClose" aria-label="Close">&times;</button>
     </div>
     <div class="aar-verdict" id="aarVerdict"></div>
-    <div id="aarRecord"></div>
     <div class="aar-grid" id="aarGrid"></div>
-    <div class="aar-h" style="margin-top:10px">Replay</div>
-    <canvas id="repCv" style="width:100%;height:170px;background:#0a0d12;border:1px solid #1f2937;border-radius:4px"></canvas>
-    <div style="display:flex;align-items:center;gap:10px;margin-top:6px">
-      <input type="range" id="repSlider" min="0" max="0" value="0" style="flex:1" aria-label="Replay timeline">
-      <span id="repClock" style="font:11px ui-monospace,Menlo,Consolas,monospace;color:#76859b">--:--:--</span>
+    <div id="aarRecord"></div>
+    <div class="aar-tools">
+      <label>Replay <select id="repDomain"><option value="cop">Exercise clock</option><option value="case">Evidence case clock</option></select></label>
+      <label id="repSceneLabel">View <select id="repScene"><option value="plan">2D plan</option><option value="tilt">3D schematic</option></select></label>
+      <label id="repTrackLabel">Highlight <select id="repTrack"></select></label>
+    </div>
+    <canvas id="repCv" aria-label="Schematic of recorded positions. The evidence list below provides the same observations." style="width:100%;height:200px;background:#0a0d12;border:1px solid #1f2937;border-radius:4px"></canvas>
+    <div class="aar-tools">
+      <input type="range" id="repSlider" min="0" max="0" value="0" step="any" aria-label="Elapsed replay time in milliseconds">
+      <span id="repClock"></span>
     </div>
     <div class="aar-cols">
       <div class="aar-col">
-        <div class="aar-h">Timeline</div>
+        <div class="aar-h">Select an event to review</div>
         <div class="aar-timeline" id="aarTimeline"></div>
       </div>
       <div class="aar-col">
-        <div class="aar-h">Assessment</div>
-        <div class="aar-assess" id="aarAssess"></div>
+        <div class="aar-h">Evidence available at this time</div>
+        <div id="repEvidence" tabindex="0" role="region" aria-label="Evidence at replay time"></div>
       </div>
     </div>
+    <details id="aarDraft">
+      <summary>Evidence-linked debrief draft</summary>
+      <p>Check references before sharing. Optional local AI can reorder the existing lines. Only reference IDs and flags are passed to the installed model.</p>
+      <button type="button" class="rail-tool" id="arrangeDraft">Try on-device ordering</button>
+      <button type="button" class="rail-tool" id="resetDraft" hidden>Use template</button>
+      <p role="status" id="draftStatus"></p>
+      <div class="aar-assess" id="aarAssess" tabindex="0"></div>
+      <label><input type="checkbox" id="aarChecked"> I reviewed the draft against the referenced evidence</label>
+    </details>
+    <details id="aarMatch">
+      <summary>Compare completed evidence cases</summary>
+      <p>Choose a previous run JSON. Comparison is local and checks recorded inputs, including inventory and checkpoint timing. Free-play simulations remain illustrative.</p>
+      <input id="aarCompare" type="file" accept="application/json,.json" aria-label="Compare with prior review JSON">
+      <p id="aarPair" role="status"></p>
+    </details>
+    <details id="aarModel">
+      <summary>Illustrative model results, points and cost assumptions</summary>
+      <p>Points represent a scripted exercise. Costs omit acquisition, integration, sustainment, collateral effects and the protected mission. Neither is an effectiveness measure.</p>
+      <div class="aar-grid" id="aarModelGrid"></div>
+    </details>
     <div class="aar-foot">
       <span class="aar-note">For demonstration only &middot; not a fielded system &middot; figures are simulated.</span>
       <span class="grow"></span>
@@ -1553,7 +1692,7 @@
     <div class="log" id="log" hidden style="max-height:55vh"></div>
     <div class="log" id="logL16" style="max-height:55vh"></div>
     <div class="aar-foot">
-      <span class="aar-note">Latest 200 operator events shown. Export run JSON from AAR for the full operator and separately labeled instructor ledgers.</span>
+      <span class="aar-note">Latest 200 operator events shown. AAR exports the operator ledger. Instructor exports also include a separate instructor ledger.</span>
       <span class="grow"></span>
       <button class="sbtn primary" id="auditDone">Close</button>
     </div>
@@ -1566,6 +1705,49 @@
     <div id="reviewBody"></div><div class="aar-foot"><span class="aar-note">Illustrative exercise. No real-world authority or validated performance is established.</span><span class="grow"></span><button type="button" class="sbtn" id="reviewDone">Close</button></div>
   </div>
 </div>
+<dialog id="desk" class="desk" aria-labelledby="deskTitle">
+  <form method="dialog"><button type="submit" class="rail-tool" style="float:right">Close</button></form>
+  <small>TRAINING ONLY &nbsp; / &nbsp; LOCAL SIMULATION</small>
+  <h2 id="deskTitle">Choose a session</h2>
+  <p id="deskContext"></p>
+  <div class="desk-choices">
+    <button data-session="observer"><strong>Observe the map</strong>Inspect the paused picture. Start when ready.</button>
+    <button data-session="practice"><strong>Practice an evidence review</strong>Five minutes of conflicting reports, corrections and coordination.</button>
+    <button data-session="brief"><strong>Guided briefing</strong>Choose a scripted demonstration and duration.</button>
+    <button data-session="instructor"><strong>Instructor workspace</strong>Inspect scripted facts and export an instructor record.</button>
+    <button data-session="room"><strong>Shared exercise preview ↗</strong>Separate read-only sample. Keep this tab for your current run.</button>
+    <button data-session="tour"><strong>Take the tour</strong>See controls while the simulation clock is paused.</button>
+  </div>
+  <section id="reviewNotesBox" hidden>
+    <h3>After the exercise</h3><p>These dated notes stay separate from the final record.</p>
+    <ol id="reviewNotesList"></ol>
+    <label class="review-search">Retrospective note<input id="newReviewNote" maxlength="500"></label>
+    <button type="button" class="rail-tool" data-session="note">Add note</button>
+    <button type="button" class="rail-tool" data-session="continue">Start linked run</button>
+  </section>
+  <details class="local-recovery" id="localRecovery"><summary>Save, recover or export this session</summary>
+  <p>Save an exercise record with the current case and draft reason in this browser for 24 hours. Recover a practice case in a linked run. Map motion and briefing playback start over. Clear local copies on a shared workstation.</p>
+  <label><input type="checkbox" id="autoSaveReview"> Save this run automatically on this device</label>
+  <div class="review-actions">
+    <button class="rail-tool" data-session="save">Save now</button>
+    <button class="rail-tool" data-session="download">Export current JSON</button>
+    <button class="rail-tool" data-session="clear">Clear saved copies</button>
+  </div>
+  <p id="saveResult" role="status"></p>
+  <div id="savedRuns"></div></details>
+</dialog>
+<dialog id="leaveReview" class="desk" aria-labelledby="leaveTitle">
+  <small>EXERCISE RECORD</small><h2 id="leaveTitle">Keep this run?</h2>
+  <p id="leaveMessage"></p>
+  <p>Select Save to keep a local record for 24 hours. Export a copy for longer retention.</p>
+  <p id="saveError" role="alert"></p>
+  <div class="review-actions">
+    <button class="sbtn primary" id="saveLeave">Save and continue</button>
+    <button class="sbtn" id="stayHere" autofocus>Keep working</button>
+    <button class="sbtn" id="exportStay">Export JSON</button>
+    <button class="sbtn" id="discardLeave">Discard changes</button>
+  </div>
+</dialog>
 <script>
 (() => {
   "use strict";
@@ -1581,7 +1763,41 @@
   const BLUE_IDS = new Set(["FRIEND", "ASSUMED_FRIEND", "NEUTRAL"]);
   const isRed = (t) => RED_IDS.has(t.identity);
   const isBlue = (t) => BLUE_IDS.has(t.identity);
-  const trackVisible = (t) => !(S.view === "RED" && !isRed(t)) && !(S.view === "BLUE" && !isBlue(t));
+  // ---- picture filters ----
+  const identityBins = ["HOSTILE", "SUSPECT", "UNKNOWN", "FRIEND", "ASSUMED_FRIEND", "NEUTRAL"];
+  function trackIdentity(t) {
+    const identity = operatorPosition(t)?.identity ?? t.identity;
+    return identityBins.includes(identity) ? identity : "UNKNOWN";
+  }
+  function trackVisible(t) {
+    if (!operatorPosition(t) || t.state === "NEUTRALIZED") return false;
+    const identity = trackIdentity(t);
+    if (S.view === "UNRESOLVED") {
+      if (identity !== "UNKNOWN" && identity !== "SUSPECT") return false;
+    } else if (S.view === "PINNED") {
+      if (t.trackId !== S.pinnedId) return false;
+    } else if (S.view !== "ALL" && S.view !== identity) return false;
+    return !S.trackQuery || [t.trackId, identity, t.classificationType, t.transponder?.callsign]
+      .join(" ").toLowerCase().includes(S.trackQuery);
+  }
+  function visibleTracks() {
+    return [...S.tracks.values()].filter(trackVisible);
+  }
+  function summarizeTracks(tracks) {
+    const counts = Object.fromEntries(identityBins.map(k => [k, 0]));
+    counts.total = 0;
+    for (const t of tracks) if (operatorPosition(t) && t.state !== "NEUTRALIZED") {
+      counts[trackIdentity(t)]++;
+      counts.total++;
+    }
+    return counts;
+  }
+  function orderTracks(tracks) {
+    // Hidden scenario coordinates cannot influence the order of displayed reports.
+    const rank = t => t.trackId === S.pinnedId ? -1 : identityBins.indexOf(trackIdentity(t));
+    return tracks.sort((a, b) => rank(a) - rank(b) || a.trackId.localeCompare(b.trackId));
+  }
+  // ---- end picture filters ----
   const MIN_TQ = { EW_JAMMER: 8, RF_TAKEOVER: 8, NET_CAPTURE: 9, DIRECTED_ENERGY: 10, KINETIC_GUN: 11, KINETIC_INTERCEPTOR: 12 };
   const EFFECT_FOR = { EW_JAMMER: "EW_DEFEAT", RF_TAKEOVER: "RF_TAKEOVER", NET_CAPTURE: "NET_CAPTURE", DIRECTED_ENERGY: "DIRECTED_ENERGY", KINETIC_GUN: "KINETIC", KINETIC_INTERCEPTOR: "KINETIC" };
   const ENGAGEABLE = new Set(["HOSTILE", "SUSPECT"]);
@@ -2366,7 +2582,6 @@
   // hundreds of contacts still render at full frame rate.
   const MAX_TRACKS = 1200;
   const LOD_THRESHOLD = 60;      // above: drop labels/leaders/trails, keep identity frames
-  const LOD_DOT_THRESHOLD = 350; // above: bare dots (last-resort frame-rate guard)
 
   // Hub-and-spoke (legacy) fixed sensor->shooter pairs are defined per scenario
   // (HUB_PAIR / HUB_EFFECTORS, set by applyScenario above). Effectors not paired to a
@@ -2381,7 +2596,7 @@
     coordination: { authority: "Not requested", airspace: "Not requested", spectrum: "Not requested" },
     selected: null,
     selectedAsset: null,                       // {kind:"sensor"|"effector", id}
-    role: "FIRE_CONTROL_AUTHORITY",
+    role: "OBSERVER", workspaceMode:"observer", finalSnapshot:null, parentRunId:null, reviewNotes:[], clockWarning:"",
     wcs: "WEAPONS_TIGHT",
     nodeLost: false,
     node: "C2-NODE-01",
@@ -2396,12 +2611,12 @@
     connectionState: "LOCAL",              // LOCAL | CONNECTING | LIVE | DEGRADED | OFFLINE
     connectionFailures: 0,
     lastLiveUpdate: null,
-    alerts: [],
+    alerts: [], alertHistory: [],
     alertSeq: 0,
     simTimeMs: 0,
     simEvents: [],
     simEventSeq: 0,
-    trackPage: 0,
+    trackPage: 0, trackQuery: "", pinnedId: null, readable: false,
     liveContext: null,
     requestKeys: { task: new Map(), engage: new Map(), abort: new Map() },
     delegatedDefense: { armed: false, expiresAt: 0, minTq: 12, classes: ["MULTIROTOR", "UAS_GROUP_1", "UAS_GROUP_2", "FIXED_WING"] },
@@ -2411,7 +2626,7 @@
     stats: { defeated: 0, leakers: 0, engagements: 0, crossVendor: 0, crossService: 0, airKills: 0, misses: 0, unconfirmedEffects: 0, partialEffects: 0, aborts: 0, defeatTimes: [], costSpent: 0, threatValue: 0, softKills: 0, cheapKills: 0 },
     events: [],                              // structured timeline for the After Action Review
     runStart: null,                          // perf() at the start of the current engagement run
-    paused: false,                           // SIM time frozen (presentation control)
+    paused: true,                            // SIM time frozen (presentation control)
     timeScale: 1,                            // SIM time multiplier (0.5x / 1x / 2x)
     assetIntegrity: 100,                     // defended-asset integrity %, drops on each leaker
     pendingEng: new Map(),                 // LIVE: engagementId -> {trackId, t0, firstSeen}
@@ -2695,7 +2910,7 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
   const nowClock = () => {
-    const d = new Date(S.t0 + missionNow());
+    const d = new Date(S.live ? Date.now() : S.t0 + missionNow());
     return String(d.getUTCHours()).padStart(2, "0") + ":" +
            String(d.getUTCMinutes()).padStart(2, "0") + ":" +
            String(d.getUTCSeconds()).padStart(2, "0");
@@ -2750,37 +2965,76 @@
   function setConnectionState(state, detail) {
     const previous = S.connectionState;
     S.connectionState = state;
-    if (detail && state !== previous && (state === "DEGRADED" || state === "OFFLINE")) {
+    if (state === "LIVE" && previous !== state && S.alerts.some(a => a.key === "LINK-STATE")) {
+      latchAlert("warning", "LIVE COP restored · review the preceding interruption", "LINK-STATE");
+    } else if (detail && state !== previous && (state === "DEGRADED" || state === "OFFLINE")) {
       latchAlert(state === "OFFLINE" ? "critical" : "warning", detail, "LINK-STATE");
     }
     renderCommandState();
   }
 
+  // ---- alert queue ----
+  function orderedAlerts() {
+    return S.alerts.slice().sort((a, b) =>
+      Number(b.severity === "critical") - Number(a.severity === "critical") || b.t - a.t || b.id - a.id);
+  }
+  function logAlertChange(alert, event) {
+    S.alertHistory.push({ ...alert, event, missionMs: missionNow() });
+    renderAlerts();
+  }
   function latchAlert(severity, message, key) {
     const alertKey = key || `${severity}:${message}`;
-    const existing = S.alerts.find((a) => a.key === alertKey && !a.acknowledged);
-    if (existing) { existing.count++; existing.t = perf(); }
-    else S.alerts.push({ id: ++S.alertSeq, key: alertKey, severity, message: String(message), count: 1, t: perf(), acknowledged: false });
-    if (S.alerts.length > 30) S.alerts.splice(0, S.alerts.length - 30);
-    renderAlerts();
+    const previous = S.alerts.find(a => a.key === alertKey);
+    const item = previous || { id: ++S.alertSeq, key: alertKey, revision: 0, count: 0, acknowledged: false };
+    item.count++; item.revision++;
+    item.severity = severity; item.message = String(message); item.t = perf();
+    if (!previous) S.alerts.push(item);
+    logAlertChange(item, previous ? "updated" : "opened");
   }
-
-  function acknowledgeAlert() {
-    const active = S.alerts.filter((a) => !a.acknowledged).sort((a, b) => b.t - a.t);
-    if (!active.length) return;
-    active[0].acknowledged = true;
-    renderAlerts();
+  function acknowledgeAlert(id, revision) {
+    const index = S.alerts.findIndex(a => a.id === id && a.revision === revision);
+    if (index === -1) return false;
+    const [item] = S.alerts.splice(index, 1);
+    item.acknowledged = true;
+    logAlertChange(item, "acknowledged");
+    return true;
   }
-
+  // ---- end alert queue ----
   function renderAlerts() {
-    const active = S.alerts.filter((a) => !a.acknowledged).sort((a, b) => b.t - a.t);
-    const top = active[0];
     const latch = $("alertLatch");
     if (!latch) return;
-    latch.className = "alert-latch" + (top ? ` active ${top.severity === "critical" ? "critical" : ""}` : "");
-    $("alertText").textContent = top ? top.message : "NO UNACKNOWLEDGED ALERTS";
-    $("alertCount").textContent = top ? `${active.length} UNACK${top.count > 1 ? ` · ×${top.count}` : ""}` : "";
-    $("btnAckAlert").hidden = !top;
+    const top = orderedAlerts()[0];
+    const ack = $("btnAckAlert"), version = top ? `${top.id}.${top.revision}` : "";
+    const summary = top ? `${top.severity.toUpperCase()} #${version} · ${top.message}` : "NO UNACKNOWLEDGED ALERTS";
+    const count = top ? `${S.alerts.length} open` : "";
+    // This region is live. Do not re-announce unchanged text on each frame.
+    if ($("alertText").textContent !== summary) {
+      latch.className = "alert-latch" + (top ? ` active ${top.severity === "critical" ? "critical" : ""}` : "");
+      $("alertText").textContent = summary;
+      $("alertText").title = summary;
+      ack.dataset.version = version;
+      ack.setAttribute("aria-label", "Acknowledge " + summary);
+      ack.hidden = !top;
+    }
+    if ($("alertCount").textContent !== count) $("alertCount").textContent = count;
+    const status = $("alertQueueStatus");
+    if (status && status.dataset.version !== String(S.alertHistory.length)) {
+      const text = `Alerts changed · ${count || "none open"}. Refresh to review.`;
+      if (status.textContent !== text) status.textContent = text;
+    }
+  }
+  function alertsPanel() {
+    const rows = orderedAlerts().map(a => `<tr>
+      <th scope="row">#${a.id}.${a.revision}</th><td>${esc(a.severity.toUpperCase())}</td>
+      <td>${esc(a.message)} · ×${a.count}</td>
+      <td><button class="sbtn" type="button" data-alert-id="${a.id}" data-revision="${a.revision}" aria-label="Acknowledge alert ${a.id} revision ${a.revision}">Acknowledge</button></td></tr>`);
+    return `<div class="alert-manager"><button class="sbtn" type="button" id="refreshAlertQueue">Refresh</button>
+      <span id="alertQueueStatus" data-version="${S.alertHistory.length}" role="status">${rows.length} open · Critical first</span></div>
+      <p>Acknowledging records review. It does not resolve the condition. Revisions stay fixed here until you refresh or acknowledge.</p>
+      ${rows.length ? `<table class="review-table"><thead><tr><th>ID.rev</th><th>Severity</th><th>Message</th><th>Review</th></tr></thead><tbody>${rows.join("")}</tbody></table>` : "<p>No open alerts.</p>"}
+      <details><summary>Exercise alert history (${S.alertHistory.length})</summary>
+        <ol>${S.alertHistory.slice().reverse().map(a => `<li>#${a.id}.${a.revision} · ${esc(a.event)} · ${esc(a.severity)} · ${esc(a.message)}</li>`).join("")}</ol>
+      </details>`;
   }
 
   function renderCommandState() {
@@ -2808,7 +3062,7 @@
     const conn = S.live ? S.connectionState : (S.degraded ? "DEGRADED" : "LOCAL");
     $("cmdComms").textContent = conn;
     $("cmdComms").className = "v " + ((conn === "LIVE" || conn === "LOCAL") ? "good" : conn === "OFFLINE" ? "bad" : "warn");
-    const visibleAges = [...S.tracks.values()].filter(t => t.state !== "NEUTRALIZED").map(t => reportFreshness(t, S.live, missionNow()).displayed);
+    const visibleAges = [...S.tracks.values()].filter(t => t.state !== "NEUTRALIZED" && operatorPosition(t)).map(t => reportFreshness(t, S.live, missionNow()).displayed);
     const ages = visibleAges.filter(Number.isFinite), unknown = visibleAges.length - ages.length;
     const oldest = ages.length ? Math.max(...ages) : null;
     const ageText = (oldest == null ? "NO SAMPLE" : `${oldest.toFixed(oldest < 10 ? 1 : 0)}s MAX`) + (unknown ? ` · ${unknown} UNKNOWN` : "") + (!S.live && S.degraded ? " · DELAY" : "");
@@ -2853,8 +3107,8 @@
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
   const randi = (a, b) => a + Math.floor(rand() * (b - a + 1));
-  const COP_VERSION = "1.2.0";    // human-readable application release
-  const COP_BUILD = "2ff55af0";   // stamped by scripts/build_cop.py (content hash)
+  const COP_VERSION = "1.3.0";    // human-readable application release
+  const COP_BUILD = "bb43e87c";   // stamped by scripts/build_cop.py (content hash)
   $("appVersion").textContent = `v${COP_VERSION} · ${COP_BUILD}`;
   const IDENT_CODE = { HOSTILE: 0, SUSPECT: 1, FRIEND: 2, ASSUMED_FRIEND: 2, UNKNOWN: 3, NEUTRAL: 4 };
   const IDENT_COLOR = ["#ff4256", "#ffb02e", "#3da5ff", "#9aa7b5", "#46c66e"];
@@ -2863,11 +3117,17 @@
   // day/night from the scenario clock. Conditions drive sensing and effector
   // performance: EO/IR loses range at night and in rain, directed energy
   // dwells longer in rain, small UAS slow down in wind.
+  // Approximate site lighting based on solar elevation, not a sunrise service.
+  function nightAt(epoch, lat, lon) {
+    const date = new Date(epoch), day = (epoch - Date.UTC(date.getUTCFullYear(),0,0)) / 86400000;
+    const rad = Math.PI/180, declination = 23.44 * rad * Math.sin((day - 80) * 2 * Math.PI/365.242);
+    const hourAngle = ((epoch % 86400000) / 240000 + lon - 180) * rad;
+    return Math.sin(lat*rad)*Math.sin(declination) + Math.cos(lat*rad)*Math.cos(declination)*Math.cos(hourAngle) < 0;
+  }
   const isNight = () => {
     if (S.tod === "NIGHT") return true;
     if (S.tod === "DAY") return false;
-    const h = new Date(S.t0 + missionNow()).getUTCHours();
-    return h < 6 || h >= 19;
+    return nightAt(S.live ? Date.now() : S.t0 + missionNow(), ASSET.lat, ASSET.lon);
   };
   const eoFactor = () => (isNight() ? 0.55 : 1) * (S.wx === "RAIN" ? 0.6 : 1);
   const deDwellFactor = () => (S.wx === "RAIN" ? 1.6 : 1);
@@ -2968,6 +3228,119 @@
     return t;
   }
 
+  function simulationSources(t) {
+    // fusion, modality-aware notional model: radar degrades against low flyers (clutter
+    // floor), RF only sees emitting targets, EO/IR is short-legged at night
+    // or in rain and needs a cue from another sensor beyond half range.
+    const contrib = [];
+    let cuedByOther = false;
+    for (const s of SENSORS) {
+      if (s.sensorType === "EO_IR") continue;   // second pass, needs cue state
+      if (s.dwellUntil && missionNow() < s.dwellUntil && s.dwellTrack !== t.trackId) continue;   // committed to a dwell
+      if (!isBlue(t) && s.mask && sensorMasked(s, t)) continue;                            // terrain line-of-sight
+      let r = s.range;
+      if (!isBlue(t)) {
+        if (s.sensorType === "RF" && t.emitting === false) continue;
+        if (s.sensorType === "RADAR") {
+          const alt = t.altMeters || 0;
+          if (alt < 60) r *= 0.55; else if (alt < 120) r *= 0.8;
+        }
+      }
+      if (dist(t.x, t.y, s.x, s.y) <= r) { contrib.push(s.sensorId); cuedByOther = true; }
+    }
+    for (const s of SENSORS) {
+      if (s.sensorType !== "EO_IR") continue;
+      if (s.dwellUntil && missionNow() < s.dwellUntil && s.dwellTrack !== t.trackId) continue;
+      if (!isBlue(t) && s.mask && sensorMasked(s, t)) continue;
+      const r = s.range * (isBlue(t) ? 1 : eoFactor());
+      const d = dist(t.x, t.y, s.x, s.y);
+      if (d <= r && (cuedByOther || d <= r * 0.5)) contrib.push(s.sensorId);
+    }
+    return contrib;
+  }
+  function primeOperatorPicture() {
+    if (S.live) return;
+    for (const t of S.tracks.values()) {
+      const sources = simulationSources(t);
+      recordSimulationObservation(t, sources, missionNow(), true);
+    }
+  }
+
+  // ---- operator observations ----
+  // The display and the historical position recorder read delivered samples only.
+  // Scenario coordinates remain available to the model, never as a display fallback.
+  function operatorPosition(t) { return t?.observation || null; }
+  function rememberPoint(t, observation) {
+    t.observation = observation;
+    if (t.trailTime == null || observation.receivedAt - t.trailTime >= 150) {
+      t.trailTime = observation.receivedAt;
+      (t.trail ||= []).push({ x: observation.x, y: observation.y });
+      if (t.trail.length > 18) t.trail.shift();
+    }
+  }
+  function recordSimulationObservation(t, sources, now, deliveryDue) {
+    if (sources.length) t.lastUpdate = now;
+    if (!deliveryDue || !sources.length) {
+      t.sampleHeld = !!t.observation;
+      return false;
+    }
+    rememberPoint(t, { x: t.x, y: t.y, altMeters: Number.isFinite(t.altMeters) ? t.altMeters : null,
+      heading: t.heading, altitudeDatum: "SIM_LOCAL", identity: t.identity, quality: t.tq,
+      receivedAt: now, observedAt: now, sources: [...sources] });
+    t.displayObservedAt = now;
+    t.sampleHeld = false;
+    return true;
+  }
+  // Return false for late or duplicate samples. A transport heartbeat alone can
+  // never refresh an observation, move its point or manufacture another trail dot.
+  function ingestObservation(t, tk, loc, receivedAt, wallMs) {
+    const stamp = value => typeof value === "string" && /(?:Z|[+-]\d\d:\d\d)$/i.test(value) ? Date.parse(value) : NaN;
+    const sequence = Number.isSafeInteger(tk.observationSequence) && tk.observationSequence >= 0 ? tk.observationSequence : null;
+    const updated = stamp(tk.timeUpdated);
+    const reported = stamp(tk.timeObserved);
+    const producerAge = Number.isFinite(tk.dataAgeSeconds) && tk.dataAgeSeconds >= 0 ? tk.dataAgeSeconds : null;
+    const observed = Number.isFinite(reported) ? reported : producerAge != null ? updated - 1000 * producerAge : NaN;
+    const known = Number.isFinite(observed) && observed <= wallMs &&
+      !(Number.isFinite(updated) && (observed > updated || updated > wallMs));
+    const prev = t.observation;
+    if (prev) {
+      if (t.lastSequence != null && (sequence == null || sequence < t.lastSequence)) return false;
+      if (Number.isFinite(updated) && updated < t.lastProducerUpdate) return false;
+      if (known && prev.observedAt != null && observed < prev.observedAt) return false;
+      const sameSeq = sequence != null && sequence === t.lastSequence;
+      const sameTime = known && observed === prev.observedAt;
+      const undatedRepeat = !known && sequence == null && !Number.isFinite(updated) &&
+        loc.x === prev.x && loc.y === prev.y && prev.observedAt == null;
+      if (sameSeq || sameTime || undatedRepeat || (!known && sequence == null && updated === t.lastProducerUpdate)) {
+        // A coasting update can change uncertainty and quality but cannot advance
+        // the observation clock or add a new point at the predicted position.
+        if (sameTime && Number.isFinite(updated) && updated > (t.lastProducerUpdate ?? -Infinity)) {
+          t.lastProducerUpdate = updated;
+          if (Number.isFinite(tk.trackQuality)) t.tq = tk.trackQuality;
+          if (Number.isFinite(tk.covariance?.horizontalMeters)) t.positionUncertainty = tk.covariance.horizontalMeters;
+        }
+        t.sampleHeld = true;
+        return false;
+      }
+      if (!known && sequence == null && prev.observedAt != null) {
+        t.sourceWarning = "Ignored an unsequenced, untimed report. Showing the last dated report.";
+        return false;
+      }
+    }
+    t.receivedAt = t.lastUpdate = receivedAt;
+    t.sourceTimeKnown = known;
+    t.sourceAgeAtReceipt = known ? (wallMs - observed) / 1000 : null;
+    t.sourceWarning = known ? "" : Number.isFinite(observed) ? "Source clock inconsistent. Observation age unavailable." : "Source time unavailable.";
+    if (sequence != null) t.lastSequence = sequence;
+    if (Number.isFinite(updated)) t.lastProducerUpdate = updated;
+    const alt = tk.kinematics?.position?.altMeters;
+    rememberPoint(t, { x: loc.x, y: loc.y, altMeters: Number.isFinite(alt) ? alt : null, receivedAt,
+      observedAt: known ? observed : null, sources: [...(tk.contributingSensors || [])] });
+    t.sampleHeld = false;
+    return true;
+  }
+  // ---- end operator observations ----
+
   // ---- SIM physics + fusion tick ----
   function simTick(dt) {
     // routine radio chatter: blue-force check-ins between the shooting, so the
@@ -3024,7 +3397,7 @@
         const eoSees = t.contributingSensors.some((id) => (SENSORS.find((s) => s.sensorId === id) || {}).sensorType === "EO_IR");
         if (eoSees || missionNow() > t.clutterTtl) {
           logEvent("INFO", "INFO", `${t.trackId} closed ${eoSees ? "by a simulated EO/IR classification" : "on report expiry; identity unresolved"} · illustrative track removed`);
-          if (!eoSees) S.unresolvedExits.push({ trackId: t.trackId, t: missionNow(), reason: "Report expired with identity unresolved" });
+          if (!eoSees && operatorPosition(t)) S.unresolvedExits.push({ trackId: t.trackId, t: missionNow(), reason: "Report expired with identity unresolved" });
           S.tracks.delete(t.trackId);
           if (S.selected === t.trackId) selectTrack(null);
           continue;
@@ -3152,42 +3525,12 @@
         t.x += Math.cos(t.heading + weave) * t.speed * dt;
         t.y += Math.sin(t.heading + weave) * t.speed * dt;
       }
-      // COP display position: under degraded comms the picture goes stale -
-      // tracks render at their last bus-synced position, stepping every 2.5 s
-      if (!S.degraded || t.syncT == null || missionNow() - t.syncT > 2500) { t.dx = t.x; t.dy = t.y; t.syncT = missionNow(); t.displayObservedAt = t.lastUpdate ?? null; }
-      // track trail history (throttled)
-      t._tt = (t._tt || 0) + dt;
-      if (t._tt > 0.15) { t._tt = 0; (t.trail || (t.trail = [])).push({ x: t.dx != null ? t.dx : t.x, y: t.dy != null ? t.dy : t.y }); if (t.trail.length > 18) t.trail.shift(); }
-      // fusion, modality-aware notional model: radar degrades against low flyers (clutter
-      // floor), RF only sees emitting targets, EO/IR is short-legged at night
-      // or in rain and needs a cue from another sensor beyond half range.
-      const contrib = [];
-      let cuedByOther = false;
-      for (const s of SENSORS) {
-        if (s.sensorType === "EO_IR") continue;   // second pass, needs cue state
-        if (s.dwellUntil && missionNow() < s.dwellUntil && s.dwellTrack !== t.trackId) continue;   // committed to a dwell
-        if (!isBlue(t) && s.mask && sensorMasked(s, t)) continue;                            // terrain line-of-sight
-        let r = s.range;
-        if (!isBlue(t)) {
-          if (s.sensorType === "RF" && t.emitting === false) continue;
-          if (s.sensorType === "RADAR") {
-            const alt = t.altMeters || 0;
-            if (alt < 60) r *= 0.55; else if (alt < 120) r *= 0.8;
-          }
-        }
-        if (dist(t.x, t.y, s.x, s.y) <= r) { contrib.push(s.sensorId); cuedByOther = true; }
-      }
-      for (const s of SENSORS) {
-        if (s.sensorType !== "EO_IR") continue;
-        if (s.dwellUntil && missionNow() < s.dwellUntil && s.dwellTrack !== t.trackId) continue;
-        if (!isBlue(t) && s.mask && sensorMasked(s, t)) continue;
-        const r = s.range * (isBlue(t) ? 1 : eoFactor());
-        const d = dist(t.x, t.y, s.x, s.y);
-        if (d <= r && (cuedByOther || d <= r * 0.5)) contrib.push(s.sensorId);
-      }
+      // Existing model coordinates stay private to the simulation mechanics.
+      const deliveryDue = !S.degraded || t.syncT == null || missionNow() - t.syncT > 2500;
+      if (deliveryDue) { t.dx = t.x; t.dy = t.y; t.syncT = missionNow(); }
+      const contrib = simulationSources(t);
       const covering = contrib.length;
       t.contributingSensors = contrib;
-      if (covering > 0) { t.lastUpdate = missionNow(); if (!S.degraded || t.syncT === missionNow()) t.displayObservedAt = t.lastUpdate; }
       const tasked = t.taskedSensor && SENSORS.find((s) => s.sensorId === t.taskedSensor);
       const dwellObserved = !!(tasked && tasked.dwellUntil > missionNow() && tasked.dwellTrack === t.trackId && contrib.includes(tasked.sensorId));
       const target = Math.max(0, clamp(3 + covering * 3 + (dwellObserved ? 3 : 0), 0, dwellObserved ? 14 : covering >= 2 ? 11 : 7) - (S.degraded ? 3 : 0));
@@ -3204,6 +3547,7 @@
       } else if (tasked && tasked.dwellUntil <= missionNow()) {
         t.taskedSensor = null; t.taskObservationPending = false;
       }
+      recordSimulationObservation(t, contrib, missionNow(), deliveryDue);
       // leaker check: a hostile that reaches its assigned defended objective
       // degrades the shared scenario integrity score.
       const objective = trackObjective(t);
@@ -3225,11 +3569,8 @@
     S._repT = (S._repT == null ? 0 : S._repT) - dt;
     if (S._repT <= 0) {
       S._repT = 0.5;
-      const snap = [];
-      for (const t of S.tracks.values()) {
-        snap.push([Math.round(t.dx != null ? t.dx : t.x), Math.round(t.dy != null ? t.dy : t.y), IDENT_CODE[t.identity] ?? 3, t.state === "NEUTRALIZED" ? 1 : 0]);
-      }
-      recordReplayFrame({ clock: nowClock(), t: missionNow(), snap, defeated: S.stats.defeated, leakers: S.stats.leakers, integ: S.assetIntegrity });
+      const snap = replayPositions(S.tracks.values(), operatorPosition);
+      recordReplayFrame({ clock: nowClock(), t: missionNow(), snap });
     }
     // TEWA auto-release: WEAPONS FREE means the C2 releases the top authorized
     // recommendation on a cadence; the operator supervises and can go to HOLD
@@ -3757,11 +4098,15 @@
     const mLat = 111320, mLon = 111320 * Math.cos(ASSET.lat * Math.PI / 180);
     return { x: (lon - ASSET.lon) * mLon, y: (lat - ASSET.lat) * mLat };
   }
+  let pollSequence = 0, settledPoll = 0;
   async function livePoll() {
+    const poll = ++pollSequence;
     try {
       const response = await fetch("cop", { cache: "no-store" });
       if (!response.ok) throw new Error(`COP ${response.status}`);
       const cop = await response.json();
+      if (poll < settledPoll) return;
+      settledPoll = poll;
       if (!Array.isArray(cop)) throw new Error("COP payload is not a track list");
       const seen = new Set();
       for (const tk of cop) {
@@ -3769,6 +4114,8 @@
         const loc = toLocal(p.lat, p.lon);
         let t = S.tracks.get(tk.trackId);
         if (!t) { t = { trackId: tk.trackId, fade: 1, state: "ACTIVE", firstSeen: perf() }; S.tracks.set(tk.trackId, t); }
+        seen.add(tk.trackId);
+        if (!ingestObservation(t, tk, loc, perf(), Date.now())) continue;
         t.x = loc.x; t.y = loc.y;
         t.identity = tk.identity; t.classificationType = tk.classificationType || "UNKNOWN";
         t.tq = tk.trackQuality; t.contributingSensors = tk.contributingSensors || [];
@@ -3780,20 +4127,19 @@
         if (v) { t.speed = Number(v.speedMps) || 0; t.heading = (Number(v.courseDeg) || 0) * Math.PI / 180; }
         t.intent = tk.intent || (isRed(t) ? "attack" : "transit");
         t.positionUncertainty = tk.covariance && Number(tk.covariance.horizontalMeters);
-        t.lastUpdate = perf(); t.receivedAt = perf();
-        const producerAge = Number(tk.dataAgeSeconds);
-        const observedMs = tk.timeObserved ? Date.parse(tk.timeObserved) : NaN;
-        t.sourceTimeKnown = tk.dataAgeSeconds != null && Number.isFinite(producerAge) || Number.isFinite(observedMs);
-        t.sourceAgeAtReceipt = tk.dataAgeSeconds != null && Number.isFinite(producerAge) ? Math.max(0, producerAge) : Number.isFinite(observedMs) ? Math.max(0, (Date.now() - observedMs) / 1000) : 0;
         t.identityEvidence = typeof tk.identityEvidence === "string" ? tk.identityEvidence : null;
-        (t.trail || (t.trail = [])).push({ x: t.x, y: t.y }); if (t.trail.length > 18) t.trail.shift();
-        seen.add(tk.trackId);
       }
       for (const id of [...S.tracks.keys()]) if (!seen.has(id)) S.tracks.delete(id);
+      if (S.selected && !S.tracks.has(S.selected)) {
+        toast("info", `${S.selected} left the feed. Selection cleared.`);
+        S.selected = null;
+      }
       S.lastLiveUpdate = perf();
       S.connectionFailures = 0;
       setConnectionState("LIVE");
     } catch (e) {
+      if (poll < settledPoll) return;
+      settledPoll = poll;
       S.connectionFailures++;
       setConnectionState(S.connectionFailures >= 3 ? "OFFLINE" : "DEGRADED", `LIVE COP ${S.connectionFailures >= 3 ? "OFFLINE" : "DEGRADED"} \u00b7 retaining last authoritative picture \u00b7 ${e.message || "poll failed"}`);
     }
@@ -4242,7 +4588,9 @@
 
     // tracks: trails first (under glyphs), then glyphs; filtered by COP view
     for (const t of S.tracks.values()) if (trackVisible(t)) drawTrail(t);
-    for (const t of S.tracks.values()) if (trackVisible(t)) drawTrack(t);
+    const selected = S.tracks.get(S.selected);
+    for (const t of S.tracks.values()) if (t !== selected && trackVisible(t)) drawTrack(t);
+    if (selected && trackVisible(selected)) drawTrack(selected);
 
     requestAnimationFrame(loop);
   }
@@ -4291,7 +4639,8 @@
       for (const t of S.tracks.values()) {
         if (n >= 4) break;
         if (!isRed(t) || t.state === "NEUTRALIZED") continue;
-        if (dist(t.x, t.y, s.x, s.y) <= s.range) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(sx(t.x), sy(t.y)); ctx.stroke(); n++; }
+        const p = operatorPosition(t);
+        if (p && !t.sampleHeld && trackVisible(t) && p.sources.includes(s.sensorId)) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(sx(p.x), sy(p.y)); ctx.stroke(); n++; }
       }
       ctx.setLineDash([]);
     } else if (s.sensorType === "EO_IR" && !S._lod) {
@@ -4299,8 +4648,10 @@
       let tgt = null, best = 1e12;
       for (const t of S.tracks.values()) {
         if (!isRed(t) || t.state === "NEUTRALIZED") continue;
-        const d = dist(t.x, t.y, s.x, s.y);
-        if (d <= s.range && d < best) { best = d; tgt = t; }
+        const p = operatorPosition(t);
+        if (!p || t.sampleHeld || !trackVisible(t) || !p.sources.includes(s.sensorId)) continue;
+        const d = dist(p.x, p.y, s.x, s.y);
+        if (d <= s.range && d < best) { best = d; tgt = p; }
       }
       if (tgt) {
         const a = Math.atan2(sy(tgt.y) - y, sx(tgt.x) - x);
@@ -4936,7 +5287,7 @@
   function drawTrail(t) {
     if (!t.trail || t.trail.length < 2) return;
     if (S._lod && t.trackId !== S.selected) return;
-    const col = COLORS[t.identity] || COLORS.UNKNOWN;
+    const col = COLORS[trackIdentity(t)] || COLORS.UNKNOWN;
     ctx.save(); ctx.fillStyle = col;
     for (let i = 0; i < t.trail.length; i++) {
       ctx.globalAlpha = (i / t.trail.length) * 0.4 * (t.fade != null ? t.fade : 1);
@@ -4968,16 +5319,40 @@
     S.coverage = { cellM, gap, netPct: Math.round((100 * net) / total), hubPct: Math.round((100 * hub) / total) };
   }
 
+  // ---- identity marks ----
+  // Keep distinct silhouettes in monochrome, including the dense picture.
+  function drawIdentityMark(identity, x, y, r) {
+    ctx.beginPath();
+    switch (identity) {
+      case "FRIEND":
+      case "ASSUMED_FRIEND":
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        if (identity === "ASSUMED_FRIEND") ctx.fillRect(x - 1, y - 1, 2, 2);
+        break;
+      case "NEUTRAL": ctx.rect(x - r, y - r, r * 2, r * 2); break;
+      case "HOSTILE":
+        ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath(); break;
+      case "SUSPECT":
+        ctx.moveTo(x, y - r); ctx.lineTo(x + r, y + r); ctx.lineTo(x - r, y + r); ctx.closePath(); break;
+      default:
+        ctx.moveTo(x, y - r); ctx.lineTo(x, y + r); ctx.moveTo(x - r, y); ctx.lineTo(x + r, y);
+    }
+    ctx.stroke();
+  }
+  // ---- end identity marks ----
   function drawTrack(t) {
-    const x = sx(t.dx != null ? t.dx : t.x), y = sy(t.dy != null ? t.dy : t.y);
-    const col = COLORS[t.identity] || COLORS.UNKNOWN;
+    const pos = operatorPosition(t);
+    if (!pos) return;
+    const x = sx(pos.x), y = sy(pos.y);
+    const identity = trackIdentity(t);
+    const col = COLORS[identity] || COLORS.UNKNOWN;
     const sel = t.trackId === S.selected;
     const alpha = (t.fade != null ? t.fade : 1) * (t.state === "ASSESSING" ? 0.55 : 1);
 
     // engagement beam (kept even at scale - only a few are ever active at once)
     if (t.state === "ENGAGING" && t.engEff) {
       let ox, oy, ok = false;
-      if (t.engAir) { const a = S.tracks.get(t.engEff); if (a) { ox = sx(a.x); oy = sy(a.y); ok = true; } }
+      if (t.engAir) { const a = operatorPosition(S.tracks.get(t.engEff)); if (a) { ox = sx(a.x); oy = sy(a.y); ok = true; } }
       else { const e = S.effectors.find((ef) => ef.effectorId === t.engEff); if (e) { ox = sx(e.x); oy = sy(e.y); ok = true; } }
       if (ok) {
         const pulse = 0.5 + 0.5 * Math.sin(perf() / 80);
@@ -4999,39 +5374,23 @@
       const pulse = 0.45 + 0.35 * Math.sin(perf() / 95);
       ctx.save(); ctx.strokeStyle = `rgba(120,210,255,${pulse})`; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
       for (const shot of t.airVolley) {
-        const shooter = S.tracks.get(shot.shooterId);
+        const shooter = operatorPosition(S.tracks.get(shot.shooterId));
         if (!shooter) continue;
         ctx.beginPath(); ctx.moveTo(sx(shooter.x), sy(shooter.y)); ctx.lineTo(x, y); ctx.stroke();
       }
       ctx.restore();
     }
 
-    // level-of-detail: above LOD_THRESHOLD tracks, non-selected contacts shed the
-    // expensive parts (labels, leader lines, trails) but KEEP their doctrinal
-    // frame - hostile/suspect diamond, friendly/neutral circle - at reduced size.
-    // Only above LOD_DOT_THRESHOLD do they collapse to bare dots.
-    if (S._lod && !sel) {
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      if (t.state === "NEUTRALIZED") {
-        ctx.fillStyle = "#3a4452";
-        ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
-      } else if (S.tracks.size > LOD_DOT_THRESHOLD) {
-        ctx.fillStyle = col;
-        ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
-      } else if (t.identity === "FRIEND" || t.identity === "ASSUMED_FRIEND" || t.identity === "NEUTRAL") {
-        ctx.lineWidth = 1.5; ctx.strokeStyle = col;
-        ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.stroke();
-      } else {
-        ctx.lineWidth = 1.5; ctx.strokeStyle = col;
-        ctx.beginPath(); ctx.moveTo(x, y - 4.5); ctx.lineTo(x + 4, y); ctx.lineTo(x, y + 4.5); ctx.lineTo(x - 4, y); ctx.closePath(); ctx.stroke();
-      }
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = ctx.strokeStyle = col;
+    if (S._lod && !sel && t.trackId !== S.pinnedId) {
+      ctx.lineWidth = 1.5;
+      drawIdentityMark(identity, x, y, S.readable ? 5 : 4);
+      if (t.sampleHeld) ctx.fillRect(x - 3, y + 7, 6, 2);
       ctx.restore();
       return;
     }
-
-    ctx.save();
-    ctx.globalAlpha = alpha;
 
     // selection ring
     if (sel) {
@@ -5041,19 +5400,15 @@
       ctx.beginPath(); ctx.arc(x, y, 18 + 2 * Math.sin(perf() / 300), 0, Math.PI * 2); ctx.stroke();
     }
 
-    // glyph: friendly = circle, hostile/suspect = diamond, neutralized = x
-    ctx.lineWidth = 2; ctx.strokeStyle = col; ctx.fillStyle = col;
-    if (t.state === "NEUTRALIZED") {
-      ctx.strokeStyle = "#5a6472";
-      ctx.beginPath(); ctx.moveTo(x - 5, y - 5); ctx.lineTo(x + 5, y + 5); ctx.moveTo(x + 5, y - 5); ctx.lineTo(x - 5, y + 5); ctx.stroke();
-    } else if (t.identity === "FRIEND" || t.identity === "ASSUMED_FRIEND" || t.identity === "NEUTRAL") {
-      ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.stroke();
-    } else {
-      ctx.beginPath(); ctx.moveTo(x, y - 7); ctx.lineTo(x + 6, y); ctx.lineTo(x, y + 7); ctx.lineTo(x - 6, y); ctx.closePath(); ctx.stroke();
-      if (t.heading != null) {
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = col;
+    drawIdentityMark(identity, x, y, S.readable ? 8 : 6);
+    if (!isBlue(t)) {
+      const observedHeading = S.live ? t.heading : pos.heading;
+      if (observedHeading != null && !t.sampleHeld) {
         // leader line: meters +y is north, screen y is inverted, so negate sin
         ctx.beginPath(); ctx.moveTo(x, y);
-        ctx.lineTo(x + Math.cos(t.heading) * 16, y - Math.sin(t.heading) * 16);
+        ctx.lineTo(x + Math.cos(observedHeading) * 16, y - Math.sin(observedHeading) * 16);
         ctx.stroke();
       }
     }
@@ -5061,9 +5416,10 @@
     // label: blue tracks show platform + altitude; threats show id + track quality
     if (t.state !== "NEUTRALIZED") {
       const label = isBlue(t) && t.platform
-        ? `${t.civil && t.transponder ? t.transponder.callsign + " " : ""}${t.platform}${(t.altMeters || 0) >= 5 ? " " + Math.round(t.altMeters) + "m" : ""}`
-        : `${t.trackId.replace("TRK-", "")} TQ${Math.floor(t.tq)}`;
-      const labelPos = placeLabel(label, x + 10, y + 3, sel ? "#eff7ff" : isBlue(t) ? "#86b9e8" : "#9fb0c4", (sel ? "bold 12px " : "10px ") + MONO, "left", "track:" + t.trackId);
+        ? `${t.civil && t.transponder ? t.transponder.callsign + " " : ""}${t.platform}${pos.altMeters >= 5 ? " " + Math.round(pos.altMeters) + "m" : ""}`
+        : `${t.trackId.replace("TRK-", "")} TQ${Math.floor(pos.quality ?? t.tq)}`;
+      const held = t.sampleHeld ? " · HELD " + fmtAge(reportFreshness(t, S.live, missionNow()).displayed) : "";
+      const labelPos = placeLabel(label + held, x + 10, y + 3, sel ? "#eff7ff" : isBlue(t) ? "#a0d0ff" : "#c3d4e9", (sel || S.readable ? "bold 13px " : "11px ") + MONO, "left", "track:" + t.trackId);
       if (t.surface && labelPos) {
         ctx.save();
         ctx.strokeStyle = "rgba(134,185,232,0.55)"; ctx.lineWidth = 0.8;
@@ -5110,14 +5466,14 @@
   function reviewVerdict(d) {
     if (d.live) return "LIVE SNAPSHOT · Mission completion is not supplied by this feed.";
     if (!d.runEnded) return `INTERIM REVIEW · Run remains open · ${d.activeHostile} hostile, ${d.unresolved} unresolved, ${d.pending} pending outcome(s).`;
-    if (d.activeHostile || d.unresolved || d.pending) return `EXERCISE ENDED · REVIEW INCOMPLETE · ${d.activeHostile} hostile, ${d.unresolved} unresolved, ${d.pending} pending outcome(s).`;
+    if (d.activeHostile || d.unresolved || d.pending || d.reviewOpen) return `EXERCISE ENDED · REVIEW INCOMPLETE · ${d.activeHostile} hostile, ${d.unresolved} unresolved, ${d.pending} pending outcome(s).`;
     if (d.leakers) return `EXERCISE ENDED · OBJECTIVES NOT MET · ${d.leakers} recorded arrival(s) at scenario objectives.`;
     if (!d.defeated) return "EXERCISE ENDED · No defense outcome established by this run.";
     return "EXERCISE OBJECTIVES MET · No remaining hostile or unresolved contacts, no pending outcomes, and no recorded arrivals at scenario objectives. Simulated result only.";
   }
   function reportFreshness(t, live, now) {
     const seconds = stamp => Number.isFinite(stamp) ? Math.max(0, (now - stamp) / 1000) : null;
-    const received = live ? seconds(t.receivedAt) : seconds(t.syncT);
+    const received = live ? seconds(t.receivedAt) : seconds(t.observation?.receivedAt ?? (t.displayObservedAt == null ? null : t.syncT));
     const observed = live
       ? (t.sourceTimeKnown && received != null ? received + Math.max(0, t.sourceAgeAtReceipt || 0) : null)
       : seconds(t.lastUpdate);
@@ -5136,9 +5492,143 @@
     }
     return { frames: result, points, sampled };
   }
+
+  // A snapshot only records presented coordinates. Never substitute the simulated path.
+  function replayPositions(tracks, position) {
+    const points = [];
+    for (const track of tracks) {
+      const p = position(track);
+      if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
+      const datum = p.altitudeDatum;
+      points.push({
+        id: track.trackId, x: Math.round(p.x), y: Math.round(p.y),
+        identity: track.identity, state: track.state, observedAt: p.observedAt ?? track.displayObservedAt ?? null,
+        held: !!track.sampleHeld, sources: p.sources || [],
+        altitude: Number.isFinite(p.altMeters) && datum === "SIM_LOCAL" ? Math.round(p.altMeters) : null,
+        datum: datum || null,
+      });
+    }
+    return points;
+  }
+  function frameAt(frames, time) {
+    // Most recent *prior* sample only. No interpolation through missing evidence.
+    let lo = 0, hi = frames.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (frames[mid].t <= time) lo = mid + 1;
+      else hi = mid;
+    }
+    return frames[lo - 1] || null;
+  }
+  function nodeHistory(events) {
+    const losses = events.filter(e => e.nodeTransition === "lost");
+    const recoveries = events.filter(e => e.nodeTransition === "restored");
+    return { nodeLosses: losses.length, nodeRecoveries: recoveries.length };
+  }
+  function missingReason(decision) {
+    const reason = String(decision.reason || "").trim();
+    return !reason || /^reason not supplied\b/i.test(reason);
+  }
+  function evidenceAt(reports, time) {
+    const latest = new Map();
+    for (const r of reports) {
+      if (r.receivedAt > time) continue;
+      const old = latest.get(r.source);
+      if (!old || r.revision > old.revision || (r.revision === old.revision && r.observedAt > old.observedAt)) latest.set(r.source, r);
+    }
+    return [...latest.values()];
+  }
+  function caseForReview(c) {
+    if (!c) return null;
+    // Explicit field projection excludes future reports, prompts, hidden facts and drafts.
+    const versions = new Map();
+    const reports = c.reports.filter(r => Number.isFinite(r.receivedAt) && r.receivedAt <= c.elapsedMs)
+      .sort((a, b) => a.receivedAt - b.receivedAt).map((r, i) => {
+        const revision = r.revision ?? (versions.get(r.source) || 0) + 1;
+        versions.set(r.source, revision);
+        return { id: r.id || "R" + (i + 1), source: r.source, revision, lineage: r.lineage || null, module: r.module, status: r.status || "received",
+          observedAt: r.observedAt, receivedAt: r.receivedAt, description: r.description };
+      });
+    const decisions = c.decisions.filter(d => d.t <= c.elapsedMs).map((d, i) => {
+      const latest = evidenceAt(reports, d.t);
+      const available = latest.map(r => r.id);
+      const current = latest.filter(r => !["copy", "rejected", "offline", "suggestion"].includes(r.status)
+        && !(r.source === "Plan" && d.t >= 180000)).map(r => r.id);
+      const cited = Array.isArray(d.evidence) ? d.evidence.filter(id => reports.some(r => r.id === id && r.receivedAt <= d.t)) : available;
+      return { id: "D" + (i + 1), t: d.t, action: d.action, reason: d.reason, source: d.source, owner: d.owner, evidence: cited, available, current };
+    });
+    const events = c.events.filter(e => e.t <= c.elapsedMs).map((e, i) => ({ id: "C" + (i + 1), t: e.t, message: e.message, source: e.source }));
+    return { version: c.version, running: c.running, paused: c.paused, elapsedMs: c.elapsedMs,
+      transfer: c.transfer ? { owner: c.transfer.owner, sent: c.transfer.sent, acknowledged: c.transfer.acknowledged } : null,
+      coordinationPending: !!c.coordinationPending, modules: [...(c.modules || [])], reports, events, decisions };
+  }
+  function reviewSummary(d, coordination, c) {
+    const missing = c?.decisions.filter(missingReason).map(e => e.id) || [];
+    const open = Object.entries(coordination).filter(([,v]) => /pending|unresolved/i.test(v)).map(([k]) => k);
+    if (c?.coordinationPending) open.push("case liaison");
+    if (c?.transfer?.sent && !c.transfer.acknowledged) open.push("desk transfer");
+    const caseState = !c ? "Not started" : c.running ? c.paused ? "Paused" : "Running" :
+      c.elapsedMs < 300000 ? "Ended early" : "Ended";
+    const decisions = c?.decisions.length ?? 0;
+    const reviewOpen = !!(missing.length || open.length || d.openAlerts || (c && (caseState !== "Ended" || !decisions)));
+    const headline = reviewVerdict({ ...d, reviewOpen });
+    const detail = `Case ${caseState.toLowerCase()} · ${decisions} decisions · ${missing.length} missing reasons · ${open.length} pending or unresolved coordination items · ${d.openAlerts || 0} unacknowledged alerts`;
+    const incomplete = !!(!d.runEnded || d.activeHostile || d.unresolved || d.pending || reviewOpen);
+    return { headline, detail, caseState, decisions, missing, open, reviewOpen, incomplete };
+  }
+  function debriefDraft(record) {
+    const { events, caseStudy: c, summary: s, metrics: m } = record;
+    const draft = [
+      `[metrics] ${m.activeHostile} active hostile declarations, ${m.unresolved} unresolved identities, ${m.pending} pending outcomes.`,
+      `[summary] ${s.detail}.`,
+    ];
+    if (s.open.length) draft.push(`[summary.open] Awaiting review · ${s.open.join(", ")}.`);
+    for (const e of events) if (e.nodeTransition) draft.push(`[${e.id}] Node ${e.nodeTransition}.`);
+    for (const d of c?.decisions || []) {
+      draft.push(`[${[d.id, ...d.evidence].join(", ")}] ${d.action} · ${missingReason(d) ? "Reason missing" : d.reason}`);
+      const updates = c.reports.filter(r => r.receivedAt > d.t && d.available.some(id => {
+        const prior = c.reports.find(p => p.id === id);
+        return prior && prior.source === r.source && prior.revision < r.revision;
+      }));
+      if (updates.length) draft.push(`[${d.id}] Later revisions unavailable at decision time · ${updates.map(r => r.id).join(", ")}.`);
+    }
+    return draft;
+  }
+  // Only the deterministic evidence case is eligible for paired review. An identical
+  // seed alone cannot establish equivalence for a free-running simulation.
+  function trialManifest({ metadata: m, inventory, events, caseStudy: c }) {
+    const { architecture, weather, timeOfDay, speed } = m.initial || {};
+    const configEvents = events.filter(e => /^(Exercise configuration|Architecture:|DEMO VENDOR METADATA CHANGE|COMMS DELAY|Comms restored)/.test(e.msg))
+      .map(e => ({ t: e.t - m.startedAtMs, message: e.msg }));
+    return {
+      schema: "cuas.case-inputs/1", build: m.build, review: m.reviewVersion, scenario: m.scenario,
+      type: c && !c.running && c.elapsedMs === 300000 && m.source === "EMBEDDED SIMULATION" ? "completed-case" : "illustrative",
+      settings: { architecture, weather, timeOfDay, speed, current: m.current },
+      initialInventory: m.initial?.inventory || [], inventory, configEvents,
+      version: c?.version, modules: c?.modules, reports: c?.reports,
+      checkpoints: c?.events.map(e => ({ t: e.t, message: e.message, source: e.source })),
+    };
+  }
+  function compareCases(a, b) {
+    const x = a.manifest, y = b?.manifest;
+    if (!x || !y || x.schema !== y.schema || !b.caseStudy || !Array.isArray(b.caseStudy.decisions))
+      return "A compatible evidence case export is required.";
+    if (x.type !== "completed-case" || y.type !== "completed-case")
+      return "Illustrative only. Both evidence cases must reach the final checkpoint.";
+    const different = Object.keys(x).filter(k => JSON.stringify(x[k]) !== JSON.stringify(y[k]));
+    if (different.length) return "Unmatched inputs · " + different.join(", ") + ".";
+    if (!x.initialInventory?.length || !x.reports?.length || !x.checkpoints?.length)
+      return "Cannot match incomplete input histories.";
+    for (const record of [a, b]) {
+      if (JSON.stringify(trialManifest(record)) !== JSON.stringify(record.manifest))
+        return "Cannot match. The recorded inputs differ from the manifest.";
+    }
+    const counts = c => `${c.decisions.length} decisions, ${c.decisions.filter(missingReason).length} missing reasons`;
+    return `Matched case inputs only · Current ${counts(a.caseStudy)} · Imported ${counts(b.caseStudy)}. No effectiveness comparison.`;
+  }
   // ---- end pure review model ----
 
-  const REVIEW_VERSION = "2026-09-11.1";
+  const REVIEW_VERSION = "2026-12-25.2";
   const REVIEW_ASSUMPTIONS = [
     ["Evidence", "Operator views show supplied reports and declarations. Scenario intent, assigned objectives, and scripted flight profiles are instructor facts. Neither a sensor count nor a scripted HOSTILE label establishes real intent."],
     ["Freshness", "Observation age measures the source sample. Receipt age measures delivery to this display. Display age measures the source sample behind the rendered position. Unknown timestamps remain unavailable. SIM ages use simulation time; LIVE receipt ages use the local monotonic clock."],
@@ -5148,7 +5638,7 @@
     ["Architecture example", "NETWORKED enables the configured shared set. HUB restricts use to the explicitly configured fixed pairs and leaves other units idle. The displayed 2D geometric overlap ignores many real sensing and environmental constraints. Unequal configured availability drives this example; it is not a comparative effectiveness test."],
     ["Interoperability", "Vendor and service counters describe metadata in this model. Federation and node-loss transitions are local simulation events. No adapter conformance, independent failover, real transport performance, or operational interoperability has been demonstrated by this page."],
     ["Exercise objectives", "End the run explicitly, then account for all hostile and unresolved contacts and pending outcomes. No recorded arrival at a scenario objective is allowed for the illustrative objective-met result. An open run remains interim. LIVE feeds do not establish mission completion."],
-    ["Replay and reproducibility", "Position replay covers the run from its first frame. Dense or extended runs may be sampled while preserving the first and last frames; the AAR identifies this. The event ledger is retained separately. A seed reproduces a laydown, not timing-dependent outcomes. Export includes starting random-generator state, configuration changes, and event times."],
+    ["Replay and reproducibility", "Position replay covers the run from its first frame. Dense or extended runs may be sampled while preserving the first and last frames; the AAR identifies this. The event ledger is retained separately. A seed reproduces a laydown, not timing-dependent outcomes. Instructor exports include the starting random-generator state. Recorded case inputs support matched case review only."],
     ["Authority and airspace", "Scenario geometry is not legal authority. Electronic or capture actions also require appropriate authority and coordination. The exercise coordination record never grants real permission. Command relationships, symbology, models, and procedures remain unvalidated."],
   ];
   const fmtAge = age => age == null ? "Unavailable" : `${age.toFixed(age < 10 ? 1 : 0)} s`;
@@ -5156,7 +5646,14 @@
   const runElapsed = () => Math.max(0, missionNow() - (S.runStart || 0));
   const elapsedLabel = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
   function operatorEvents() { return S.events.filter(e => e.audience !== "INSTRUCTOR"); }
-  function referenceRange(t) { return dist(t.dx ?? t.x, t.dy ?? t.y, ASSET.x || 0, ASSET.y || 0); }
+  function referenceRange(t) {
+    const p = operatorPosition(t);
+    return p ? dist(p.x, p.y, ASSET.x || 0, ASSET.y || 0) : null;
+  }
+  function displayRange(t) {
+    const range = referenceRange(t);
+    return range == null ? "Unavailable" : (range / 1000).toFixed(1) + " km";
+  }
   function reportedIdentityBasis(t) {
     if (S.live) return t.identityEvidence || "Source declaration; supporting identity evidence not supplied.";
     if (t.civil) return "Synthetic cooperative report; intent is not independently established.";
@@ -5176,7 +5673,9 @@
     return {
       runId: S.runId, build: COP_BUILD, applicationVersion: COP_VERSION, reviewVersion: REVIEW_VERSION,
       scenario: S.scenario, source: S.live ? "LIVE FEED" : "EMBEDDED SIMULATION",
-      seed: SEED, initial: S.runInitial, startedAtMs: S.runStart, capturedAt: new Date().toISOString(), simulationClock: nowClock(),
+      ...(S.workspaceMode === "instructor" ? { seed: SEED } : {}),
+      parentRunId: S.parentRunId || null, initial: { ...S.runInitial }, startedAtMs: S.runStart,
+      capturedAt: new Date().toISOString(), simulationClock: nowClock(),
       elapsedMs: runElapsed(), endedAtMs: S.reviewEndedAt ?? null, endReason: S.reviewEndReason || null,
       current: { architecture: S.arch, weather: S.wx, timeOfDay: S.tod, speed: S.timeScale },
       replay: { frames: S.replay.length, firstMs: S.replay[0]?.t ?? null, lastMs: S.replay.at(-1)?.t ?? null, sampled: !!S.replaySampled },
@@ -5184,35 +5683,86 @@
       validation: "Illustrative model. Subject-matter, legal, human-factors, and integration validation not established.",
     };
   }
+  function reviewForRole(record, instructor) {
+    if (instructor) return record;
+    const { instructorEvents, instructorScenario, ...view } = record;
+    const { seed, ...metadata } = view.metadata;
+    const { rngState, ...initial } = metadata.initial;
+    return { ...view, metadata: { ...metadata, initial, audience: "Operator" } };
+  }
   function captureReview() {
-    return { metadata: reviewMetadata(), metrics: aarData(), events: operatorEvents().map(e => ({ ...e })),
-      instructorEvents: S.events.filter(e => e.audience === "INSTRUCTOR").map(e => ({ ...e })),
-      inventory: inventoryRecords(), caseStudy: S.caseStudy ? JSON.parse(JSON.stringify(S.caseStudy)) : null,
-      replay: S.replay.slice() };
+    const instructor = S.workspaceMode === "instructor";
+    const metadata = reviewMetadata();
+    metadata.audience = instructor ? "Instructor" : "Operator";
+    const events = operatorEvents().filter(e => !/^Run seed /i.test(e.msg)).map((e, i) => ({ ...e, id: "E" + (i + 1) }));
+    const alertHistory = (S.alertHistory || []).map((e, i) => ({ ...e, eventId: "AL" + (i + 1) }));
+    const snapshot = { metadata, metrics: aarData(), events, alertHistory, inventory: inventoryRecords(),
+      caseStudy: caseForReview(S.caseStudy), replay: S.replay.slice() };
+    if (instructor) {
+      snapshot.instructorEvents = S.events.filter(e => e.audience === "INSTRUCTOR").map(e => ({ ...e }));
+      if (S.caseStudy) snapshot.instructorScenario = { checkpoints: S.caseStudy.checkpoints, reports: S.caseStudy.reports.map(r => ({ ...r })) };
+    }
+    snapshot.summary = reviewSummary(snapshot.metrics, metadata.coordination, snapshot.caseStudy);
+    snapshot.draft = debriefDraft(snapshot);
+    snapshot.manifest = trialManifest(snapshot);
+    snapshot.eventIndex = {
+      schema: "cuas.review-events/1", unit: "ms",
+      // Pointers into the unsampled event ledgers. Exercise and case have distinct epochs.
+      exercise: replayEvents(snapshot, false).map(({ id, t }) => ({ id, t })),
+      evidenceCase: snapshot.caseStudy ? replayEvents(snapshot, true).map(({ id, t }) => ({ id, t })) : [],
+    };
+    return reviewForRole(snapshot, instructor);
+  }
+  function reviewExport() {
+    const snapshot = reviewForRole(S.finalSnapshot || S.aarSnapshot || captureReview(), S.workspaceMode === "instructor");
+    const checked = S.aarSnapshot?.metadata.capturedAt === snapshot.metadata.capturedAt && $("aarChecked").checked;
+    const ordered = S.draftOrder?.capturedAt === snapshot.metadata.capturedAt ? S.draftOrder.lines : null;
+    return { ...snapshot, draft:ordered || snapshot.draft, draftMethod:ordered ? "On-device ordering" : "Local template", reviewNotes: (S.reviewNotes || []).filter(n => n.runId === snapshot.metadata.runId),
+      draftReview: checked ? "Reviewed by user" : ordered ? "Unreviewed ordering" : "Unreviewed template" };
   }
   function downloadReview() {
-    const snapshot = S.aarSnapshot || captureReview();
-    const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" });
+    const snapshot = reviewExport();
+    const blob = new Blob([JSON.stringify(snapshot)], { type: "application/json" });
     const url = URL.createObjectURL(blob), link = document.createElement("a");
     link.href = url; link.download = `cuas-review-${snapshot.metadata.runId}.json`;
     link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   function renderMissionSummary() {
-    if (!$("missionSummary")) return;
-    const state = S.reviewEndedAt != null ? "ENDED" : S.paused ? "PAUSED" : "RUNNING";
-    const brief = S.autoplay.running ? ` · brief ${Math.max(0, Math.ceil((S.autoplay.deadline - perf()) / 1000))}s remaining (wall clock)` : "";
-    $("missionSummary").textContent = `${SCN.label} · ${nowClock()} Z · ${elapsedLabel(runElapsed())} elapsed · ${state} · ${S.timeScale}x${brief}`;
-    $("missionSummary").title = `Run ${S.runId || "initializing"} · seed ${SEED} · build ${COP_BUILD}`;
-    $("btnPauseTop").textContent = S.paused ? "Resume" : "Pause";
-    $("btnPauseTop").disabled = S.live || !!S.caseStudy?.running;
-    $("btnEndRun").disabled = S.live || !!S.caseStudy?.running;
+    const ended = S.reviewEndedAt != null, c = S.caseStudy;
+    const state = ended ? "ENDED" : S.paused ? "PAUSED" : "RUNNING";
+    const brief = S.autoplay.running ? ` · brief ${Math.max(0,Math.ceil((S.autoplay.deadline-briefNow())/1000))}s remaining` : "";
+    const detail = c?.running ? ` · case ${c.paused ? "paused" : "running"} ${elapsedLabel(c.elapsedMs)}` : "";
+    $("missionSummary").textContent = S.live ? "Connected · wall UTC " + nowClock() :
+      `${state}${brief}${detail} · ${elapsedLabel(runElapsed())} ×${S.timeScale} · SIM ${nowClock()} Z · ${SCN.label}`;
+    $("missionSummary").title = "Run " + (S.runId || "initializing") + " · " + SCN.label +
+      (S.live ? "" : " · simulated UTC " + new Date(S.t0+missionNow()).toISOString()) + " · build " + COP_BUILD;
+    for (const id of ["btnPauseTop","btnPause"]) {
+      const b=$(id);
+      b.textContent = ended ? "Final record" : c?.running ? "Open case" : !S.paused ? "Pause" : !S.simTimeMs && !S.autoplay.running ? "Start" : "Resume";
+      b.disabled = S.live; b.classList.toggle("on",S.paused);
+    }
+    $("btnEndRun").disabled = S.live || !!c?.running || ended;
+    $("pauseBadge").hidden = !S.paused || S.live;
+    $("pauseBadge").textContent = ended ? "FINAL RECORD" : c?.running ? "MAP PAUSED · CASE " + (c.paused ? "PAUSED" : "RUNNING") : S.clockWarning || "PAUSED";
     document.querySelectorAll('[data-review="case"], [data-review="instructor"]').forEach(b => { b.disabled = S.live; });
+    $("btnAuto").disabled = S.live || !!c?.running;
+    $("btnAuto").title = "Scripted simulation only. Pause freezes the briefing. Stop ends it.";
+    $("sessionBtn").hidden = S.live;
+  }
+  function finalizeRun(reason) {
+    if (S.live || S.caseStudy?.running || S.reviewEndedAt != null) return false;
+    stopAutoplay(); S.reviewEndedAt = missionNow(); S.reviewEndReason = reason;
+    setPaused(true);
+    logEvent("INFO","INFO",reason + ". Unresolved items remain in the review.");
+    S.finalSnapshot = structuredClone(captureReview());
+    saveOnChange(); renderMissionSummary();
+    return true;
+  }
+  function finishBrief() {
+    if (S.autoplay.running && finalizeRun("AutoBrief reached its configured end")) toast("ok","After-action review ready");
   }
   function endReviewRun() {
-    if (S.live) return;
-    stopAutoplay(); S.reviewEndedAt = missionNow(); S.reviewEndReason = "Operator ended exercise";
-    setPaused(true); logEvent("INFO", "INFO", "Exercise ended by operator; unresolved contacts and outcomes remain in the review.");
-    showAAR(); renderMissionSummary();
+    if (finalizeRun("Operator ended exercise")) showAAR();
   }
   function inventoryRecords() {
     return [...SENSORS.map(item => ({ kind: "sensor", item })), ...S.effectors.map(item => ({ kind: "effector", item }))].map(({ kind, item }) => ({
@@ -5258,11 +5808,12 @@
       <button type="button" class="sbtn" data-review-decision="Record no action / awaiting coordination">Record no action / awaiting coordination</button>`;
   }
   function showReviewPanel(kind) {
-    const content = { inventory: ["Complete system inventory", inventoryPanel], assumptions: ["Definitions, assumptions, and sources", assumptionsPanel], instructor: ["Instructor scenario facts", instructorPanel], coordination: ["Exercise coordination record", coordinationPanel], case: ["Five-minute evidence and coordination exercise", casePanel], delegation: ["Configured simulation envelope", () => `<p>${esc($("delegatedNote").textContent)}</p><p>This describes the existing demonstration configuration. It is not operational authority or a validated procedure.</p>`] }[kind];
-    if (!content) return;
+    const content = { alerts: ["Exercise alerts", alertsPanel], inventory: ["Complete system inventory", inventoryPanel], assumptions: ["Definitions, assumptions, and sources", assumptionsPanel], instructor: ["Instructor scenario facts", instructorPanel], coordination: ["Exercise coordination record", coordinationPanel], case: ["Five-minute evidence and coordination exercise", casePanel], delegation: ["Configured simulation envelope", () => `<p>${esc($("delegatedNote").textContent)}</p><p>This describes the existing demonstration configuration. It is not operational authority or a validated procedure.</p>`] }[kind];
+    if (!content || (kind === "instructor" && S.workspaceMode !== "instructor")) return;
     // A single review surface avoids stacked dialogs and preserves focus return.
     const open = openModalBack(); if (open) closeModal(open.id);
     $("reviewTitle").textContent = content[0]; $("reviewBody").innerHTML = content[1]();
+    if (S.reviewEndedAt != null && kind === "coordination") $("reviewBody").querySelectorAll("button,select").forEach(el=>el.disabled=true);
     S.reviewPanel = kind; openModal("reviewBack", "reviewClose");
     if (kind === "inventory") { renderInventoryRows(); $("inventorySearch").oninput = renderInventoryRows; }
   }
@@ -5280,28 +5831,133 @@
     { source: "B", observedAt: 55000, receivedAt: 60000, description: "Possible bird; conflicts with A" },
     { source: "B", observedAt: 175000, receivedAt: 180000, description: "Revised report: likely biological object" },
   ];
+  // Synthetic evidence only. These fixtures never add contacts, change authority or call a network service.
+  const CASE_ACTIONS = ["Request clarification","Record conflicting evidence","Record no action","Refer for coordination"];
+  const MODULES = [
+    ["rid", "Remote ID · late broadcast"],
+    ["utm", "Flight plan · amendment and outage"],
+    ["fusion", "Multiple sources · relay and correction"],
+    ["audio", "Acoustic sensor · noise and loss"],
+    ["exchange", "Evidence exchange · format checks"],
+    ["handoff", "Two desks · interrupted transfer"],
+    ["isac", "Experimental 5G sensing · relay"],
+    ["model", "Machine suggestion · compare with unaided review"],
+  ];
+  function moduleOptions() {
+    return '<fieldset class="evidence-options"><legend>Optional simulated reports</legend>' + MODULES.map(([id,label]) =>
+      `<label><input type="checkbox" name="caseModule" value="${id}" ${["rid","utm","fusion"].includes(id) ? "checked" : ""}>${label}</label>`
+    ).join("") + '</fieldset><p>Uncheck all for the original case. All observations are fictional. A report, plan or classification alone cannot establish intent or permission.</p>';
+  }
+  function decodeFixture(message) {
+    if (!["A/1","B/1"].includes(message.format)) return "Rejected · unknown format " + message.format;
+    if (!["m","ft"].includes(message.unit)) return "Rejected · missing or unsupported height unit";
+    return message.source + " · " + message.height + " " + message.unit + " above ground · " + message.health;
+  }
+  function scenarioEvidence(modules) {
+    const reports = CASE_REPORTS.map((r,i) => ({...r, id:r.source + (i === 0 || i === 2 ? "1" : "2"), revision:i === 0 || i === 2 ? 1 : 2}));
+    function add(module, source, observed, received, description, revision=1, lineage=null, status="received") {
+      if (!modules.includes(module)) return;
+      const id = source + "-" + revision;
+      reports.push({module, id, source, observedAt:observed * 1000, receivedAt:received * 1000,
+        description, revision, lineage:lineage || id, status});
+    }
+    add("rid","Remote ID",0,0,"No message received. Identity unknown.");
+    add("rid","Remote ID",28,60,"Standard ID · DEMO-21 aircraft and control station reported. Association uncertain.",2);
+    add("rid","Remote ID",108,120,"Broadcast module · DEMO-22 aircraft and takeoff point. Operator location unavailable.",3);
+    add("utm","Plan",45,60,"Amended delivery plan · v2 · valid through 03:00. No confirmed match.",2);
+    add("utm","Plan",5,120,"Original plan v1 arrived late. Retain v2.",1,null,"older");
+    add("utm","UTM service",180,180,"Service unavailable. Last plan has expired. Matching unavailable.",1,null,"offline");
+    add("fusion","Radar",45,60,"Unclassified return. Source timestamp available.");
+    add("fusion","RF",56,60,"Intermittent signal. Association unknown.");
+    add("fusion","Optical",51,60,"Possibly a drone. Image quality low.");
+    add("fusion","Relay",51,60,"Repeated optical report · same observation.",1,"Optical-1","copy");
+    add("fusion","Optical",166,180,"Correction · likely bird. Supersedes Optical-1.",2);
+    add("audio","Acoustic",42,60,"Ambiguous sound · high background noise.");
+    add("audio","Acoustic",120,120,"Microphone offline. No observation available.",2,null,"offline");
+    add("audio","Acoustic",179,180,"Healthy · no matching sound reported.",3);
+    const examples = [
+      {format:"A/1",source:"Desk A",height:60,unit:"m",health:"nominal"},
+      {format:"B/1",source:"Desk B",height:190,unit:"ft",health:"delayed"},
+      {format:"B/2"}, {format:"B/1",height:110}
+    ];
+    examples.forEach((x,i) => {
+      const result=decodeFixture(x);
+      add("exchange","Adapter " + (i+1),i===1?0:60, i<2?60:120,result,1,null,result.startsWith("Rejected")?"rejected":"received");
+    });
+    add("isac","5G trial",48,60,"Experimental sensing indication · independent of communication link status.");
+    add("isac","5G relay",48,120,"Forwarded indication. Original source unchanged.",1,"5G trial-1","copy");
+    add("model","Classifier",0,0,"Model M1 · insufficient input · abstain.",1,null,"suggestion");
+    add("model","Classifier",51,60,"Model M1 · drone · poor image quality. Review before accepting.",2,"Optical-1","suggestion");
+    add("model","Classifier",166,180,"Model M1 · bird · revised input. Human review required.",3,"Optical-2","suggestion");
+    return reports.sort((a,b)=>a.receivedAt-b.receivedAt);
+  }
+  function availableEvidence(c, t = c.elapsedMs) {
+    return c.reports.filter(r=>r.receivedAt<=t);
+  }
+  function currentEvidence(c) {
+    const latest = new Map();
+    for (const r of availableEvidence(c)) if (!latest.has(r.source) || latest.get(r.source).revision < r.revision) latest.set(r.source,r);
+    return [...latest.values()];
+  }
+  function handoffHtml(c) {
+    if (!c.modules.includes("handoff")) return "";
+    const h = c.transfer;
+    const second = h.owner === "B" || h.acknowledged;
+    const status = second ? "Acknowledged" : h.sent ? "Sent · awaiting receipt" : "Not offered";
+    const action = second ? "" : !h.sent ? "offer" : c.elapsedMs < 180000 ? "" : "accept";
+    return `<section class="review-notice"><b>Desk ${h.owner} owns EX-01</b> · ${status}<p>Desk A sees ${availableEvidence(c).length} reports. Desk B ${c.elapsedMs < 180000 ? "is disconnected and only has A1." : "reconnected and received " + availableEvidence(c).length + " reports."} ${c.coordinationPending ? "Airport coordination remains open." : ""}</p>
+      ${action && c.running ? `<button type="button" class="sbtn" data-transfer="${action}">${action === "offer" ? "Offer to desk B" : "Act as desk B · acknowledge and accept"}</button>` : ""}</section>`;
+  }
   function caseReportsHtml(c) {
-    return ["A", "B"].map(source => {
-      const report = c.reports.filter(r => r.source === source && r.receivedAt <= c.elapsedMs).at(-1);
-      return `<tr><td>Source ${source}</td><td>${report ? esc(report.description) : "No report received"}</td><td>${report ? fmtAge((c.elapsedMs - report.observedAt) / 1000) : "Unavailable"}</td><td>${report ? fmtAge((c.elapsedMs - report.receivedAt) / 1000) : "Unavailable"}</td></tr>`;
-    }).join("");
+    const rows = currentEvidence(c);
+    return rows.map(r => `<tr><td>${esc(r.source.length === 1 ? "Source " + r.source : r.source)}<span class="evidence-sub">${esc(r.id)}</span></td>
+      <td>${esc(r.description)}${r.status === "copy" ? `<span class="evidence-sub">Copy of ${esc(r.lineage)} · no added corroboration</span>` : ""}
+      ${r.source === "Plan" && c.elapsedMs >= 180000 ? "<strong> Expired</strong>" : ""}</td>
+      <td>${fmtAge((c.elapsedMs - r.observedAt) / 1000)}</td><td>${fmtAge((c.elapsedMs - r.receivedAt) / 1000)}</td></tr>`).join("") +
+      (!rows.some(r=>r.source==="B") ? "<tr><td>Source B</td><td>No report received</td><td>Unavailable</td><td>Unavailable</td></tr>" : "");
+  }
+  function evidenceHistory(c) {
+    return `<details><summary>All received reports · ${availableEvidence(c).length}</summary><ol>${availableEvidence(c).map(r=>
+      `<li>${elapsedLabel(r.receivedAt)} · ${esc(r.id)} · ${esc(r.description)}</li>`).join("")}</ol></details>`;
+  }
+  function refreshCase() {
+    if (S.reviewPanel === "case" && !$("reviewBack").hidden) $("reviewBody").innerHTML=casePanel();
+  }
+  function recordCaseDecision(action) {
+    const c=S.caseStudy;
+    if (!c?.running || S.reviewEndedAt != null || !CASE_ACTIONS.includes(action)) return false;
+    const previous = c.stage;
+    tickCase();
+    if (!c.running) return false;
+    if (previous !== c.stage) {
+      $("caseStatus").textContent = "New evidence arrived. Check the revision before recording.";
+      return false;
+    }
+    c.decisions.push({t:c.elapsedMs, action, reason:c.reason.trim() || "Reason not supplied; rationale requires review",
+      source:"OPERATOR", owner:c.transfer.owner, evidence:availableEvidence(c).map(r=>r.id),
+      current:currentEvidence(c).filter(r=>!(r.source === "Plan" && c.elapsedMs >= 180000) && !["copy","rejected","offline","suggestion"].includes(r.status)).map(r=>r.id)});
+    if (action === "Refer for coordination") c.coordinationPending=true;
+    c.reason = ""; saveOnChange(); refreshCase(); $("reviewClose").focus();
+    return true;
   }
   function caseStatus(c) { return `FICTIONAL REVIEW CASE · ${c.running ? c.paused ? "PAUSED" : "RUNNING" : "ENDED"} · ${elapsedLabel(c.elapsedMs)} / 5:00 · Underlying COP paused.`; }
   function casePanel() {
     const c = S.caseStudy;
-    if (!c) return `<p>A repeatable, fictional five-minute review case: ambiguous reports, disagreement, delayed delivery, a correction, and a no-action decision. It issues no tasking or release commands.</p><button type="button" class="sbtn primary" data-case-action="start">Start five-minute exercise</button>`;
+    if (!c && S.reviewEndedAt != null) return "<p>This run has ended. Start a linked run from Session.</p>";
+    if (!c) return `<p>A repeatable, fictional five-minute review case: ambiguous reports, disagreement, delayed delivery, a correction, and a no-action decision. It issues no tasking or release commands.</p>${moduleOptions()}<button type="button" class="sbtn primary" data-case-action="start">Start five-minute exercise</button>`;
     const stage = CASE_STEPS.reduce((found, step, i) => c.elapsedMs >= step[0] * 1000 ? i : found, 0), step = CASE_STEPS[stage];
     return `<p class="review-notice" id="caseStatus">${caseStatus(c)}</p>
       <progress max="300000" value="${c.elapsedMs}" aria-label="Evidence exercise progress"></progress>
       <h3>${stage + 1}. ${step[1]}</h3><p><strong>${step[2]}</strong></p><p>${step[3]}</p>
-      <table class="review-table"><thead><tr><th>Source</th><th>Latest received report</th><th>Observation age</th><th>Receipt age</th></tr></thead><tbody id="caseReports">${caseReportsHtml(c)}</tbody></table>
+      ${handoffHtml(c)}<div class="review-table-wrap" style="max-height:27vh"><table class="review-table"><thead><tr><th>Source</th><th>Latest applicable report</th><th>Observation age</th><th>Receipt age</th></tr></thead><tbody id="caseReports">${caseReportsHtml(c)}</tbody></table></div>${evidenceHistory(c)}
       <p><strong>Reviewer prompt:</strong> ${step[4]}</p>
-      <div class="review-actions">${c.running ? `<button type="button" class="sbtn" data-case-action="pause">${c.paused ? "Resume case" : "Pause case"}</button><button type="button" class="sbtn" data-case-action="next">Advance to next checkpoint</button><button type="button" class="sbtn" data-case-action="stop">End case</button>` : '<button type="button" class="sbtn" data-case-action="start">Restart case</button>'}</div>
-      <label class="review-search">Decision reason <input id="caseReason" type="text" value="${esc(c.reason || "")}" maxlength="500" placeholder="What evidence supports your decision?"></label>
-      <div class="review-actions">${["Request clarification","Record conflicting evidence","Record no action","Refer for coordination"].map(action => `<button type="button" class="sbtn" data-case-decision="${action}">${action}</button>`).join("")}</div>
+      <div class="review-actions">${c.running ? `<button type="button" class="sbtn" data-case-action="pause">${c.paused ? "Resume case" : "Pause case"}</button><button type="button" class="sbtn" data-case-action="next">Advance to next checkpoint</button><button type="button" class="sbtn" data-case-action="stop">End case</button>` : S.reviewEndedAt == null ? '<button type="button" class="sbtn" data-case-action="start">Restart case</button>' : ""}</div>
+      ${c.running ? `<label class="review-search">Decision reason <input id="caseReason" type="text" value="${esc(c.reason || "")}" maxlength="500" placeholder="What evidence supports your decision?"></label>
+      <div class="review-actions">${CASE_ACTIONS.map(action => `<button type="button" class="sbtn" data-case-decision="${action}">${action}</button>`).join("")}</div>
+      ` : "<p>Final case · decisions locked.</p>"}
       <p>${c.decisions.length ? `${c.decisions.length} human review decision(s) recorded.` : "No human review decisions recorded. Review remains incomplete."}</p>
       <ol>${c.decisions.map(d => `<li>${elapsedLabel(d.t)} · ${esc(d.action)} · ${esc(d.reason)} · operator input</li>`).join("")}</ol>
-      <p>Full case timeline and decisions are included in the run JSON export. This case demonstrates evidence handling; it establishes no real-world identity or effectiveness.</p><button type="button" class="sbtn" data-case-export="1">Export case and run record</button>`;
+      <p>Received evidence and decisions are included in the run JSON export. This case demonstrates evidence handling; it establishes no real-world identity or effectiveness.</p><button type="button" class="sbtn" data-case-export="1">Export case and run record</button>`;
   }
   let caseTimer = null;
   function tickCase() {
@@ -5309,10 +5965,12 @@
     const now = perf(); if (!c.paused) c.elapsedMs = Math.min(300000, c.elapsedMs + now - c.lastTick);
     c.lastTick = now;
     const priorStage = c.stage;
+    if (c.elapsedMs >= 240000) c.coordinationPending = true;
     for (let i = c.stage + 1; i < CASE_STEPS.length && c.elapsedMs >= CASE_STEPS[i][0] * 1000; i++) {
       c.stage = i; c.events.push({ t: CASE_STEPS[i][0] * 1000, source: "SCRIPTED CASE", message: CASE_STEPS[i][1] });
     }
     if (c.elapsedMs >= 300000) { c.running = false; clearInterval(caseTimer); caseTimer = null; logEvent("INFO", "INFO", "Evidence case ended; review recorded decisions and unresolved coordination."); }
+    if (!c.running) { renderMissionSummary(); saveOnChange(); }
     if (S.reviewPanel === "case" && !$("reviewBack").hidden) {
       // Update ages every second without replacing the reviewer's text input.
       if (c.stage !== priorStage) {
@@ -5329,21 +5987,281 @@
       }
     }
   }
-  function caseAction(action) {
-    if (S.live) return;
+  function caseAction(action, configured=null, approved=false) {
+    if (S.live || S.reviewEndedAt != null || (action !== "start" && !S.caseStudy?.running)) return;
+    if (action === "start" && !approved && (S.caseStudy || S.autoplay.running)) {
+      const old = S.caseStudy?.modules;
+      return guardChange(() => {
+        if (S.caseStudy) {
+          const mode=S.workspaceMode, parent=S.runId;
+          resetScenario(); S.parentRunId=parent; setTrainingMode(mode);
+        }
+        caseAction("start",old,true);
+      },"Restarting the case");
+    }
     if (action === "start") {
       stopAutoplay(); setPaused(true);
+      if (S.workspaceMode !== "instructor") setTrainingMode("practice");
+      const chosen = configured || [...document.querySelectorAll('[name="caseModule"]:checked')].map(el=>el.value);
+      const modules = MODULES.map(([key])=>key).filter(key=>chosen.includes(key));
       if (caseTimer) clearInterval(caseTimer);
-      S.caseStudy = { version: REVIEW_VERSION, running: true, paused: false, elapsedMs: 0, stage: 0, lastTick: perf(), reason: "", reports: CASE_REPORTS.map(r => ({ ...r })), checkpoints: CASE_STEPS, decisions: [], events: [{ t: 0, source: "SCRIPTED CASE", message: CASE_STEPS[0][1] }] };
+      S.caseStudy = { version: REVIEW_VERSION, running: true, paused: false, elapsedMs: 0, stage: 0, lastTick: perf(), reason: "", modules, transfer:{owner:"A",sent:false,acknowledged:false}, coordinationPending:false, reports:scenarioEvidence(modules), checkpoints: CASE_STEPS, decisions: [], events: [{ t: 0, source: "SCRIPTED CASE", message: CASE_STEPS[0][1] }] };
       logEvent("INFO", "INFO", "Five-minute fictional evidence case started. Underlying COP paused; no commands issued.");
       caseTimer = setInterval(tickCase, 1000);
     } else if (S.caseStudy) {
       const c = S.caseStudy;
-      if (action === "pause") { tickCase(); c.paused = !c.paused; c.lastTick = perf(); }
+      if (action === "pause") { tickCase(); if (!c.running) return; c.paused = !c.paused; c.lastTick = perf(); }
       if (action === "next") { c.elapsedMs = Math.min(300000, (Math.floor(c.elapsedMs / 60000) + 1) * 60000); c.lastTick = perf(); c.events.push({ t: c.elapsedMs, source: "OPERATOR", message: "Advanced checkpoint" }); tickCase(); }
-      if (action === "stop") { c.running = false; c.events.push({ t: c.elapsedMs, source: "OPERATOR", message: "Ended case before/at completion" }); clearInterval(caseTimer); caseTimer = null; }
+      if (action === "stop") { tickCase(); if (!c.running) return; c.running = false; c.events.push({ t: c.elapsedMs, source: "OPERATOR", message: "Ended case before/at completion" }); clearInterval(caseTimer); caseTimer = null; }
     }
-    $("reviewBody").innerHTML = casePanel(); $("reviewClose").focus(); renderMissionSummary();
+    refreshCase(); $("reviewClose").focus(); renderMissionSummary(); saveOnChange();
+  }
+  // A review record can survive a page change. Never serialize callbacks, credentials or a live session.
+  const SAVE_PREFIX = "cuas.training.v2.";
+  const RETAIN_MS = 86400000;
+  let nextRun = null, lastSaved = "", autoSave = false, reviewDirty = false;
+  function revisionKey() {
+    const c = S.caseStudy;
+    return JSON.stringify([S.runId, S.simTimeMs, S.events.length, c?.elapsedMs, c?.running,
+      c?.decisions.length, c?.reason, S.reviewNotes.length, S.coordination, S.reviewEndedAt, S.workspaceMode]);
+  }
+  function hasWork() {
+    return !S.live && S.runId && (reviewDirty || S.caseStudy || S.reviewEndedAt != null || S.simTimeMs > 0 || S.autoplay.running) && lastSaved !== revisionKey();
+  }
+  function listSaved() {
+    const records = [];
+    for (const key of Object.keys(localStorage)) {
+      if (!key.startsWith(SAVE_PREFIX)) continue;
+      try {
+        const rec = JSON.parse(localStorage.getItem(key));
+        if (rec?.format !== 2 || !Number.isFinite(rec.savedAt) || rec.savedAt + RETAIN_MS <= Date.now()) {
+          localStorage.removeItem(key); continue;
+        }
+        if (rec.record?.metadata?.runId && key === SAVE_PREFIX + rec.record.metadata.runId) records.push(rec);
+      } catch { /* A damaged entry never prevents clearing other entries. */ }
+    }
+    return records.sort((a,b) => b.savedAt - a.savedAt);
+  }
+  function snapshotForSaving() {
+    return {format:2, savedAt:Date.now(), scenario:S.scenario, mode:S.workspaceMode,
+      record:S.finalSnapshot || captureReview(), notes:S.reviewNotes.slice(),
+      draft:S.caseStudy?.running ? S.caseStudy.reason : "", modules:S.caseStudy?.modules || []};
+  }
+  function saveLocal() {
+    if (S.live || !S.runId) return false;
+    try {
+      listSaved();
+      const key = SAVE_PREFIX + S.runId, data = JSON.stringify(snapshotForSaving());
+      localStorage.setItem(key, data);
+      if (localStorage.getItem(key) !== data) throw new Error("Could not verify save");
+      lastSaved = revisionKey(); reviewDirty = false;
+      return true;
+    } catch { return false; }
+  }
+  function saveOnChange() {
+    if (autoSave && hasWork() && !saveLocal()) {
+      autoSave = false; $("autoSaveReview").checked = false;
+      toast("deny", "Local save failed. Your run is still open. Export JSON from Session.");
+    }
+  }
+  function exportSaved(rec) {
+    const link = document.createElement("a"), url = URL.createObjectURL(new Blob([JSON.stringify(rec,null,2)], {type:"application/json"}));
+    link.download = "exercise-record.json"; link.href = url; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function restoreDraft(rec) {
+    const old = rec.record?.caseStudy, parent = rec.record.metadata.runId;
+    if (rec.mode === "instructor" || rec.record.metadata.build !== COP_BUILD || !old?.running ||
+        !Array.isArray(old.decisions) || !Number.isFinite(old.elapsedMs) || old.elapsedMs >= 300000 ||
+        !/^[a-z0-9-]{1,100}$/i.test(parent) || !Object.hasOwn(SCENARIOS,rec.scenario)) return;
+    guardChange(() => {
+      $("desk").close();
+      stopAutoplay(); applyScenario(rec.scenario);
+      S.parentRunId = parent;
+      setTrainingMode("practice");
+      showReviewPanel("case");
+      caseAction("start", Array.isArray(rec.modules) ? rec.modules : []);
+      const c = S.caseStudy;
+      c.paused = true; c.elapsedMs = Math.max(0, old.elapsedMs);
+      c.reason = String(rec.draft || "").slice(0,500);
+      c.decisions = old.decisions.filter(d => d && Number.isFinite(d.t) && d.t <= c.elapsedMs && d.t >= 0 &&
+        CASE_ACTIONS.includes(d.action) && typeof d.reason === "string").map(d => ({
+          t:d.t, action:d.action, reason:d.reason.slice(0,500), source:"OPERATOR", evidence:availableEvidence(c,d.t).map(r=>r.id)
+        }));
+      c.transfer = {owner:old.transfer?.owner==="B" ? "B" : "A",sent:!!old.transfer?.sent,acknowledged:!!old.transfer?.acknowledged};
+      c.coordinationPending=!!old.coordinationPending;
+      c.decisions.forEach((d,i)=>d.owner=old.decisions[i]?.owner==="B" ? "B" : "A");
+      for (const k of Object.keys(S.coordination)) {
+        const v=rec.record.metadata.coordination?.[k];
+        if (["Not requested","Pending exercise review","Reviewed for exercise only","Unresolved"].includes(v)) S.coordination[k]=v;
+      }
+      tickCase();
+      c.events.push({t:c.elapsedMs, source:"RECOVERY", message:"Restored case from " + parent + " into a linked run"});
+      $("reviewBody").innerHTML = casePanel(); renderMissionSummary();
+    }, "Recover this case in a linked run");
+  }
+  function savedRows() {
+    const area = $("savedRuns"); area.replaceChildren();
+    try {
+      for (const rec of listSaved()) {
+        const row = document.createElement("div"), label = document.createElement("span");
+        label.textContent = new Date(rec.savedAt).toLocaleString() + " · " + rec.scenario + " · " + rec.mode +
+          (rec.record.metadata.endedAtMs != null ? " · Final" : " · Snapshot");
+        row.append(label);
+        const add = (text, handler) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "rail-tool"; b.textContent = text;
+          b.onclick = handler; row.append(b);
+        };
+        add("Download saved record", () => exportSaved(rec));
+        if (rec.mode !== "instructor" && rec.record.caseStudy?.running && rec.record.metadata.build === COP_BUILD)
+          add("Recover case", () => restoreDraft(rec));
+        area.append(row);
+      }
+    } catch { $("saveResult").textContent = "Storage unavailable. Use Export current JSON."; }
+  }
+  function guardChange(proceed, label) {
+    if (!hasWork()) { proceed(); return; }
+    if (nextRun) return;
+    const wasRunning = !S.paused, active = S.caseStudy?.running && !S.caseStudy.paused;
+    if (wasRunning) setPaused(true);
+    if (active) { tickCase(); S.caseStudy.paused = true; }
+    nextRun = { proceed, wasRunning, active };
+    $("leaveMessage").textContent = label + " will replace the current work in this tab. " +
+      (S.caseStudy ? S.caseStudy.decisions.length + " decision(s) recorded. " : "") + "Run " + S.runId;
+    $("saveError").textContent = "";
+    $("leaveReview").showModal();
+  }
+  function finishGuard(action) {
+    const pending = nextRun;
+    if (!pending) return;
+    if (action === "save" && !saveLocal()) {
+      $("saveError").textContent = "Storage is full or unavailable. Keep working or export JSON before discarding.";
+      return;
+    }
+    nextRun = null; $("leaveReview").close();
+    if (action === "cancel") {
+      if (pending.wasRunning) setPaused(false);
+      if (pending.active && S.caseStudy?.running) { S.caseStudy.lastTick = perf(); S.caseStudy.paused = false; }
+      return;
+    }
+    pending.proceed();
+  }
+  function setTrainingMode(mode) {
+    if (S.live) return;
+    S.workspaceMode = mode;
+    $("sessionBtn").textContent = "Session · " + ({observer:"Observe",practice:"Practice",instructor:"Instructor",brief:"Briefing"})[mode];
+    document.querySelectorAll('[data-review="instructor"]').forEach(b=>b.hidden = mode !== "instructor");
+    if (mode === "observer" || mode === "practice") applySeg("roleSeg","role","OBSERVER");
+    renderCommandState();
+  }
+  function showDesk() {
+    if (S.live) return;
+    if (!S.paused) setPaused(true);
+    if (S.caseStudy?.running && !S.caseStudy.paused) { tickCase(); S.caseStudy.paused = true; }
+    $("deskContext").textContent = SCN.label + " · " + (S.reviewEndedAt != null ? "Final record" : "Paused") +
+      " · " + S.runId + " · " + (S.parentRunId ? "Linked to " + S.parentRunId : "Unassessed practice");
+    $("autoSaveReview").checked = autoSave;
+    $("reviewNotesBox").hidden = S.reviewEndedAt == null;
+    $("desk").querySelectorAll(".desk-choices [data-session]").forEach(b => {
+      b.hidden = S.reviewEndedAt != null && !["observer","room"].includes(b.dataset.session);
+    });
+    $("desk").querySelector('[data-session="observer"]').innerHTML = S.reviewEndedAt != null
+      ? "<strong>Read final review</strong>View the frozen record and separate annotations."
+      : "<strong>Observe the map</strong>Inspect the paused picture. Start when ready.";
+    $("reviewNotesList").replaceChildren(...S.reviewNotes.map(n => {
+      const li=document.createElement("li"); li.textContent=n.createdAt+" · "+n.text; return li;
+    }));
+    $("saveResult").textContent = ""; savedRows();
+    $("localRecovery").open = !!$("savedRuns").children.length || !!S.caseStudy || !!S.simTimeMs;
+    if (!$("desk").open) $("desk").showModal();
+  }
+  function newLinkedRun() {
+    const parent = S.runId, mode = S.workspaceMode;
+    guardChange(() => {
+      $("desk").close(); stopAutoplay(); resetScenario(); S.parentRunId = parent;
+      setTrainingMode(mode === "instructor" ? mode : "observer"); setPaused(true);
+      logEvent("INFO","INFO","New run linked to "+parent);
+    }, "Starting a linked run");
+  }
+  function bindSession() {
+    const writes = "#btnAckAlert,[data-alert-id],#roleSeg,#wcsSeg,#archSeg,#spdSeg,#wxSeg,#todSeg,#btnTask,#btnEngage,#btnHoldAbort,#btnDelegated,#injectSel,#operateSel,[data-engage],[data-review-decision],[data-coordination]";
+    const freezeControls = e => {
+      if (S.live || (!S.finalSnapshot && !S.caseStudy?.running) || !e.target.closest(writes)) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      toast("deny", S.finalSnapshot ? "Final record. Start a linked run in Session." : "Map locked during the evidence case.");
+    };
+    for (const type of ["click","change","input"]) document.addEventListener(type,freezeControls,true);
+    $("sessionBtn").onclick = showDesk;
+    $("desk").addEventListener("close", () => {
+      if (!openModalBack() && !_tourEl && !$("leaveReview").open && !$("desk").open) $("sessionBtn").focus();
+    });
+    $("stayHere").onclick = () => finishGuard("cancel");
+    $("saveLeave").onclick = () => finishGuard("save");
+    $("discardLeave").onclick = () => finishGuard("discard");
+    $("exportStay").onclick = () => exportSaved(snapshotForSaving());
+    $("leaveReview").oncancel = e => { e.preventDefault(); finishGuard("cancel"); };
+    $("autoSaveReview").onchange = e => { autoSave = e.target.checked; saveOnChange(); };
+    $("desk").addEventListener("click", e => {
+      const action = e.target.closest("[data-session]")?.dataset.session;
+      if (!action) return;
+      if (action === "room") { $("btnExerciseRoom").click(); return; }
+      if (action === "save") {
+        $("saveResult").textContent = saveLocal() ? "Saved on this device for 24 hours." : "Save failed. Use Export current JSON.";
+        savedRows(); return;
+      }
+      if (action === "download") { S.aarSnapshot = null; downloadReview(); return; }
+      if (action === "clear") {
+        if (!confirm("Remove all locally saved exercise copies from this browser?")) return;
+        try {
+          for (const key of Object.keys(localStorage)) if (key.startsWith(SAVE_PREFIX)) localStorage.removeItem(key);
+          autoSave = false; lastSaved = ""; $("autoSaveReview").checked = false; savedRows();
+          $("saveResult").textContent = "Local copies cleared. Automatic saving is off.";
+        } catch { $("saveResult").textContent = "The browser could not clear local storage."; }
+        return;
+      }
+      if (action === "note") {
+        const value = $("newReviewNote").value.trim();
+        if (!value || !S.finalSnapshot) return;
+        S.reviewNotes.push({createdAt:new Date().toISOString(),text:value,runId:S.runId});
+        $("newReviewNote").value = ""; showDesk(); saveOnChange(); return;
+      }
+      if (action === "continue") return newLinkedRun();
+      $("desk").close();
+      if (action === "tour") { startTour(); return; }
+      if (S.reviewEndedAt != null) { showAAR(); return; }
+      if (action === "practice") {
+        if (S.workspaceMode === "instructor") guardChange(() => {
+          resetScenario(); setTrainingMode("observer"); showReviewPanel("case");
+        }, "Leaving the instructor session");
+        else showReviewPanel("case");
+        return;
+      }
+      if (action === "brief") {
+        if ($("tray").hidden) $("btnExercise").click();
+        $("autoMissionSel").focus(); return;
+      }
+      if (S.caseStudy?.running || S.autoplay.running) {
+        toast("deny","Finish the active case or stop the briefing before switching modes."); return;
+      }
+      if (action === "instructor" || S.workspaceMode === "instructor") {
+        if (action !== S.workspaceMode) guardChange(() => {
+          resetScenario(); setTrainingMode(action); setPaused(true);
+          if (action === "instructor" && $("tray").hidden) $("btnExercise").click();
+        }, "Changing instructor access");
+      } else setTrainingMode("observer");
+    });
+    window.addEventListener("beforeunload", e => {
+      if (hasWork() && !(autoSave && saveLocal())) { e.preventDefault(); e.returnValue = true; }
+    });
+    window.addEventListener("pagehide", saveOnChange);
+    setInterval(saveOnChange, 15000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden || S.live) return;
+      if (!S.paused) setPaused(true);
+      if (S.caseStudy?.running && !S.caseStudy.paused) { tickCase(); S.caseStudy.paused = true; refreshCase(); }
+      saveOnChange();
+    });
   }
   function bindReviewControls() {
     $("reviewClose").onclick = $("reviewDone").onclick = () => { closeModal("reviewBack"); S.reviewPanel = null; };
@@ -5351,10 +6269,11 @@
     $("btnPauseTop").onclick = togglePause;
     $("aarExport").onclick = downloadReview;
     document.addEventListener("input", e => {
-      if (e.target.id === "caseReason" && S.caseStudy) S.caseStudy.reason = e.target.value;
+      if (S.reviewEndedAt != null) return;
+      if (e.target.id === "caseReason" && S.caseStudy?.running) S.caseStudy.reason = e.target.value;
       const key = e.target.dataset?.coordination;
       if (key && Object.hasOwn(S.coordination, key)) {
-        S.coordination[key] = e.target.value;
+        reviewDirty=true; S.coordination[key] = e.target.value;
         logEvent("INFO", "INFO", `Exercise coordination: ${key} = ${e.target.value}; no operational authority granted.`);
       }
     });
@@ -5362,12 +6281,17 @@
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.review) showReviewPanel(b.dataset.review);
       if (b.dataset.reviewAsset) { closeModal("reviewBack"); S.reviewPanel = null; setWorkspace("COP"); selectAsset(b.dataset.kind, b.dataset.reviewAsset); }
-      if (b.dataset.reviewDecision) { logEvent("INFO", "INFO", `Human exercise review: ${b.dataset.reviewDecision}`); b.textContent = "No-action review recorded"; }
+      if (b.dataset.reviewDecision && S.reviewEndedAt == null) { reviewDirty=true; logEvent("INFO", "INFO", `Human exercise review: ${b.dataset.reviewDecision}`); b.textContent = "No-action review recorded"; }
       if (b.dataset.caseAction) caseAction(b.dataset.caseAction);
-      if (b.dataset.caseDecision && S.caseStudy) {
-        S.caseStudy.decisions.push({ t: S.caseStudy.elapsedMs, action: b.dataset.caseDecision, reason: S.caseStudy.reason.trim() || "Reason not supplied; rationale requires review", source: "OPERATOR" });
-        S.caseStudy.reason = "";
-        $("reviewBody").innerHTML = casePanel(); $("reviewClose").focus();
+      if (b.dataset.caseDecision) recordCaseDecision(b.dataset.caseDecision);
+      if (b.dataset.transfer && S.caseStudy?.running && S.reviewEndedAt == null) {
+        const c=S.caseStudy, h=c.transfer;
+        if (b.dataset.transfer==="offer" && !h.sent) h.sent=true;
+        else if (b.dataset.transfer==="accept" && h.sent && !h.acknowledged && c.elapsedMs>=180000) {
+          h.owner="B"; h.acknowledged=true;
+        } else return;
+        c.events.push({t:c.elapsedMs,source:"OPERATOR",message:h.acknowledged?"Desk B acknowledged and accepted":"Desk A sent offer to B"});
+        refreshCase(); saveOnChange();
       }
       if (b.dataset.caseExport) { S.aarSnapshot = null; downloadReview(); }
       if (b.id === "btnSystemDetails") { $("decisionDialogTitle").textContent = `${S.selectedAsset?.id || "System"} · full status`; openModal("decisionBack", "decisionClose"); }
@@ -5382,7 +6306,7 @@
       : S.effectors.find((e) => e.effectorId === selection.id);
     if (!item) { S.selectedAsset = null; return; }
     const isSensor = selection.kind === "sensor", id = isSensor ? item.sensorId : item.effectorId;
-    const tracked = isSensor ? [...S.tracks.values()].filter((t) => (t.contributingSensors || []).includes(id)).length : 0;
+    const tracked = isSensor ? [...S.tracks.values()].filter(t => !t.sampleHeld && operatorPosition(t)?.sources.includes(id)).length : 0;
     const assigned = isSensor ? [] : [...S.tracks.values()].filter((t) => t.engEff === id || (t.airVolley || []).some((shot) => shot.shooterId === id));
     const pct = isSensor ? null : Math.round(100 * item.mag / Math.max(1, item.cap));
     const ready = isSensor ? !item.geometryUnknown : item.mag > 0 && !item.rearmT && (!S.live || item.readiness === "READY");
@@ -5426,13 +6350,18 @@
     renderMissionSummary();
     renderFederation();
     renderCommandState();
-    $("envChip").textContent = (isNight() ? "NIGHT" : "DAY") + " \u00b7 " + S.wx;
+    $("envChip").textContent = (S.tod === "AUTO" ? "LOCAL " : "FIXED ") + (isNight() ? "NIGHT" : "DAY") + " \u00b7 " + S.wx;
     renderTrackList();
     renderQueue();
     renderSensorPosture();
-    const active = [...S.tracks.values()].filter((t) => t.state !== "NEUTRALIZED");
-    $("sRed").textContent = active.filter(isRed).length;
-    $("sBlue").textContent = active.filter(isBlue).length;
+    const counts = summarizeTracks(S.tracks.values());
+    $("sTotal").textContent = counts.total;
+    $("sRed").textContent = counts.HOSTILE;
+    $("sSuspect").textContent = counts.SUSPECT;
+    $("sUnknown").textContent = counts.UNKNOWN;
+    $("sBlue").textContent = counts.FRIEND;
+    $("sAssumed").textContent = counts.ASSUMED_FRIEND;
+    $("sNeutral").textContent = counts.NEUTRAL;
     $("sReady").textContent = S.effectors.filter((e) => e.mag > 0).length + "/" + S.effectors.length;
     $("sEng").textContent = S.engaged;
 
@@ -5485,12 +6414,13 @@
     const eff = bestEffector(t), minNeed = eff ? MIN_TQ[eff.effectorType] : 8;
     const segs = Array.from({ length: 15 }, (_, i) => `<div class="tq-seg ${i < tqi ? "on" : ""} ${i + 1 === minNeed ? "thr" : ""}"></div>`).join("");
     const uncertainty = Number.isFinite(t.positionUncertainty) ? `${Math.round(t.positionUncertainty)} m (${S.live ? "source reported; confidence level unspecified" : "illustrative"})` : S.live ? "Not supplied" : "Not independently estimated";
-    const sources = (t.contributingSensors || []).map(id => {
+    const lastPoint = operatorPosition(t);
+    const sources = (lastPoint?.sources || []).map(id => {
       const sensor = SENSORS.find(s => s.sensorId === id);
       return sensor ? `${id} · ${sensor.sensorType.replace(/_/g,"/")} · ${sensor.vendor}` : id;
     });
     const signature = isBlue(t) ? (xpdr ? `${xpdr.source} · ${xpdr.status}` : "Cooperative declaration")
-      : (t.contributingSensors || []).some(id => SENSORS.find(s => s.sensorId === id)?.sensorType === "RF")
+      : (lastPoint?.sources || []).some(id => SENSORS.find(s => s.sensorId === id)?.sensorType === "RF")
         ? "RF contribution reported; emitter identity unverified" : "No RF contribution reported; silence is not established";
     const basis = reportedIdentityBasis(t);
     const detailHtml = `<div class="review-notice">${S.live ? "SOURCE REPORT" : "SIMULATED REPORT"} · Observations, assessments, and unknowns are distinct.</div>
@@ -5498,11 +6428,13 @@
         <section><h3>Reported observations</h3><dl class="kv">
           <dt>Track</dt><dd>${esc(t.trackId)}</dd><dt>Reported class</dt><dd>${esc((t.classificationType || "UNKNOWN").replace(/_/g," "))} · unvalidated</dd>
           ${xpdr ? `<dt>Callsign / flight plan</dt><dd>${esc(xpdr.callsign)} · ${esc(t.flightPlan || "Not supplied")}</dd><dt>Mode S / ICAO address</dt><dd>${esc(xpdr.mode)} · ${esc(xpdr.icao24)}</dd><dt>Squawk / ADS-B quality</dt><dd>${esc(xpdr.squawk)} · NACp ${esc(xpdr.nacp)} · SIL ${esc(xpdr.sil)}</dd>` : ""}
-          <dt>Reported altitude</dt><dd>${Number.isFinite(t.altMeters) ? Math.round(t.altMeters) + " m" : "Not supplied"} · ${esc(t.altitudeDatum || "datum unspecified")}</dd>
+          <dt>Reported altitude</dt><dd>${Number.isFinite(lastPoint?.altMeters) ? Math.round(lastPoint.altMeters) + " m" : "Not supplied"} · ${esc(lastPoint?.altitudeDatum || t.altitudeDatum || "datum unspecified")}</dd>
           <dt>Signature evidence</dt><dd>${esc(signature)}</dd>
           <dt>Site reference</dt><dd>${esc(ASSET.name)} · reference point, not an assigned target</dd>
-          <dt>Displayed range to reference</dt><dd>${(referenceRange(t)/1000).toFixed(1)} km</dd>
-          <dt>Observation age</dt><dd>${fmtAge(ages.observed)}</dd><dt>Receipt age</dt><dd>${fmtAge(ages.received)}</dd><dt>Displayed sample age</dt><dd>${fmtAge(ages.displayed)}</dd>
+          <dt>Displayed range to reference</dt><dd>${displayRange(t)}</dd>
+          <dt>Observation age</dt><dd>${fmtAge(ages.observed)}</dd><dt>Receipt age</dt><dd>${fmtAge(ages.received)} since last distinct report</dd>
+          ${S.live ? `<dt>Feed heartbeat</dt><dd>${S.lastLiveUpdate == null ? "Unavailable" : fmtAge(Math.max(0, perf() - S.lastLiveUpdate) / 1000)}${t.sourceWarning ? " · " + esc(t.sourceWarning) : ""}</dd>` : ""}
+          <dt>Position basis</dt><dd>${lastPoint ? (t.sampleHeld ? "Last reported position held" : "Delivered report") : "No report"}</dd><dt>Displayed sample age</dt><dd>${fmtAge(ages.displayed)}</dd>
           <dt>Position uncertainty</dt><dd>${esc(uncertainty)}</dd>
           <dt>Source</dt><dd>${S.live ? "LIVE TRACK FEED" : "SIMULATED SENSOR MODEL"}</dd>
         </dl><div class="evidence">${sources.length ? sources.map(s => `<span>${esc(s)}</span>`).join("") : "No current sensor contributor reported."}</div></section>
@@ -5522,8 +6454,8 @@
     const releaseStatus = a.ok ? `SIM CRITERIA MET · ${a.eff.effectorId}` : `HOLD · ${a.detail || a.code || "not releasable"}`;
     const html = `<div class="selected-title"><span class="trk-id">${esc(xpdr ? xpdr.callsign : t.trackId)}</span><span class="idpill" style="color:${col};background:${col}22;border:1px solid ${col}55">${esc(t.identity)}</span></div>
       <div class="decision-glance">
-        <div class="g"><div class="k">Site range</div><div class="v">${(referenceRange(t)/1000).toFixed(1)} km</div></div>
-        <div class="g"><div class="k">Display age</div><div class="v" style="color:${ageColor}">${fmtAge(age)}</div></div>
+        <div class="g"><div class="k">Site range</div><div class="v">${displayRange(t)}</div></div>
+        <div class="g"><div class="k">${t.sampleHeld ? "Held sample" : "Display age"}</div><div class="v" style="color:${ageColor}">${fmtAge(age)}</div></div>
         <div class="g"><div class="k">Track quality</div><div class="v">${tqi} / 15</div></div>
         <div class="g"><div class="k">Lifecycle</div><div class="v">${esc(t.engagementState || t.state)}</div></div>
       </div><div class="tq"><div class="tq-bar">${segs}</div></div>
@@ -5537,7 +6469,7 @@
         <button class="btn full wide" id="btnDecisionDetails">Evidence and full details</button>
       </div>`;
     const stateKey = `${t.trackId}|${t.state}|${t.engagementState || ""}`;
-    const changed = !!body.dataset.decisionState && body.dataset.decisionState !== stateKey;
+    const changed = body.contains(document.activeElement) && !!body.dataset.decisionState && body.dataset.decisionState !== stateKey;
     if (stableHTML(body, html, changed)) {
       body.dataset.decisionState = stateKey;
       $("btnTask").onclick = taskSensor; $("btnEngage").onclick = engage; $("btnDecisionDetails").onclick = showDecisionDetails;
@@ -5548,24 +6480,56 @@
   }
 
   function renderTrackList(force = false) {
-    const priority = { HOSTILE: 0, SUSPECT: 1, UNKNOWN: 2, FRIEND: 3, ASSUMED_FRIEND: 3, NEUTRAL: 4 };
-    const all = [...S.tracks.values()].filter((t) => t.state !== "NEUTRALIZED" && trackVisible(t));
-    const decisionRank = (t) => (t.state === "ENGAGING" || t.state === "ASSESSING" || t.state === "AUTHORIZING") ? -1 : (priority[t.identity] ?? 5);
-    const urgency = (t) => trackPrediction(t).interceptSec ?? (trackObjectiveRange(t) / Math.max(1, t.speed || 1));
-    const ordered = all.slice().sort((a, b) => decisionRank(a) - decisionRank(b) || urgency(a) - urgency(b) || dist(a.x,a.y,0,0) - dist(b.x,b.y,0,0));
-    const pageSize = S.workspace === "SENSORS" ? 4 : 6, pages = Math.max(1, Math.ceil(ordered.length / pageSize));
-    S.trackPage = clamp(S.trackPage || 0, 0, pages - 1);
-    const tracks = ordered.slice(S.trackPage * pageSize, (S.trackPage + 1) * pageSize);
     const el = $("trackList");
-    if (!tracks.length) { stableHTML(el, '<p class="empty">No active tracks.</p>'); return; }
-    const html = '<div class="track-list-head" aria-hidden="true"><span>Track / identity</span><span>Class</span><span style="text-align:right">TQ</span><span style="text-align:right">Range</span></div>' +
-      tracks.map((t) => {
-        const ident = t.civil && t.transponder ? `${t.transponder.callsign} \u00b7 ${t.identity}` : `${t.trackId} \u00b7 ${t.identity}`;
-        const transponder = t.civil && t.transponder ? `, Mode S ${t.transponder.icao24}, squawk ${t.transponder.squawk}` : "";
-        const objectiveRange = referenceRange(t);
-        return `<button type="button" class="track-list-row" data-track-select="${esc(t.trackId)}" aria-current="${S.selected === t.trackId ? "true" : "false"}" aria-label="Select ${esc(t.trackId)}, ${esc(t.identity)}, ${esc((t.classificationType || "unknown").replace(/_/g," "))}${esc(transponder)}, track quality ${Math.floor(t.tq)}, range ${(objectiveRange/1000).toFixed(1)} kilometers"><span class="ident" style="color:${COLORS[t.identity] || COLORS.UNKNOWN}">${esc(ident)}</span><span>${esc((t.classificationType || "UNK").replace(/UAS_GROUP_/g,"G"))}</span><span class="num">${Math.floor(t.tq)}</span><span class="num">${(objectiveRange/1000).toFixed(1)}km</span></button>`;
-      }).join("") +
-      `<div class="track-pager"><button type="button" data-page-delta="-1" ${S.trackPage === 0 ? "disabled" : ""}>Previous</button><span>Tracks ${S.trackPage * pageSize + 1}\u2013${S.trackPage * pageSize + tracks.length} of ${all.length} \u00b7 page ${S.trackPage + 1}/${pages}</span><button type="button" data-page-delta="1" ${S.trackPage >= pages - 1 ? "disabled" : ""}>Next</button></div>`;
+    if (S.pinnedId && !S.tracks.has(S.pinnedId)) {
+      toast("info", `${S.pinnedId} left the picture. Pin cleared.`);
+      S.pinnedId = null;
+      if (S.view === "PINNED") applySeg("viewSeg", "view", "ALL");
+    }
+    const ordered = orderTracks(visibleTracks());
+    const total = summarizeTracks(S.tracks.values()).total;
+    const selectedVisible = !S.selected || ordered.some(t => t.trackId === S.selected);
+    const results = `${ordered.length}/${total}${selectedVisible ? " shown" : " · selection hidden"}`;
+    if ($("filteredCounts").textContent !== results) $("filteredCounts").textContent = results;
+    if ($("trackIdentityFilter").value !== S.view) $("trackIdentityFilter").value = S.view;
+    const pin = $("pinTrack");
+    const pinned = S.pinnedId && (S.pinnedId === S.selected || !S.selected);
+    pin.textContent = pinned ? "Unpin" : "Pin";
+    pin.disabled = !pinned && !operatorPosition(S.tracks.get(S.selected));
+    pin.title = pinned ? "Unpin " + S.pinnedId : "Pin selected track" + (S.pinnedId ? " in place of " + S.pinnedId : "");
+    pin.setAttribute("aria-pressed", String(!!pinned));
+
+    const sensors = S.workspace === "SENSORS";
+    const compact = window.innerHeight < 900;
+    const pageSize = sensors ? (compact ? 3 : 4) : (compact ? 4 : 6);
+    const capacity = S.readable ? pageSize - 1 : pageSize;
+    const pages = Math.max(1, Math.ceil(ordered.length / capacity));
+    const focusId = !force && el.contains(document.activeElement) && document.activeElement.dataset.trackSelect;
+    if (focusId) {
+      const index = ordered.findIndex(t => t.trackId === focusId);
+      if (index >= 0) S.trackPage = Math.floor(index / capacity);
+      else {
+        $("trackSearch").focus({ preventScroll: true });
+        toast("info", `${focusId} left this view. Focus returned to track search.`);
+      }
+    }
+    S.trackPage = clamp(S.trackPage || 0, 0, pages - 1);
+    const tracks = ordered.slice(S.trackPage * capacity, (S.trackPage + 1) * capacity);
+    if (!tracks.length) {
+      stableHTML(el, '<p class="empty">No matching reports. Clear filters to see all reported contacts.</p>');
+      return;
+    }
+    const html = tracks.map(t => {
+      const identity = trackIdentity(t).replace("_", " ");
+      const id = (t.trackId === S.pinnedId ? "★ " : "") + t.trackId;
+      const age = fmtAge(reportFreshness(t, S.live, missionNow()).displayed);
+      const pos = displayRange(t);
+      const label = `Select ${t.trackId}${t.trackId === S.pinnedId ? ", pinned" : ""}, ${identity}, ${t.classificationType || "Unknown class"}, ${t.transponder?.callsign || ""}, quality ${operatorPosition(t)?.quality ?? t.tq ?? "unavailable"}, ${pos}, ${t.sampleHeld ? "held" : "display age"} ${age}`;
+      return `<button type="button" class="track-list-row" data-track-select="${esc(t.trackId)}" aria-current="${S.selected === t.trackId}" aria-label="${esc(label)}" title="${esc(label)}">
+        <span class="ident">${esc(id)}</span><span class="num">${esc(pos)}</span>
+        <span>${esc(identity)}</span><span class="num${t.sampleHeld ? " held" : ""}">${t.sampleHeld ? "Held " : ""}${esc(age)}</span></button>`;
+    }).join("") +
+      `<div class="track-pager"><button type="button" data-page-delta="-1" aria-label="Previous track page" ${S.trackPage === 0 ? "disabled" : ""}>Prev</button><span>Page ${S.trackPage + 1}/${pages}</span><button type="button" data-page-delta="1" aria-label="Next track page" ${S.trackPage + 1 >= pages ? "disabled" : ""}>Next</button></div>`;
     stableHTML(el, html, force);
   }
 
@@ -5573,7 +6537,7 @@
     const sensorLimit = window.innerHeight < 900 ? 3 : 8;
     const html = SENSORS.slice(0, sensorLimit).map((s) => {
       const dwelling = s.dwellUntil && missionNow() < s.dwellUntil;
-      const tracked = [...S.tracks.values()].filter((t) => (t.contributingSensors || []).includes(s.sensorId)).length;
+      const tracked = [...S.tracks.values()].filter(t => !t.sampleHeld && operatorPosition(t)?.sources.includes(s.sensorId)).length;
       return `<button type="button" class="sensor-row" data-asset-kind="sensor" data-asset-id="${esc(s.sensorId)}" aria-current="${S.selectedAsset && S.selectedAsset.kind === "sensor" && S.selectedAsset.id === s.sensorId ? "true" : "false"}"><span class="dot" style="background:${s.geometryUnknown ? "var(--hostile)" : dwelling ? "var(--suspect)" : "var(--neutral)"}"></span><span>${esc(s.sensorId)}<span class="meta">${esc(s.sensorType.replace(/_/g,"/"))} \u00b7 ${esc(s.vendor)} \u00b7 ${esc(s.service || "USA")}</span></span><span>${s.geometryUnknown ? "NO GEO" : dwelling ? `DWELL ${esc(s.dwellTrack || "")}` : `${esc(s.liveReadiness || "READY")} \u00b7 ${tracked} TRK`}</span></button>`;
     }).join("");
     stableHTML($("sensorPosture"), html + `<p class="track-list-note">${Math.min(SENSORS.length, sensorLimit)} of ${SENSORS.length} sensors. Open Inventory for all systems.</p>`);
@@ -5621,6 +6585,41 @@
   });
 
   // ---- selection / hit testing ----
+  $("trackIdentityFilter").onchange = ev => {
+    applySeg("viewSeg", "view", ev.target.value);
+    S.trackPage = 0; renderTrackList(true);
+  };
+  $("trackSearch").oninput = ev => {
+    S.trackQuery = ev.target.value.trim().toLowerCase();
+    S.trackPage = 0; renderTrackList(true);
+  };
+  $("clearTracks").onclick = () => {
+    $("trackSearch").value = ""; S.trackQuery = "";
+    applySeg("viewSeg", "view", "ALL");
+    S.trackPage = 0; renderTrackList(true);
+    $("trackSearch").focus();
+  };
+  $("pinTrack").onclick = () => {
+    S.pinnedId = S.pinnedId === S.selected || !S.selected ? null : S.selected;
+    if (!S.pinnedId && S.view === "PINNED") applySeg("viewSeg", "view", "ALL");
+    S.trackPage = 0; renderTrackList(true);
+    if ($("pinTrack").disabled) $("trackSearch").focus();
+  };
+  $("readableMode").onclick = () => {
+    S.readable = !S.readable;
+    $("cuas").dataset.density = S.readable ? "large" : "standard";
+    $("readableMode").setAttribute("aria-pressed", String(S.readable));
+    renderTrackList();
+  };
+  $("trackList").addEventListener("keydown", ev => {
+    const row = ev.target.closest("[data-track-select]");
+    if (!row || !["ArrowDown", "ArrowUp", "Home", "End"].includes(ev.key)) return;
+    const rows = [...$("trackList").querySelectorAll("[data-track-select]")];
+    const idx = ev.key === "Home" ? 0 : ev.key === "End" ? rows.length - 1 :
+      rows.indexOf(row) + (ev.key === "ArrowUp" ? -1 : 1);
+    ev.preventDefault();
+    rows[clamp(idx, 0, rows.length - 1)].focus();
+  });
   $("trackList").addEventListener("click", (ev) => {
     const row = ev.target.closest("button[data-track-select]");
     if (row) { selectTrack(row.dataset.trackSelect); return; }
@@ -5725,7 +6724,7 @@
   }, { passive: false });
   canvas.addEventListener("click", (ev) => {
     if (S.mapView.suppressClick) return;
-    if (S.autoplay.running) stopAutoplay();   // manual takeover stops the brief
+    // Inspecting the map leaves the briefing timer unchanged.
     const { x: px, y: py } = plotEventPoint(ev);
     if (transportNodeHit(px, py)) {
       const open = !S.transportInfoOpen;
@@ -5740,7 +6739,9 @@
     let best = null, bd = 22;
     for (const t of S.tracks.values()) {
       if (t.state === "NEUTRALIZED") continue;
-      const d = dist(px, py, sx(t.dx != null ? t.dx : t.x), sy(t.dy != null ? t.dy : t.y));
+      const p = operatorPosition(t);
+      if (!p || !trackVisible(t)) continue;
+      const d = dist(px, py, sx(p.x), sy(p.y));
       if (d < bd) { bd = d; best = t.trackId; }
     }
     selectTrack(best);
@@ -5900,6 +6901,7 @@
     }).join("") : '<div class="empty">No recorded events.</div>';
   }
   function logEvent(decision, cls, msg, meta = {}) {
+    if (S.finalSnapshot) return;
     const clock = nowClock();
     const log = $("log");
     if (meta.audience === "INSTRUCTOR") {
@@ -5916,7 +6918,8 @@
 
     // mirror into the structured timeline that feeds the After Action Review
     if (S.events) {
-      S.events.push(Object.freeze({ clock, t: missionNow(), decision, cls, msg, audience: "OPERATOR" }));
+      S.events.push(Object.freeze({ clock, t: missionNow(), decision, cls, msg, audience: "OPERATOR",
+        ...(meta.nodeTransition ? { nodeTransition: meta.nodeTransition } : {}) }));
     }
     renderEventTicker();
   }
@@ -5969,18 +6972,19 @@
     const xsPct = reviewPercent(st.crossService, st.engagements);
     // effectors employed: unique effector IDs that appear in engagement events
     const used = new Set();
-    for (const e of S.events) {
+    for (const e of operatorEvents()) {
       const m = e.msg.match(/EFF-(?:[A-Z]+-)+\d+/g);
       if (m && (e.decision === "PERMIT" || e.decision === "COMPLETE")) m.forEach((x) => used.add(x));
     }
-    const totalThreats = st.defeated + st.leakers + [...S.tracks.values()].filter(isRed).length;
-    const statePending = [...S.tracks.values()].filter((t) => t.state === "ENGAGING" || t.state === "ASSESSING").length;
+    const reported = [...S.tracks.values()].filter(t => operatorPosition(t));
+    const totalThreats = st.defeated + st.leakers + reported.filter(isRed).length;
+    const statePending = reported.filter((t) => t.state === "ENGAGING" || t.state === "ASSESSING").length;
     const pending = Math.max(statePending, S.pendingEng.size, Math.max(0, st.engagements - st.defeated - (st.misses || 0) - (st.unconfirmedEffects || 0) - (st.partialEffects || 0) - (st.aborts || 0)));
     return {
       scenario: SCN.label, asset: ASSET.name, arch: S.arch,
       live: S.live, runEnded: S.reviewEndedAt != null,
-      activeHostile: [...S.tracks.values()].filter(t => t.identity === "HOSTILE" && t.state !== "NEUTRALIZED").length,
-      unresolved: [...S.tracks.values()].filter(t => ["UNKNOWN", "SUSPECT"].includes(t.identity) && t.state !== "NEUTRALIZED").length + S.unresolvedExits.length,
+      activeHostile: reported.filter(t => t.identity === "HOSTILE" && t.state !== "NEUTRALIZED").length,
+      unresolved: reported.filter(t => ["UNKNOWN", "SUSPECT"].includes(t.identity) && t.state !== "NEUTRALIZED").length + S.unresolvedExits.length,
       unresolvedExits: S.unresolvedExits.map(item => ({ ...item })),
       defeated: st.defeated, leakers: st.leakers,
       engagements: st.engagements, airKills: st.airKills || 0,
@@ -5988,7 +6992,8 @@
       avg, fastest: times[0] != null ? times[0] : null, slowest: times.length ? times[times.length - 1] : null,
       effUsed: used.size, effTotal: S.effectors.length,
       federated: !!(S.echelon.bn || S.echelon.rgt),
-      nodeLost: !!S.nodeLost, totalThreats,
+      nodeLost: !!S.nodeLost, ...nodeHistory(operatorEvents()), totalThreats,
+      openAlerts: (S.alerts || []).filter(e => !e.acknowledged).length,
       misses: st.misses || 0, unconfirmedEffects: st.unconfirmedEffects || 0, partialEffects: st.partialEffects || 0, aborts: st.aborts || 0, pending,
       observedDefeatPct: reviewPercent(st.defeated, st.engagements),
       assetIntegrity: S.assetIntegrity != null ? S.assetIntegrity : 100,
@@ -5997,130 +7002,178 @@
     };
   }
 
-  function buildAAR(snapshot = null) {
-    const d = snapshot ? snapshot.metrics : aarData();
+  function buildAAR(snapshot = S.finalSnapshot || captureReview()) {
+    const { metrics: d, metadata: m, summary, draft } = snapshot;
     const v = $("aarVerdict");
-    v.className = "aar-verdict" + (!d.runEnded || d.activeHostile || d.unresolved || d.pending || d.leakers ? " warn" : "");
-    v.textContent = reviewVerdict(d);
-    const meta = snapshot ? snapshot.metadata : reviewMetadata();
-    $("aarRecord").textContent = `Snapshot ${meta.simulationClock} Z · run ${meta.runId} · build ${meta.build} · seed ${meta.seed} · review ${meta.reviewVersion}. Replay ${meta.replay.frames} frames, ${meta.replay.firstMs == null ? "not yet recorded" : elapsedLabel(meta.replay.firstMs) + "–" + elapsedLabel(meta.replay.lastMs)}${meta.replay.sampled ? " (sampled positions; full event ledger retained)" : ""}. ${snapshot ? snapshot.events.length : operatorEvents().length} operator events. Export preserves assumptions, inventory, coordination, and both labeled event ledgers.`;
-    $("aarSub").textContent = `${d.scenario} \u00b7 ${d.asset} \u00b7 ${d.arch === "HUB" ? "Configured fixed subset" : "Configured shared set"} \u00b7 ${meta.simulationClock} Z`;
-
-    const fmt = (s) => s == null ? "\u2014" : s.toFixed(1) + "s";
-    const cells = [
-      ["Threats defeated", d.defeated, d.defeated > 0 ? "good" : ""],
-      ["Leakers", d.leakers, d.leakers > 0 ? "bad" : "good"],
-      ["Scenario score (illustrative)", d.live ? "Unavailable" : d.assetIntegrity + " / 100", ""],
-      ["Active hostile / identity unresolved", `${d.activeHostile} / ${d.unresolved}`, ""],
-      ["Defeats / leakers", `${d.defeated} <small>/ ${d.leakers}</small>`, d.leakers === 0 && d.defeated > 0 ? "good" : ""],
-      ["Engagement attempts / misses", `${d.engagements} <small>/ ${d.misses}</small>`, ""],
-      ["Observed defeats / engagement", fmtPct(d.observedDefeatPct), ""],
-      ["Pending effect / BDA", d.pending, d.pending ? "" : "good"],
-      ["Unconfirmed / partial / aborts", `${d.unconfirmedEffects} <small>/ ${d.partialEffects} / ${d.aborts}</small>`, ""],
-      ["Air intercepts", d.airKills, ""],
-      ["Avg time-to-defeat", fmt(d.avg), ""],
-      ["Effectors employed", `${d.effUsed} <small>/ ${d.effTotal}</small>`, ""],
-      ["Mixed-vendor provenance (illustrative)", fmtPct(d.xvPct), ""],
-      ["Mixed-service provenance (illustrative)", fmtPct(d.xsPct), ""],
-      ["Notional effect cost committed", fmtCost(d.costSpent), ""],
-      ["Notional threat value defeated", fmtCost(d.threatValue), ""],
-      ["Assumed cost / threat-value ratio", !d.costSpent || !d.threatValue ? "Not measured" : (d.costSpent / d.threatValue).toFixed(2) + " : 1", ""],
-      ["Low-cost-layer kills (EW/DE/net)", fmtPct(d.cheapPct), d.cheapPct >= 50 ? "good" : ""],
-      ["Echelon federation", d.federated ? "BN + RGT" : "Site only", d.federated ? "good" : ""],
-      ["Node-loss exercise", d.nodeLost ? "Transition simulated" : "Not exercised", ""],
-    ];
-    $("aarGrid").innerHTML = cells.map(([k, val, cls]) =>
-      `<div class="aar-cell"><div class="k">${esc(k)}</div><div class="v ${cls}">${val}</div></div>`).join("");
-
-    // timeline: milestone events only, relative to run start
-    const t0 = meta.startedAtMs ?? 0;
-    const milestones = (snapshot ? snapshot.events : operatorEvents()).filter((e) =>
-      e.decision === "PERMIT" || e.decision === "GRANTED" || e.decision === "LEAKER" ||
-      /raid|swarm|node|vendor|federat|architecture|brief|second wave/i.test(e.msg));
-    const tl = milestones.map((e) => {
-      const rel = Math.max(0, (e.t - t0) / 1000);
-      const mm = String(Math.floor(rel / 60)).padStart(2, "0") + ":" + String(Math.floor(rel % 60)).padStart(2, "0");
-      return `<div class="aar-tl-row"><span class="tt">T+${mm}</span><span class="mm">${esc(e.msg)}</span></div>`;
-    }).join("");
-    $("aarTimeline").innerHTML = tl || '<div class="aar-tl-row"><span class="tt">\u2014</span><span class="mm">No milestone events yet.</span></div>';
-
-    // assessment: tie outcomes back to the C-UAS C2 imperatives
-    const a = [];
-    if (d.engagements > 0) a.push(`Illustrative pairing logic selected feasible effectors from the configured shared picture across ${d.effUsed} of ${d.effTotal} effectors; this is not operational TEWA validation.`);
-    if (d.xvPct > 0 || d.xsPct > 0) a.push(`Configured metadata indicates ${d.xvPct}% mixed-vendor and ${d.xsPct}% mixed-service provenance. These illustrative counters do not prove interoperability.`);
-    if (d.airKills > 0) a.push(`The local model recorded ${d.airKills} air intercept(s). These events do not validate real air-to-ground coordination or performance.`);
-    if (d.federated) a.push(`Echelon sharing was represented in the local model. Adapter integration and transport interoperability were not tested.`);
-    if (d.nodeLost) a.push(`A node-loss transition was simulated. Independent process failover, data reconciliation, and transport resilience were not verified.`);
-    if (d.arch === "HUB") a.push(`HUB mode used the configured fixed-pair subset. Other units were deliberately unavailable; the comparison does not establish architectural effectiveness.`);
-    if (d.leakers > 0) a.push(`${d.leakers} contact(s) arrived at assigned scenario objectives. This records a scripted result, not measured damage.`);
-    if (!a.length) a.push("Run the auto-play brief for a full any-sensor/any-shooter vignette, then reopen this review.");
-    a.push("Scenario score is an illustrative point score, not measured asset damage. Cost figures exclude acquisition, integration, sustainment, collateral effects, and protected-mission value.");
-    a.push("Coordination and authority remain exercise records only. Unresolved identity, source disagreements, and pending outcomes require review.");
-    if (d.unresolvedExits.length) a.push(`${d.unresolvedExits.length} report(s) expired with identity unresolved. Removing a symbol does not resolve the underlying review item.`);
-    $("aarAssess").innerHTML = "<ul>" + a.map((x) => `<li>${esc(x)}</li>`).join("") + "</ul>";
-
+    v.className = "aar-verdict" + (summary.incomplete || d.leakers ? " warn" : "");
+    v.textContent = summary.headline + " " + summary.detail;
+    $("aarSub").textContent = `${d.scenario} · ${d.asset} · ${m.simulationClock} · ${m.source}`;
+    $("aarExport").textContent = `Export ${m.audience.toLowerCase()} JSON`;
+    $("aarRecord").textContent = `${m.audience} snapshot · ${m.runId} · build ${m.build} · review ${m.reviewVersion} · ${snapshot.events.length} operator events · ${d.nodeLosses} node losses (${d.nodeLost ? "offline" : "now nominal"}) · ${m.replay.frames} frames${m.replay.sampled ? " (sampled positions, event history retained)" : ""}.`;
+    const cells = rows => rows.map(([k, val]) =>
+      `<div class="aar-cell"><div class="k">${esc(k)}</div><div class="v">${esc(val)}</div></div>`).join("");
+    $("aarGrid").innerHTML = cells([
+      ["Unresolved identities", d.unresolved], ["Pending outcomes", d.pending],
+      ["Open coordination", summary.open.length], ["Missing reasons", summary.missing.length],
+    ]);
+    $("aarModelGrid").innerHTML = cells([
+      ["Illustrative points", d.live ? "Unavailable" : d.assetIntegrity + " / 100"],
+      ["Defeats / arrivals", `${d.defeated} / ${d.leakers}`],
+      ["Attempts / misses", `${d.engagements} / ${d.misses}`],
+      ["Observed defeats / attempt", fmtPct(d.observedDefeatPct)],
+      ["Mixed vendors", fmtPct(d.xvPct)], ["Mixed services", fmtPct(d.xsPct)],
+      ["Notional cost", fmtCost(d.costSpent)], ["Notional value", fmtCost(d.threatValue)],
+      ["Model cost / value", !d.costSpent || !d.threatValue ? "Not measured" : (d.costSpent / d.threatValue).toFixed(2) + " : 1"],
+    ]);
+    $("aarAssess").innerHTML = "<ul>" + draft.map(x => `<li>${esc(x)}</li>`).join("") + "</ul>";
+    $("aarChecked").checked = false;
+    for (const id of ["aarModel", "aarDraft", "aarMatch"]) $(id).open = false;
+    $("aarPair").textContent = snapshot.manifest.type === "completed-case" ? "No comparison selected." : "This snapshot is illustrative only.";
+    const input = $("aarCompare");
+    input.value = "";
+    input.disabled = snapshot.manifest.type !== "completed-case";
+    input.onchange = async () => {
+      const file = input.files[0];
+      if (!file) return;
+      if (file.size > 160 * 1024 * 1024) { $("aarPair").textContent = "File exceeds the 160 MB comparison limit."; return; }
+      $("aarPair").textContent = "Checking inputs…";
+      try {
+        const record = JSON.parse(await file.text());
+        if (input.files[0] === file) $("aarPair").textContent = compareCases(snapshot, record?.record || record);
+      } catch {
+        if (input.files[0] === file) $("aarPair").textContent = "Could not read a compatible review JSON.";
+      }
+    };
     return d;
   }
-
   function aarPlainText() {
-    const snapshot = S.aarSnapshot || captureReview();
-    const d = snapshot.metrics;
-    const fmt = (s) => s == null ? "n/a" : s.toFixed(1) + "s";
-    const L = [];
-    L.push("AFTER ACTION REVIEW (NOTIONAL / FOR DEMONSTRATION ONLY)");
-    L.push(`Scenario: ${d.scenario} - ${d.asset}`);
-    L.push(reviewVerdict(d));
-    L.push(`Run: ${snapshot.metadata.runId}; build ${snapshot.metadata.build}; seed ${snapshot.metadata.seed}; review ${snapshot.metadata.reviewVersion}; snapshot ${snapshot.metadata.simulationClock} Z`);
-    L.push(`Architecture: ${d.arch === "HUB" ? "Hub-and-spoke" : "Networked any-sensor/any-shooter"}`);
-    L.push("");
-    L.push(`Threats defeated: ${d.defeated}    Leakers: ${d.leakers}`);
-    L.push(`Illustrative scenario score: ${d.live ? "Unavailable" : d.assetIntegrity + " / 100"}`);
-    L.push(`Remaining hostile: ${d.activeHostile}    Unresolved: ${d.unresolved}`);
-    L.push(`Engagement attempts: ${d.engagements}    Misses: ${d.misses}    Pending effect/BDA: ${d.pending}`);
-    L.push(`Observed defeats / engagement: ${fmtPct(d.observedDefeatPct)}    Unconfirmed effects: ${d.unconfirmedEffects}    Partial effects: ${d.partialEffects}    Aborts: ${d.aborts}`);
-    L.push(`Air intercepts: ${d.airKills}    Avg time-to-defeat: ${fmt(d.avg)} (fastest ${fmt(d.fastest)}, slowest ${fmt(d.slowest)})`);
-    L.push(`Effectors employed: ${d.effUsed}/${d.effTotal}`);
-    L.push(`Mixed-vendor provenance (illustrative): ${fmtPct(d.xvPct)}    Mixed-service provenance (illustrative): ${fmtPct(d.xsPct)}`);
-    L.push(`Echelon federation: ${d.federated ? "BN + RGT" : "Site only"}    Node-loss exercise: ${d.nodeLost ? "transition simulated" : "not exercised"}`);
-    L.push("");
-    L.push("Assessment:");
-    document.querySelectorAll("#aarAssess li").forEach((li) => L.push("- " + li.textContent));
-    L.push("", "Definitions and assumptions:");
-    snapshot.metadata.assumptions.forEach(([term, definition]) => L.push(`${term}: ${definition}`));
-    return L.join("\n");
+    const record = reviewExport();
+    const { metadata: m, metrics: d, summary: s } = record;
+    return [
+      "AFTER ACTION REVIEW · DEMONSTRATION", d.scenario + " · " + d.asset,
+      s.headline, s.detail,
+      `Run ${m.runId} · build ${m.build} · review ${m.reviewVersion} · ${m.simulationClock} · ${m.source}`,
+      `Node losses ${d.nodeLosses} · restorations ${d.nodeRecoveries} · current state ${d.nodeLost ? "offline" : "nominal"}`,
+      "", record.draftReview, ...record.draft,
+      ...record.reviewNotes.map(n => `Retrospective note · ${n.createdAt} · ${n.text}`),
+      "", "Assumptions", ...m.assumptions.map(([term, definition]) => term + " · " + definition),
+    ].join("\n");
   }
 
-  // mini plot renderer for the replay scrubber: rings, zones, asset, contacts
-  function renderReplay(i) {
-    const cv = $("repCv");
-    const w = cv.clientWidth || 600, h = cv.clientHeight || 170;
-    cv.width = w; cv.height = h;
-    const c2 = cv.getContext("2d");
-    c2.fillStyle = "#0a0d12"; c2.fillRect(0, 0, w, h);
-    const sc = (Math.min(w, h) / 2 - 8) / aoRadius();
-    const mx = (x) => w / 2 + x * sc, my = (y) => h / 2 - y * sc;
-    c2.strokeStyle = "rgba(120,150,180,0.12)";
-    for (const r of aoRings()) { c2.beginPath(); c2.arc(w / 2, h / 2, r * sc, 0, Math.PI * 2); c2.stroke(); }
-    c2.strokeStyle = "rgba(255,66,86,0.3)"; c2.setLineDash([4, 3]);
-    for (const z of SCN.noFire || []) { c2.beginPath(); c2.arc(mx(z.x), my(z.y), z.r * sc, 0, Math.PI * 2); c2.stroke(); }
-    c2.setLineDash([]);
-    c2.strokeStyle = "#cdd9e6"; c2.beginPath(); c2.arc(w / 2, h / 2, 4, 0, Math.PI * 2); c2.stroke();
-    const rep = S.aarSnapshot ? S.aarSnapshot.replay : (S.replay || []);
-    const f = rep[i];
-    if (!f) {
-      c2.fillStyle = "#4b586b"; c2.font = "11px " + MONO; c2.textAlign = "center";
-      c2.fillText("no replay recorded yet - run the fight, then reopen", w / 2, h / 2 - 14);
-      $("repClock").textContent = "--:--:--";
+  function replayEvents(record, isCase) {
+    if (!isCase) return [
+      ...record.events.map(e => ({ id: e.id, t: Math.max(0, e.t - record.metadata.startedAtMs), text: e.msg })),
+      ...record.alertHistory.map(e => ({ id: e.eventId, t: Math.max(0, e.missionMs - record.metadata.startedAtMs),
+        text: `Alert ${e.id} v${e.revision} · ${e.event} · ${e.message}` })),
+    ].sort((a, b) => a.t - b.t);
+    const c = record.caseStudy;
+    return [
+      ...c.events.map(e => ({ id: e.id, t: e.t, text: e.message })),
+      ...c.reports.map(r => ({ id: r.id, t: r.receivedAt, text: r.source + " · revision " + r.revision })),
+      ...c.decisions.map(d => ({ id: d.id, t: d.t, text: d.action })),
+    ].sort((a, b) => a.t - b.t);
+  }
+  function configureReplay() {
+    const record = S.aarSnapshot, isCase = $("repDomain").value === "case";
+    const sl = $("repSlider");
+    sl.max = String(isCase ? record.caseStudy.elapsedMs : record.metadata.elapsedMs);
+    sl.value = sl.max;
+    sl.disabled = !Number(sl.max);
+    sl.oninput = () => renderReplay(+sl.value);
+    sl.onkeydown = e => {
+      if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)) return;
+      e.preventDefault();
+      sl.value = String(+sl.value + (["ArrowLeft","ArrowDown"].includes(e.key) ? -1000 : 1000));
+      renderReplay(+sl.value);
+    };
+    for (const id of ["repCv", "repSceneLabel", "repTrackLabel"]) $(id).hidden = isCase;
+    const timeline = $("aarTimeline");
+    const rows = replayEvents(record, isCase);
+    timeline.innerHTML = rows.map((e, i) =>
+      `<button type="button" class="aar-tl-row" data-event="${i}"><span class="tt">${elapsedLabel(e.t)}</span><span>${esc(e.id)} · ${esc(e.text)}</span></button>`).join("") || "No recorded events.";
+    // Keep the complete axis available without revealing the contents of later reports.
+    let visible = rows.length;
+    timeline.through = time => {
+      while (visible && rows[visible - 1].t > time) {
+        timeline.children[--visible].lastElementChild.textContent = "Later event · jump forward";
+      }
+      while (visible < rows.length && rows[visible].t <= time) {
+        const row = rows[visible];
+        timeline.children[visible++].lastElementChild.textContent = row.id + " · " + row.text;
+      }
+    };
+    timeline.onclick = event => {
+      const b = event.target.closest("[data-event]");
+      if (!b) return;
+      const e = rows[+b.dataset.event];
+      sl.value = String(e.t);
+      renderReplay(e.t, e.id);
+      b.setAttribute("aria-current","true");
+    };
+    timeline.scrollTop = 0;
+    renderReplay(+sl.value);
+  }
+  function renderReplay(time, selectedEvent) {
+    const s = S.aarSnapshot;
+    if (!s) return;
+    const evidence = $("repEvidence");
+    $("aarTimeline").querySelector("[aria-current]")?.removeAttribute("aria-current");
+    $("aarTimeline").through?.(time);
+    const timeText = elapsedLabel(time) + "." + String(Math.floor(time % 1000)).padStart(3, "0");
+    $("repClock").textContent = "T+" + timeText;
+    $("repSlider").setAttribute("aria-valuetext", timeText);
+    if ($("repDomain").value === "case") {
+      const c = s.caseStudy;
+      const decision = c.decisions.find(d => d.id === selectedEvent);
+      const received = c.reports.filter(r => r.receivedAt <= time);
+      const active = evidenceAt(received, time);
+      const notes = [];
+      if (decision) notes.push(`${decision.id}${decision.owner ? " · Desk " + decision.owner : ""} · ${decision.action} · ${decision.reason || "Reason missing"} · Available reports ${decision.evidence.join(", ") || "none"}`);
+      for (const r of received) {
+        const status = !active.includes(r) ? "earlier" : r.source === "Plan" && time >= 180000 ? "expired" :
+          r.status === "copy" ? "copy of " + r.lineage : r.status;
+        notes.push(`${r.id} · ${r.source} v${r.revision} · ${status} · observed ${r.observedAt == null ? "unknown" : elapsedLabel(r.observedAt)} · received ${elapsedLabel(r.receivedAt)} · ${r.description}`);
+      }
+      evidence.innerHTML = notes.map(n => `<p>${esc(n)}</p>`).join("") || "No reports received by this time.";
+      evidence.scrollTop = 0;
       return;
     }
-    for (const [x, y, ident, dead] of f.snap) {
-      if (dead) { c2.fillStyle = "#3a4452"; c2.fillRect(mx(x) - 1, my(y) - 1, 2, 2); continue; }
-      c2.fillStyle = IDENT_COLOR[ident] || "#9aa7b5";
-      c2.beginPath(); c2.arc(mx(x), my(y), 2.2, 0, Math.PI * 2); c2.fill();
+    const at = s.metadata.startedAtMs + time;
+    const f = frameAt(s.replay, at);
+    const chosen = $("repTrack").value, tilt = $("repScene").value === "tilt";
+    const cv = $("repCv"), w = cv.width = cv.clientWidth || 600, h = cv.height = cv.clientHeight || 200;
+    const ctx = cv.getContext("2d");
+    if (!f) { evidence.textContent = "No prior position sample. No positions inferred."; return; }
+    const points = chosen ? f.snap.filter(p => p.id === chosen) : f.snap;
+    const notes = [`Last frame T+${elapsedLabel(f.t - s.metadata.startedAtMs)} · ${fmtAge((at - f.t) / 1000)} before cursor. No interpolation.`];
+    if (tilt) notes.push("Local model projection · No terrain or external tiles. Unknown heights appear only in this list.");
+    if (!points.length) notes.push("No matching observation in this frame.");
+    for (const p of points) {
+      const age = Number.isFinite(p.observedAt) ? fmtAge((at - p.observedAt) / 1000) : "unknown";
+      notes.push(`${p.id} · ${p.identity} · ${p.state} · X ${p.x} m, Y ${p.y} m · height ${p.altitude == null ? "unknown" : p.altitude + " m (model)"} · sample age ${age}${p.held ? " (held)" : ""} · ${p.sources.join(", ") || "source unavailable"}`);
     }
-    c2.fillStyle = "#76859b"; c2.font = "10px " + MONO; c2.textAlign = "left";
-    c2.fillText(`${f.defeated} defeated \u00b7 ${f.leakers} leakers \u00b7 scenario score ${f.integ}/100`, 8, h - 8);
-    $("repClock").textContent = f.clock;
+    if (ctx) {
+      const radius = Math.max(1, aoRadius());
+      const scale = Math.min(w * .42, h * (tilt ? .56 : .45)) / radius;
+      const cx = w / 2, cy = h * (tilt ? .63 : .5), dy = tilt ? .52 : 1;
+      ctx.strokeStyle = "#435266";
+      for (const r of aoRings()) { ctx.beginPath(); ctx.ellipse(cx,cy,r*scale,r*scale*dy,0,0,Math.PI*2); ctx.stroke(); }
+      ctx.font = "12px " + MONO;
+      for (const p of f.snap) {
+        if (tilt && p.altitude == null) continue;
+        const x = cx + p.x * scale, ground = cy - p.y * dy * scale;
+        const y = ground - (tilt ? p.altitude * scale * Math.sqrt(1 - dy * dy) : 0);
+        const highlight = chosen === p.id;
+        ctx.globalAlpha = !chosen || highlight ? 1 : .35;
+        if (tilt) { ctx.beginPath(); ctx.moveTo(x, ground); ctx.lineTo(x, y); ctx.stroke(); }
+        ctx.fillStyle = IDENT_COLOR[IDENT_CODE[p.identity]] || "#9aa7b5";
+        ctx.beginPath(); ctx.arc(x, y, highlight ? 5 : 3, 0, Math.PI * 2); ctx.fill();
+        if (highlight || (!chosen && f.snap.length < 8)) ctx.fillText(p.id, x + 7, y);
+      }
+      ctx.globalAlpha = 1;
+    } else notes.unshift("Graphics unavailable. Recorded positions remain listed.");
+    evidence.innerHTML = notes.map(n => `<p>${esc(n)}</p>`).join("");
+    evidence.scrollTop = 0;
   }
   let _modalReturn = null;
   function openModal(backId, focusId) {
@@ -6162,16 +7215,68 @@
     return true;
   }
 
+  // Optional on-device experiment. The model can only reorder reviewed factual lines.
+  // Reject omissions, duplicates and invented identifiers. No raw model text is rendered.
+  function orderDraft(lines, raw) {
+    const order = JSON.parse(raw);
+    if (!Array.isArray(order) || order.length !== lines.length || new Set(order).size !== lines.length ||
+        order.some(i=>!Number.isSafeInteger(i) || i<0 || i>=lines.length)) throw new Error("Invalid evidence references");
+    return order.map(i=>lines[i]);
+  }
+  function bindDraftExperiment(snapshot) {
+    const launch=$("arrangeDraft"), status=$("draftStatus"), reset=$("resetDraft");
+    let revision = 0;
+    function present(lines, message) {
+      $("aarAssess").innerHTML = "<ul>" + lines.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>";
+      $("aarChecked").checked=false; status.textContent=message;
+      launch.disabled=false;
+    }
+    const eligible = !S.live && !!S.finalSnapshot && S.finalSnapshot.metadata.capturedAt===snapshot.metadata.capturedAt;
+    launch.disabled = !eligible;
+    status.textContent=eligible ? "Template selected. Optional on-device ordering uses an installed browser model." : "Local template. Model ordering requires a finalized simulation.";
+    reset.hidden = true;
+    reset.onclick=()=>{ revision++; reset.hidden=true; S.draftOrder=null; present(snapshot.draft, "Original template restored."); };
+    launch.onclick=async()=>{
+      if (!eligible || launch.disabled) return;
+      const attempt=++revision, isCurrent=()=>S.aarSnapshot===snapshot && revision===attempt;
+      let session;
+      launch.disabled=true; reset.hidden=false; status.textContent="Checking local model availability…";
+      try {
+        const model=globalThis.LanguageModel;
+        if (!model || await model.availability() !== "available") throw new Error("Local model unavailable");
+        if (!isCurrent()) return;
+        session=await model.create();
+        if (!isCurrent()) return;
+        const items = snapshot.draft.map((line,i)=>({id:i,reference:line.split("]")[0].slice(1),
+          missing:line.includes("Reason missing"),correction:line.includes("Later revisions")}));
+        status.textContent="Ordering evidence references on device…";
+        const result=await session.prompt("Arrange the following review items with outstanding items, missing reasons and corrections first. Return only a JSON array of integer IDs, each exactly once. "+JSON.stringify(items));
+        if (!isCurrent()) return;
+        const lines=orderDraft(snapshot.draft,result);
+        S.draftOrder={capturedAt:snapshot.metadata.capturedAt, lines};
+        present(lines,"On-device ordering · all references preserved. Review the evidence before use.");
+      } catch {
+        if (!isCurrent()) return;
+        S.draftOrder=null; present(snapshot.draft,"No usable on-device ordering. Original evidence template retained.");
+      } finally { session?.destroy?.(); }
+    };
+  }
   function showAAR() {
-    S.aarSnapshot = captureReview();
-    buildAAR(S.aarSnapshot);
-    const rep = S.aarSnapshot.replay;
-    const sl = $("repSlider");
-    sl.max = String(Math.max(0, rep.length - 1));
-    sl.value = sl.max;
-    sl.oninput = () => renderReplay(+sl.value);
-    renderReplay(+sl.value);
+    S.draftOrder=null;
+    const s = S.aarSnapshot = reviewForRole(S.finalSnapshot || captureReview(), S.workspaceMode === "instructor");
+    buildAAR(s); bindDraftExperiment(s);
     openModal("aarBack", "aarClose");
+    $("aarBack").querySelector(".aar").scrollTop = 0;
+    const domain = $("repDomain");
+    domain.options[1].disabled = !s.caseStudy;
+    domain.value = s.caseStudy ? "case" : "cop";
+    domain.onchange = configureReplay;
+    const ids = new Set();
+    for (const f of s.replay) for (const p of f.snap) ids.add(p.id);
+    $("repTrack").innerHTML = '<option value="">All tracks</option>' + [...ids].sort().map(id => `<option>${esc(id)}</option>`).join("");
+    $("repScene").value = "plan";
+    $("repTrack").onchange = $("repScene").onchange = () => renderReplay(+$("repSlider").value);
+    configureReplay();
   }
   function hideAAR() { closeModal("aarBack"); }
 
@@ -6179,16 +7284,50 @@
   function hideHelp() { closeModal("helpBack"); }
 
   // ---- pause / speed (presentation controls; SIM only) -----------------------
-  function setPaused(p) {
-    S.paused = !!p;
-    if (!p && S.reviewEndedAt != null) { S.reviewEndedAt = null; S.reviewEndReason = null; logEvent("INFO", "INFO", "Exercise resumed; subsequent reviews are interim until the run is ended again."); }
-    const b = $("btnPause");
-    if (b) { b.classList.toggle("on", S.paused); b.textContent = S.paused ? "\u25b6 Resume" : "\u275a\u275a Pause"; }
-    const badge = $("pauseBadge");
-    if (badge) badge.hidden = !S.paused;
-    renderMissionSummary();
+  // Advance both the brief and SIM using accepted foreground frame time.
+  const STEP_MS = 20, MAX_FRAME_MS = 500;
+  let carryMs = 0, activeMs = 0, generation = 0;
+  const briefNow = () => activeMs;
+  function stepClocks(elapsed) {
+    if (S.live || S.paused || S.caseStudy?.running || S.reviewEndedAt != null || document.hidden) return;
+    if (elapsed > MAX_FRAME_MS) {
+      setPaused(true); S.clockWarning = "Slow display · resume manually";
+      toast("deny","Paused after a slow frame. No simulation time skipped."); renderMissionSummary(); return;
+    }
+    if (!(elapsed > 0)) return;
+    activeMs += elapsed;
+    carryMs += elapsed * S.timeScale;
+    while (carryMs + 1e-6 >= STEP_MS && !S.paused) {
+      carryMs -= STEP_MS; S.simTimeMs += STEP_MS;
+      simTick(STEP_MS / 1000); runSimEvents();
+    }
+    if (S.autoplay.running && activeMs >= S.autoplay.deadline) finishBrief();
   }
-  function togglePause() { if (!S.live) setPaused(!S.paused); }
+  // No wall-clock promise can wake a cancelled briefing or advance it while paused.
+  function waitForSession(ms, brief = false) {
+    const token = generation, run = S.runId, until = activeMs + ms;
+    return new Promise(resolve => {
+      function check() {
+        if (run !== S.runId || S.reviewEndedAt != null || (brief && (token !== generation || !S.autoplay.running))) return resolve(false);
+        if (!S.paused && !document.hidden && activeMs >= until) return resolve(true);
+        setTimeout(check,50);
+      }
+      check();
+    });
+  }
+  function setPaused(p) {
+    if (!p && (S.reviewEndedAt != null || S.caseStudy?.running || _tourEl || nextRun || document.hidden || $("desk").open)) return false;
+    if (!p) { lastT = perf(); S.clockWarning = ""; }
+    S.paused = !!p;
+    renderMissionSummary();
+    return true;
+  }
+  function togglePause() {
+    if (S.live || _tourEl || nextRun) return;
+    if (S.reviewEndedAt != null) { showDesk(); return; }
+    if (S.caseStudy?.running) { showReviewPanel("case"); return; }
+    setPaused(!S.paused);
+  }
 
   // ---- Regional / operational view -------------------------------------------
   // Rolls the tactical fight up an echelon. Continental scenarios use the
@@ -6209,7 +7348,7 @@
   let _regTimer = null;
 
   function activeBaseStatus() {
-    const reds = [...S.tracks.values()].filter(isRed);
+    const reds = [...S.tracks.values()].filter(t => isRed(t) && t.state !== "NEUTRALIZED" && operatorPosition(t)).map(operatorPosition);
     const inbound = reds.length;
     const usable = S.effectors.filter((e) => !(S.arch === "HUB" && !HUB_EFFECTORS.has(e.effectorId)) && e.mag > 0);
     const wReady = usable.length, wTot = S.effectors.length;
@@ -6349,7 +7488,7 @@
   }
   bindSeg("roleSeg", "role");
   bindSeg("wcsSeg", "wcs");
-  bindSeg("viewSeg", "view");
+  bindSeg("viewSeg", "view", () => { S.trackPage = 0; });
   bindSeg("archSeg", "arch", onArchChange);
   bindSeg("transSeg", "transport");
   bindSeg("baseSeg", "basemap", () => { S.basemapExplicit = true; });
@@ -6378,11 +7517,38 @@
     if (open) logEvent("INFO", "INFO", "Exercise-control workspace opened \u00b7 scenario injects isolated from operator views");
     resize();
   };
-  $("btnAckAlert").onclick = acknowledgeAlert;
+  $("btnAlertQueue").onclick = () => showReviewPanel("alerts");
+  // Capture what was actually displayed at the start of the gesture, including
+  // Space held down while a newer revision or higher severity arrives.
+  const quickAck = $("btnAckAlert");
+  let pressedVersion = null;
+  quickAck.onpointerdown = () => { pressedVersion = quickAck.dataset.version; };
+  quickAck.onpointercancel = () => { pressedVersion = null; };
+  quickAck.onkeydown = ev => {
+    if (!ev.repeat && (ev.key === " " || ev.key === "Enter")) pressedVersion = quickAck.dataset.version;
+  };
+  quickAck.onclick = () => {
+    const [id, revision] = (pressedVersion || quickAck.dataset.version).split(".").map(Number);
+    pressedVersion = null;
+    if (!acknowledgeAlert(id, revision)) toast("info", "Alert changed. Review the current revision in Alerts.");
+    $("btnAlertQueue").focus();
+  };
+  $("reviewBody").addEventListener("click", ev => {
+    const button = ev.target.closest("[data-alert-id], #refreshAlertQueue");
+    if (!button || S.reviewPanel !== "alerts") return;
+    const id = Number(button.dataset.alertId);
+    const ok = !id || acknowledgeAlert(id, Number(button.dataset.revision));
+    $("reviewBody").innerHTML = alertsPanel();
+    $("refreshAlertQueue").focus();
+    if (id) $("alertQueueStatus").textContent = (ok ? `Acknowledged #${id}. ` : `#${id} changed. Nothing acknowledged. `) + S.alerts.length + " open";
+  });
   $("btnHoldAbort").onclick = () => abortEngagement();
   $("btnDelegated").onclick = () => setDelegatedDefense();
   $("btnHelpTop").onclick = showHelp;
-  $("btnExerciseRoom").onclick = () => { location.href = "exercise.html"; };
+  $("btnExerciseRoom").onclick = () => {
+    if (!S.live) setPaused(true);
+    saveOnChange(); window.open("exercise.html","_blank","noopener,noreferrer");
+  };
   $("btnRegionalTop").onclick = showRegional;
   $("btnDisplaySettings").onclick = () => {
     const open = $("displayCard").hidden;
@@ -6424,7 +7590,7 @@
         if (spawnThreat(rand() < 0.2 ? 0.95 : rand() * 0.72, { bearing: b, r, tq: 4 })) n++;
       }
       logEvent("INFO", "INFO", `MASS RAID wave ${w}/3 \u00b7 ${n} contacts (${S.tracks.size} total)`);
-      if (w < 3) setTimeout(() => pulse(w + 1), 2500);
+      if (w < 3) scheduleSim(2500, () => pulse(w + 1));
     };
     pulse(1);
     toast("ok", `Mass raid \u00b7 ${N} inbound across 3 waves`);
@@ -6452,11 +7618,13 @@
     else if (v === "node") toggleNode();
     else if (v === "degrade") degradeComms();
   });
-  $("btnAuto").onclick = autoplay;
+  $("btnAuto").onclick = () => {
+    if (S.autoplay.running) { stopAutoplay(); setPaused(true); setTrainingMode("observer"); logEvent("INFO","INFO","Briefing stopped"); return; }
+    if (!S.live && !S.caseStudy?.running) guardChange(() => { void autoplay(); }, "Starting a guided briefing");
+  };
   $("btnRecenterMap").onclick = () => resetMapView(true);
   document.querySelectorAll("#scnSeg button").forEach((b) => b.addEventListener("click", () => {
-    if (S.autoplay.running) stopAutoplay();
-    applyScenario(b.dataset.v);
+    guardChange(() => { stopAutoplay(); applyScenario(b.dataset.v); setTrainingMode("observer"); setPaused(true); }, "Changing scenario");
   }));
   $("btnSound").onclick = () => {
     AUDIO.muted = !AUDIO.muted;
@@ -6474,9 +7642,9 @@
   }));
   $("btnAAR").onclick = showAAR;
   $("btnRegional").onclick = showRegional;
-  $("btnReset").onclick = () => { if (S.autoplay.running) stopAutoplay(); resetScenario(); };
+  $("btnReset").onclick = () => guardChange(() => { stopAutoplay(); resetScenario(); setTrainingMode("observer"); setPaused(true); }, "Resetting the scenario");
   $("btnHelp").onclick = showHelp;
-  $("btnPause").onclick = () => { if (S.autoplay.running) stopAutoplay(); togglePause(); };
+  $("btnPause").onclick = togglePause;
   document.querySelectorAll("#spdSeg button").forEach((b) => b.addEventListener("click", () => {
     document.querySelectorAll("#spdSeg button").forEach((x) => x.setAttribute("aria-pressed", "false"));
     b.setAttribute("aria-pressed", "true");
@@ -6500,6 +7668,7 @@
   $("auditDone").onclick = hideAuditHistory;
   $("auditBack").addEventListener("click", (e) => { if (e.target === $("auditBack")) hideAuditHistory(); });
   document.addEventListener("keydown", (e) => {
+    if ($("desk").open || $("leaveReview").open) return;
     if (trapModalFocus(e)) return;
     if (e.key === "Escape") {
       if (_tourEl) endTour();
@@ -6516,7 +7685,6 @@
     if (interactive || openModalBack()) return;
     if (e.key === " ") {
       e.preventDefault();
-      if (S.autoplay.running) stopAutoplay();
       togglePause();
     } else if (e.key === "?") {
       if ($("helpBack").hidden) showHelp(); else hideHelp();
@@ -6541,7 +7709,7 @@
       S.releasesInhibited = true;
       nl.textContent = "\u26A0 C2-NODE-01 OFFLINE \u2014 RELEASES INHIBITED \u2014 FAILOVER STARTING";
       nl.classList.add("on");
-      logEvent("DENY", "DENY", "C2-NODE-01 lost \u00B7 release inhibit asserted before failover reconciliation");
+      logEvent("DENY", "DENY", "C2-NODE-01 lost \u00B7 release inhibit asserted before failover reconciliation", { nodeTransition: "lost" });
       latchAlert("critical", "C2 NODE LOSS \u00B7 RELEASES INHIBITED DURING HANDOVER", "C2-FAILOVER");
       toast("deny", "Node lost \u2014 releases inhibited while NODE-02 reconciles");
       renderCommandState();
@@ -6576,7 +7744,7 @@
       S.releasesInhibited = false;
       nl.classList.remove("on");
       nl.textContent = "";
-      logEvent("INFO", "INFO", "C2-NODE-01 restored \u00B7 authority nominal");
+      logEvent("INFO", "INFO", "C2-NODE-01 restored \u00B7 authority nominal", { nodeTransition: "restored" });
       renderCommandState();
     }
   }
@@ -6595,13 +7763,39 @@
     return [...S.tracks.values()].filter((t) => t.identity === "HOSTILE" && t.state === "ACTIVE");
   }
   function renderScoreboard() {
-    const inflight = activeHostiles().length;
+    const counts = summarizeTracks(S.tracks.values());
+    const inflight = counts.HOSTILE;
+    const open = counts.SUSPECT + counts.UNKNOWN;
+    const c = S.caseStudy;
+    const queue = $("scoreboard");
+    if (S.workspace === "COP") {
+      const owner = c ? "Desk " + c.transfer.owner : "Local reviewer";
+      const title = c ? "EX-01 · " + (c.running ? "Review" : "Ended") : "Review queue";
+      const label = c ? (c.running ? "Return to case" : "Read final case") : "Practice case";
+      const message = c ? elapsedLabel(c.elapsedMs) + " · " + c.decisions.length + " decisions" :
+        S.connectionState === "OFFLINE" ? "Connection lost" : "Reported contacts";
+      const status = c?.coordinationPending ? "Liaison pending" : c?.transfer.sent && !c.transfer.acknowledged ? "Handover pending" : owner;
+      if (!queue.querySelector("#reviewQueueCount")) {
+        queue.innerHTML = '<h3 id="reviewQueueTitle"></h3><div class="queue-info"><b id="reviewQueueCount"></b><span id="queueOwner"></span></div><div id="queueStatus"></div><div class="queue-buttons"><button class="rail-tool" id="queueFilter" type="button">Unresolved</button><button class="rail-tool" id="queuePractice" data-review="case" type="button"></button></div>';
+        $("queueFilter").onclick=()=>{
+          $("trackSearch").value=""; S.trackQuery="";
+          $("trackIdentityFilter").value="UNRESOLVED";
+          $("trackIdentityFilter").dispatchEvent(new Event("change",{bubbles:true}));
+          $("trackSearch").focus();
+        };
+      }
+      $("reviewQueueTitle").textContent=title;
+      $("reviewQueueCount").textContent=open+" unresolved";
+      $("queueOwner").textContent=status;
+      $("queueStatus").textContent=message;
+      $("queuePractice").textContent=label;
+      $("queuePractice").hidden=S.live || (!c && S.reviewEndedAt!=null);
+      return;
+    }
     const times = S.stats.defeatTimes;
     const avg = times.length ? times.reduce((a, b) => a + b, 0) / times.length : 0;
     const eng = S.stats.engagements, xv = S.stats.crossVendor;
     const pct = reviewPercent(xv, eng);
-    const integ = S.assetIntegrity;
-    const integColor = integ > 66 ? "var(--neutral)" : integ > 33 ? "var(--suspect)" : "var(--hostile)";
     const pending = Math.max(S.pendingEng.size, [...S.tracks.values()].filter((t) => t.state === "ENGAGING" || t.state === "ASSESSING").length);
     const tile = (cls, n, l) => `<div class="sb-tile ${cls}"><div class="n">${n}</div><div class="l">${l}</div></div>`;
     $("scoreboard").innerHTML =
@@ -6609,7 +7803,7 @@
       '<div class="sb-grid">' +
       tile(S.stats.defeated > 0 ? "good" : "", S.stats.defeated, "Defeated") +
       tile(!S.live && S.stats.leakers > 0 ? "bad" : "", S.live ? "\u2014" : S.stats.leakers, "Leakers") +
-      `<div class="sb-tile"><div class="n" style="color:${integColor}">${S.live ? "\u2014" : integ + "/100"}</div><div class="l">Scenario score</div></div>` +
+      tile("", open, "Unresolved") +
       tile(pending ? "" : "good", pending, "Pending BDA") +
       tile("", inflight, "Active hostile") +
       tile("", avg ? avg.toFixed(0) + "s" : "\u2014", "Avg TTD") +
@@ -6644,11 +7838,11 @@
   async function integrateEchelon() {
     if (S.echelon.bn && S.echelon.rgt) { toast("ok", "Already federated to BN-7 and RGT-3"); return; }
     logEvent("INFO", "INFO", "Federating up-echelon (leaf-node join to the common bus)\u2026");
-    await sleep(500);
+    if (!await waitForSession(500, S.autoplay.running)) return;
     S.echelon.bn = true; renderFederation();
     logEvent("GRANTED", "GRANTED", "BN-7 (Battalion) LINKED \u00B7 Red+Blue COP, tracks, engagements shared");
     toast("ok", "BN-7 Battalion linked");
-    await sleep(650);
+    if (!await waitForSession(650, S.autoplay.running)) return;
     S.echelon.rgt = true; renderFederation();
     logEvent("GRANTED", "GRANTED", "RGT-3 (Regiment) LINKED \u00B7 regiment COP synced");
     toast("ok", "RGT-3 local sharing transition simulated; adapter conformance and network performance untested");
@@ -6695,12 +7889,13 @@
   }
   function updateAutoplayButton() {
     if (!S.autoplay.running) return;
-    const remaining = Math.max(0, Math.ceil((S.autoplay.deadline - perf()) / 1000));
+    const remaining = Math.max(0, Math.ceil((S.autoplay.deadline - briefNow()) / 1000));
     const mm = Math.floor(remaining / 60), ss = String(remaining % 60).padStart(2, "0");
     const b = $("btnAuto"); b.textContent = `■ Stop / ${mm}:${ss}`; b.dataset.on = "1";
   }
   function autoGuard() { if (!S.autoplay.running) throw new Error("autoplay-stopped"); }
   function stopAutoplay() {
+    generation++;
     if (S.autoplay.timer) clearInterval(S.autoplay.timer);
     S.autoplay.timer = null;
     const free = document.querySelector('#wcsSeg button[data-v="WEAPONS_FREE"]');
@@ -6720,7 +7915,9 @@
     if (key === "wcs") S.autoReleaseArmed = v === "WEAPONS_FREE";
     $(segId).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.v === String(v) ? "true" : "false"));
   }
-  async function autoSleep(ms) { await sleep(Math.max(1, ms * (S.autoplay.delayScale || 1))); }
+  async function autoSleep(ms, scale = true) {
+    if (!await waitForSession(Math.max(1,ms * (scale ? S.autoplay.delayScale || 1 : 1)),true)) throw new Error("autoplay-stopped");
+  }
   async function autoArmWeaponsFree(label) {
     const free = document.querySelector('#wcsSeg button[data-v="WEAPONS_FREE"]');
     if (free) { free.dataset.confirmFree = "1"; free.textContent = "CONFIRM FREE"; }
@@ -6771,12 +7968,14 @@
     }
   }
   async function autoplay() {
+    if (S.live || S.caseStudy?.running) return;
+    const token = ++generation;
     if (S.autoplay.running) { stopAutoplay(); logEvent("INFO", "INFO", "Auto-play stopped"); return; }
     const selection = autoplaySelection();
     S.autoplay.running = true;
     const b = $("btnAuto"); b.innerHTML = "\u25A0 Stop"; b.dataset.on = "1";
     S.autoplay.mode = selection.mode; S.autoplay.durationMinutes = selection.minutes;
-    S.autoplay.startedAt = perf(); S.autoplay.deadline = S.autoplay.startedAt + selection.durationMs;
+    S.autoplay.startedAt = briefNow(); S.autoplay.deadline = S.autoplay.startedAt + selection.durationMs;
     S.autoplay.armedByBrief = false;
     if ($("autoMissionSel")) $("autoMissionSel").disabled = true;
     if ($("autoDurationSel")) $("autoDurationSel").disabled = true;
@@ -6784,7 +7983,7 @@
     applySeg("roleSeg", "role", "FIRE_CONTROL_AUTHORITY");
     applySeg("wcsSeg", "wcs", "WEAPONS_TIGHT");
     try {
-      if (!S.live) resetScenario();
+      resetScenario(); setTrainingMode("brief"); setPaused(false);
       const mode = AUTO_BRIEF_MODES[selection.mode];
       logEvent("INFO", "INFO", `AUTO-PLAY ${selection.label} started / ${selection.minutes} minute limit / automatic detect / task / fire`);
 
@@ -6815,7 +8014,7 @@
 
       if (mode.resilience) {
         setNarrator("08 / Echelon", "Illustrative Battalion and Regiment sharing / local state transition / integration untested");
-        await integrateEchelon();
+        await integrateEchelon(); if (token !== generation) return;
         await autoSleep(3000); autoGuard();
         setNarrator("09 / Resilience", "Simulating C2 node loss while autonomous joint defense remains supervised");
         if (!S.nodeLost) toggleNode(true);
@@ -6835,15 +8034,15 @@
       // waves arrive only as the picture clears, keeping long demonstrations
       // active without flooding the display.
       let wave = 3;
-      while (perf() < S.autoplay.deadline - 9000) {
+      while (briefNow() < S.autoplay.deadline - 9000) {
         autoGuard();
         const active = activeHostiles().filter((x) => x.state === "ACTIVE" || x.state === "ENGAGING").length;
         if (!S.live && active < 5) spawnAutoplayWave(randi(5, 8), randi(11, 13), mode.target);
-        const remaining = Math.max(1, Math.ceil((S.autoplay.deadline - perf()) / 60000));
+        const remaining = Math.max(1, Math.ceil((S.autoplay.deadline - briefNow()) / 60000));
         setNarrator("10 / Sustained defense", `${selection.label} / wave ${wave} / ${remaining} min remaining / automatic detect / task / joint fire`);
         await engageMany(3, "10 / Sustained defense", 1600);
         autoGuard();
-        await autoSleep(Math.min(5000, Math.max(500, S.autoplay.deadline - 9000 - perf())));
+        await autoSleep(Math.min(5000, Math.max(500, S.autoplay.deadline - 9000 - briefNow())));
         wave++;
       }
 
@@ -6854,30 +8053,30 @@
       const pct = S.stats.engagements ? Math.round((100 * S.stats.crossVendor) / S.stats.engagements) : 0;
       applySeg("wcsSeg", "wcs", "WEAPONS_TIGHT"); S.autoplay.armedByBrief = false;
       setNarrator("12 / Outcomes", `${selection.label} complete / ${defeated} defeated / ${leak} leakers / ${pct}% mixed-vendor provenance (illustrative)`);
-      await sleep(Math.max(1000, S.autoplay.deadline - perf())); autoGuard();
-      setNarrator(null, null);
-      logEvent("INFO", "INFO", `AUTO-PLAY ${selection.label} complete / ${selection.minutes} minute limit / After Action Review available in the tray`);
-      S.reviewEndedAt = missionNow(); S.reviewEndReason = "AutoBrief reached its configured end";
-      if (!S.live) setPaused(true);
-      // The AAR is a snapshot, never an unconditional success claim.
-      toast("ok", "After Action Review ready \u2014 open it from the tray");
+      await autoSleep(Math.max(1, S.autoplay.deadline - briefNow()), false);
+      finishBrief();
     } catch (e) {
-      /* stopped by user */
+      if (e.message !== "autoplay-stopped") {
+        console.error("Briefing interrupted",e); setPaused(true); toast("deny","Briefing interrupted. Review the session.");
+      }
     } finally {
-      stopAutoplay();
+      if (token === generation) stopAutoplay();
     }
   }
 
   function resetScenario() {
+    S.finalSnapshot = null; S.parentRunId = null; S.reviewNotes = []; S.clockWarning = "";
+    carryMs = 0; lastT = perf(); lastSaved = ""; reviewDirty = false; autoSave = false;
+    $("newReviewNote").value = "";
     if (caseTimer) clearInterval(caseTimer); caseTimer = null;
     S.caseStudy = null; S.aarSnapshot = null; S.reviewEndedAt = null; S.reviewEndReason = null; S.unresolvedExits = [];
     S.coordination = { authority: "Not requested", airspace: "Not requested", spectrum: "Not requested" };
-    S.runId = `${SEED}-${++S.runSerial}-${Date.now().toString(36)}`;
+    S.runId = `run-${++S.runSerial}-${Date.now().toString(36)}`;
     S.runInitial = { scenario: S.scenario, architecture: S.arch, weather: S.wx, timeOfDay: S.tod, speed: S.timeScale, rngState: _rs, simulationEpoch: S.t0 };
     S.replayPoints = 0; S.replaySampled = false;
     S.simTimeMs = 0; S.simEvents = []; S.simEventSeq = 0; S.trackPage = 0;
     S.transportInfoOpen = false;
-    S.alerts = []; S.alertSeq = 0;
+    S.alerts = []; S.alertHistory = []; // IDs stay unique across exercise resets.
     S.requestKeys = { task: new Map(), engage: new Map(), abort: new Map() };
     S.delegatedDefense = { armed: false, expiresAt: 0, minTq: 12, classes: ["MULTIROTOR", "UAS_GROUP_1", "UAS_GROUP_2", "FIXED_WING"] };
     S.tracks.clear(); _labelSlots.clear(); S.selected = null; S.selectedAsset = null; S.engaged = 0;
@@ -6885,16 +8084,19 @@
     computeCoverage();
     S.stats = { defeated: 0, leakers: 0, engagements: 0, crossVendor: 0, crossService: 0, airKills: 0, misses: 0, unconfirmedEffects: 0, partialEffects: 0, aborts: 0, defeatTimes: [], costSpent: 0, threatValue: 0, softKills: 0, cheapKills: 0 };
     S.events = []; S.runStart = missionNow(); S.tdlSeq = 0;
-    S.assetIntegrity = 100; S.paused = false; setPaused(false);
+    S.assetIntegrity = 100; setPaused(!S.live && S.paused);
     S.pendingEng.clear();
     S.echelon = { bn: false, rgt: false };
+    S.trackQuery = ""; S.pinnedId = null; S.trackPage = 0;
+    $("trackSearch").value = "";
     S.view = "ALL"; applySeg("viewSeg", "view", "ALL");
     if (!S.live) applySeg("wcsSeg", "wcs", "WEAPONS_TIGHT");
     else S.autoReleaseArmed = S.wcs === "WEAPONS_FREE";
     S.nodeLost = false; S.node = "C2-NODE-01"; S.handoverState = "NOMINAL"; S.releasesInhibited = false; S.handoverEpoch++; $("nodeLost").classList.remove("on"); $("nodeLost").textContent = "";
     S.degraded = false; $("optDegrade").textContent = "Degrade comms";
     for (const s of SENSORS) { s.dwellUntil = 0; s.dwellTrack = null; }
-    S.replay = [];
+    S.replay = []; S._repT = 0;
+    S.runInitial.inventory = inventoryRecords();
     if (!S.live) {
       for (const b of SCN.blue) spawnBlue(b);   // joint Blue force air (platform/service/altitude)
       // opening laydown varies run to run (seeded): threat profiles, identity
@@ -6927,6 +8129,7 @@
       }
       S.ambT = 6 + rand() * 10;   // first ambient arrival
     }
+    primeOperatorPicture();
     S.chatT = 8 + rand() * 12;   // first routine chatter line
     $("log").innerHTML = "";
     $("logL16").innerHTML = "";
@@ -6936,6 +8139,7 @@
 
   function setMode(live) {
     S.live = live;
+    if (live) S.paused = false;
     const chip = $("modeChip");
     chip.dataset.mode = live ? "LIVE" : "SIM";
     chip.textContent = live ? "LIVE DATA" : "SIM DATA";
@@ -6961,7 +8165,7 @@
   // ---- guided tour: six spotlight steps for first-time viewers ----
   const TOUR_STEPS = [
     { sel: "#cuas", workspace: "COP", title: "The Common Operating Picture", text: "One correlated Red + Blue picture from configured sensors. Terrain imagery from Esri is the default basemap. Choose Tactical Local in Display settings for the synthetic offline map. If imagery is unavailable, retry it or select tactical explicitly." },
-    { sel: "#scoreboard", workspace: "COP", title: "Engagement outcomes", text: "Recorded defeats, arrivals at scenario objectives, pending outcomes, an illustrative score, and defined cost assumptions." },
+    { sel: "#scoreboard", workspace: "COP", title: "Review queue", text: "Find unresolved reports, confirm the case owner and continue your review. Open Supervisor for model outcomes." },
     { sel: "#queueCard", workspace: "FIRES", title: "Fire-control queue", text: "Ranked threats, evidence, release criteria, and feasible effectors. WEAPONS FREE requires deliberate confirmation and visibly arms auto-release." },
     { sel: "#roleSeg", workspace: "FIRES", title: "Authority gates", text: "Role, WCS, track quality, identity evidence, geometry, and safety are shown before release. LIVE authority is read-only from c2-core." },
     { sel: "#btnExercise", workspace: "FIRES", title: "Exercise control is isolated", text: "Scenario injection, node loss, communications degradation, and reset are kept behind a separate exercise-control workspace." },
@@ -7005,9 +8209,11 @@
     $("tourNext").onclick = () => { _tourStep++; showTourStep(); };
     const tb = document.getElementById("tourBack");
     if (tb) tb.onclick = () => { _tourStep--; showTourStep(); };
-    requestAnimationFrame(() => $("tourNext").focus());
+    requestAnimationFrame(() => $("tourNext")?.focus());
   }
   function startTour() {
+    if (!S.live) setPaused(true);
+    if (S.caseStudy?.running) S.caseStudy.paused = true;
     _tourReturn = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     $("cuas").inert = true; $("cuas").setAttribute("aria-hidden", "true");
     _tourStep = 0; showTourStep();
@@ -7018,16 +8224,9 @@
   let fpsFrames = 0, fpsT = perf();
   function loop() {
     const now = perf();
-    const dt = Math.min(0.05, (now - lastT) / 1000);
+    const elapsed = now - lastT;
     lastT = now;
-    // SIM time is scalable (0.5x/1x/2x) and pausable for live briefings; LIVE mode
-    // is driven by the backend and is unaffected.
-    if (!S.live && !S.paused) {
-      const scaled = dt * S.timeScale;
-      S.simTimeMs += scaled * 1000;
-      simTick(scaled);
-      runSimEvents();
-    }
+    stepClocks(elapsed);
     fpsFrames++;
     if (now - fpsT >= 500) {
       const el = $("sFps");
@@ -7041,6 +8240,7 @@
   async function boot() {
     configureSplitRails();
     bindReviewControls();
+    bindSession();
     S.t0 = Date.UTC(2026, 5, 26, randi(5, 21), randi(0, 59), 0);   // start clock varies per run
     const qs = new URLSearchParams(location.search);
     const baseq = (qs.get("basemap") || "SAT").toUpperCase();
@@ -7076,8 +8276,8 @@
       logEvent("INFO", "INFO", "c2-core LIVE session initialized \u00B7 authoritative lifecycle monitoring active");
     } else {
       resetScenario();
+      setTrainingMode("observer"); setPaused(true);
       logEvent("INFO", "INFO", "Embedded simulation \u00B7 SIM mode");
-      logEvent("INFO", "INFO", "Run seed " + SEED + " \u00B7 append ?seed=" + SEED + " to replay this laydown");
       logEvent("INFO", "INFO", "COP build " + COP_BUILD);
       logEvent("INFO", "INFO", "Conditions: " + (isNight() ? "NIGHT" : "DAY") + " \u00B7 " + S.wx + (S.wx === "WIND" ? " \u00B7 small UAS slowed" : S.wx === "RAIN" ? " \u00B7 EO/IR + DE degraded" : "") + (isNight() ? " \u00B7 EO/IR degraded" : ""));
     }
@@ -7085,12 +8285,10 @@
     setInterval(renderRail, 750);   // preserve workstation focus while command state remains current
     // optional debug seam (gated by ?debug=1) for scripted demos / automated checks
     if (typeof location !== "undefined" && location.search.indexOf("debug") !== -1) {
-      window.__CUAS__ = { reviewVerdict, reportFreshness, recordReplayFrame, reviewMetadata, captureReview, showReviewPanel, caseAction, endReviewRun, renderMissionSummary, S, autoplay, stopAutoplay, autoplaySelection, spawnAutoplayWave, selectTrack, selectAsset, systemDataPath, systemLinkState, systemScreenPoints, setWorkspace, taskSensor, engage, abortEngagement, liveTask, liveEngage, liveAbortEngagement, livePollEngagements, processLiveEngagementStatus, persistentRequestKey, setDelegatedDefense, bestEffector, authorize, showAAR, buildAAR, aarData, showRegional, hideRegional, buildRegional, activeBaseStatus, applyScenario, resetScenario, resetMapView, setPaused, togglePause, showHelp, hideHelp, spawnThreat, spawnHostile, feasibleEffectors, noFireZoneAt, threatQueue, trackPrediction, engageTrack, airDefense, navalDefense, weaponsFreeActive, spawnClutter, spawnCivAir, spawnCivBoat, integrateEchelon, toggleNode, sensorMasked, startTour, endTour, renderReplay, toast, latchAlert, acknowledgeAlert, setConnectionState, scenarioPointOnLand, pointInPolygon, aoRadius, currentScenario: () => SCN, mapView: () => ({ centerX: S.mapView.centerX, centerY: S.mapView.centerY, zoom: S.mapView.zoom }), labelOffset: (trackId) => _labelSlots.get("track:" + trackId), plotPoint: (track) => ({ x: sx(track.dx != null ? track.dx : track.x), y: sy(track.dy != null ? track.dy : track.y) }), transportPoints: () => { const g = SCN.gnb || { x: 900, y: -900 }, b = SCN.networkBackhaul; return { gnb: { x: sx(g.x), y: sy(g.y) }, backhaul: b ? { x: sx(b.x), y: sy(b.y) } : null }; } };
+      window.__CUAS__ = { operatorPosition, ingestObservation, recordSimulationObservation, renderTrackList, visibleTracks, livePoll, renderAlerts, nightAt, setTrainingMode, stepClocks, briefNow, recordCaseDecision, tickCase, saveLocal, finishGuard, decodeFixture, currentEvidence, reviewVerdict, reportFreshness, recordReplayFrame, reviewMetadata, captureReview, showReviewPanel, caseAction, endReviewRun, renderMissionSummary, S, autoplay, stopAutoplay, autoplaySelection, spawnAutoplayWave, selectTrack, selectAsset, systemDataPath, systemLinkState, systemScreenPoints, setWorkspace, taskSensor, engage, abortEngagement, liveTask, liveEngage, liveAbortEngagement, livePollEngagements, processLiveEngagementStatus, persistentRequestKey, setDelegatedDefense, bestEffector, authorize, showAAR, buildAAR, aarData, showRegional, hideRegional, buildRegional, activeBaseStatus, applyScenario, resetScenario, resetMapView, setPaused, togglePause, showHelp, hideHelp, spawnThreat, spawnHostile, feasibleEffectors, noFireZoneAt, threatQueue, trackPrediction, engageTrack, airDefense, navalDefense, weaponsFreeActive, spawnClutter, spawnCivAir, spawnCivBoat, integrateEchelon, toggleNode, sensorMasked, startTour, endTour, renderReplay, toast, latchAlert, acknowledgeAlert, setConnectionState, scenarioPointOnLand, pointInPolygon, aoRadius, currentScenario: () => SCN, mapView: () => ({ centerX: S.mapView.centerX, centerY: S.mapView.centerY, zoom: S.mapView.zoom }), labelOffset: (trackId) => _labelSlots.get("track:" + trackId), plotPoint: (track) => ({ x: sx(track.dx != null ? track.dx : track.x), y: sy(track.dy != null ? track.dy : track.y) }), transportPoints: () => { const g = SCN.gnb || { x: 900, y: -900 }, b = SCN.networkBackhaul; return { gnb: { x: sx(g.x), y: sy(g.y) }, backhaul: b ? { x: sx(b.x), y: sy(b.y) } : null }; } };
     }
-    // first-visit tour (skipped in automated/debug runs; ?tour=1 forces it)
-    let tourDone = true;
-    try { tourDone = !!localStorage.getItem("cuasTourDone"); } catch (e) {}
-    if (!S.live && !qs.has("debug") && (qs.get("tour") === "1" || !tourDone)) setTimeout(startTour, 1200);
+    if (!S.live && qs.get("tour") === "1") startTour();
+    else if (!S.live && !debugMode && !$("workstationGate")) showDesk();
     requestAnimationFrame(loop);
   }
   boot();
