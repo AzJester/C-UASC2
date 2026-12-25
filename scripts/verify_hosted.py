@@ -14,7 +14,7 @@ def api(path, body=None, session=None, expected=200):
     except HTTPError as e:
         res=e
     raw=res.read()
-    print(req.method, path.split('/')[1],res.status,flush=True)
+    print(req.get_method(), path.split('/')[1],res.status,flush=True)
     if res.status!=expected:
         detail=(json.loads(raw).get('detail','') if raw[:1]==b'{' else raw.decode(errors="ignore")[:80])
         if len(str(detail))<140: print(str(detail),flush=True)
@@ -28,9 +28,19 @@ state=api('/state',session=lead)
 invite=api('/invitations',{'name':'Peer','role':'reviewer'},lead,201)
 peer=api('/join',{'inviteToken':invite['inviteToken']})
 api('/join',{'inviteToken':invite['inviteToken']},expected=401)
-api('/clock',{'action':'start'},lead)
+from websockets.sync.client import connect
+try:
+    with connect(BASE.replace("https:","wss:")+"/live",origin="https://cuas.insightfuldefense.com",subprotocols=["cuas-v1","session."+peer['token']],close_timeout=3) as ws:
+        assert ws.recv(timeout=7)=="ready"
+        api('/clock',{'action':'start'},lead)
+        assert ws.recv(timeout=7)=="changed"
+        print("Live update received",flush=True)
+except Exception as exc:
+    print("Socket check failed",type(exc).__name__,getattr(getattr(exc,"response",None),"status_code",None),flush=True)
+    sys.exit(1)
 api('/scenario/advance',{},lead)
 assert api('/state?after='+str(state['latestSeq']),session=peer)['changes']['reports'][0]['version']==1
 api('/clock',{'action':'end'},lead)
 assert api('/export',session=lead)['events']==api('/export',session=peer)['events']
 print("Two participants, invitation single use, checkpoint delta and identical final ledgers passed")
+# Check WebSocket receipt and HTTP status through the Python endpoint
