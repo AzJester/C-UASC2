@@ -1,6 +1,6 @@
 # Simulation training and review in version 1.3
 
-The [public workstation](https://cuas.insightfuldefense.com/) starts paused. Session opens the mode chooser. It also contains recovery, export, and dated notes for final records. The public site is a fictional exercise. It has no shared database or live connections.
+The [public workstation](https://cuas.insightfuldefense.com/) starts paused. Session opens the mode chooser. It also contains recovery, export, and dated notes for final records. The standalone map is a fictional local simulation. Version 1.4 adds a separate [shared room](10-shared-exercises.md) with networked collaboration.
 
 ## Try a five-minute review
 
@@ -21,7 +21,7 @@ The [public workstation](https://cuas.insightfuldefense.com/) starts paused. Ses
 | F03 | Order active alerts by severity, identify revision on acknowledgment and preserve history. | 31 alerts, escalation and replacement races |
 | F04 | Pause briefing deadlines and scripted prompts with the map. Keep the case clock separate. | Ten-second pause, Space and tray controls |
 | F05 | Freeze final reviews and lock terminal cases. Continue under a child ID with a separate record. | Early and natural case closure, annotation and lineage checks |
-| F06 | Guard replacement, keep preview separate and support opt-in local saves. | Storage failure, cancel, scenario switch and recovery tests |
+| F06 | Guard replacement, keep shared rooms separate and support opt-in local saves. | Storage failure, cancel, scenario switch and recovery tests |
 | F07 | Require reportVersion in the shared service. Compare revisions and acknowledge again after corrections. | Stale write and two-version browser checks |
 | F08 | Let the current controller withdraw and the recipient decline. Expire unaccepted offers after 15 minutes. | Withdrawal, expiry, pending and concurrent transitions |
 | F09 | Display identity totals and a review queue with search, pin and unresolved filters. | Reconciliation, filtering and focus tests |
@@ -48,7 +48,7 @@ Saved snapshots are local to this browser and origin. Automatic saves are opt-in
 
 Standalone training has presentation roles. Anyone with access to the static application can inspect its scripts or open instructor mode. For assessed work, use access-controlled service sessions and server-side records. Do not use sensitive or operational data.
 
-The Pages workflow publishes the contents of site/ on changes to main. It does not deploy a Python service. Back up an existing exercise database before updating the service. Older code cannot read new compressed history. Deploy the room frontend and API together. See [migration and API details](10-shared-exercises.md).
+The Pages workflow publishes the contents of site/ on changes to main. The hosted Python Worker has a [separate deployment](12-hosted-rooms.md). The following database notes apply to the local FastAPI host. Back up an existing exercise database before updating the service. Older code cannot read new compressed history. Deploy the room frontend and API together. See [migration and API details](10-shared-exercises.md).
 
 ## Checks
 

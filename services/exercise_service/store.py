@@ -9,7 +9,6 @@ import copy
 import hashlib
 import json
 import secrets
-import sqlite3
 import threading
 import zlib
 from contextlib import contextmanager
@@ -69,6 +68,7 @@ class Store:
         self._ready = False
 
     def _connect(self):
+        import sqlite3  # Only the local adapter opens database files.
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         db = sqlite3.connect(str(self.db_path), timeout=15)
         db.row_factory = sqlite3.Row

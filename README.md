@@ -1,9 +1,10 @@
-# C-UAS C2 Reference Architecture (JIATF 401)
+# C-UAS C2
 
-A government-owned, layered reference architecture and runnable scaffold for a
-**common Counter-Unmanned Aircraft Systems (C-UAS) Command and Control (C2)**
-capability, scoped to the Department of Defense's counter-small-UAS (C-sUAS)
-enterprise under **Joint Interagency Task Force 401 (JIATF 401)**.
+**C-UAS C2** is a training simulator and reference architecture for
+Counter-Unmanned Aircraft Systems (C-UAS) Command and Control (C2).
+[Open the map](https://cuas.insightfuldefense.com/) or
+[create or join a shared exercise](https://cuas.insightfuldefense.com/exercise.html).
+Use fictional training data only.
 
 It exists to turn five strategic imperatives into something buildable:
 
@@ -46,7 +47,7 @@ to GitHub Pages so anyone can view it with no install:
 
 **<https://cuas.insightfuldefense.com/>**
 
-**Version 1.3 starts paused in the observer role.** Choose **Practice an evidence
+**Version 1.4 starts paused in the observer role.** Choose **Practice an evidence
 review** to try the five-minute case or **Observe the map** to inspect the
 workstation. Select **Session** for instructor mode, local recovery and exports.
 Read the [operator walkthrough and verification map](docs/11-training-review.md)
@@ -83,15 +84,22 @@ WEAPONS FREE, fires eligible joint effectors, and adds bounded waves until the
 selected time limit before presenting outcomes.
 Preset links: `?scn=guam&arch=NETWORKED&wx=WIND&tod=NIGHT&seed=N`.
 
-Version 1.2 added **Exercise room**, a separate desktop workspace for shared,
-persistent fictional evidence and coordination. Named participants can preserve
-source reports, record corrections, assign and acknowledge reviews, transfer
-controller responsibility, and replay the record. Terrain imagery remains the
-default; Tactical is an explicit map choice.
+### Shared exercise room
 
-The [public Exercise room preview](https://cuas.insightfuldefense.com/exercise.html)
-shows the interface. Run `python scripts/run_exercise.py` after installing
-`services/exercise_service/requirements.txt` to use saved rooms locally. The
+From **Session**, choose [Shared exercise room](https://cuas.insightfuldefense.com/exercise.html).
+It opens in a separate tab and keeps your local map session paused. Select
+**Join / create** to start a room. Use **Invite** to make one link per participant
+and send it privately. Each participant opens their link on their own computer
+and selects **Join exercise**. The group shares the clock, reports, corrections, review
+requests, controller handovers and event history. The standalone map simulation
+stays local. Use fictional data only. Hosted rooms expire 24 hours after creation.
+Export your record first. A read-only sample is available before you join.
+See [hosting and verification](docs/12-hosted-rooms.md) for WebSockets, polling,
+browser tests and the separate Python deployment. Choose **Voice off** in the
+room or **Demo audio** on the solo map to enable the recorded prompts.
+
+To host locally, install `services/exercise_service/requirements.txt` and run
+`python scripts/run_exercise.py`. The
 optional TAK adapter manually sends labeled training report markers using a
 privately configured certificate connection. It does not stream simulation
 targets or operational commands, and a TLS write does not verify WinTAK receipt.

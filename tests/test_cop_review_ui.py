@@ -4,8 +4,10 @@ These checks exercise review/presentation behavior, not operational performance.
 """
 from __future__ import annotations
 
+import io
 import json
 import os
+import wave
 from pathlib import Path
 
 import pytest
@@ -46,6 +48,61 @@ def select_unknown(page):
       const C = window.__CUAS__, t = [...C.S.tracks.values()].find(t => t.identity === 'UNKNOWN');
       C.selectTrack(t.trackId); return t.trackId;
     }""")
+
+
+def test_session_room_keeps_local_map_and_supports_offline_preview(page):
+    assert page.title() == "C-UAS C2"
+    assert page.locator(".brand b").inner_text() == "C-UAS C2"
+    original = page.evaluate("window.__CUAS__.S.runId")
+    page.click("#sessionBtn")
+    choice = page.locator('[data-session="room"]')
+    assert "Shared exercise room" in choice.inner_text()
+    with page.context.expect_page() as opened:
+        choice.click()
+    room = opened.value
+    try:
+        room.wait_for_url("**/exercise.html")
+        room.wait_for_function("document.getElementById('connectionStatus').textContent.includes('PREVIEW')")
+        assert room.locator("#newReportButton").is_disabled()
+        assert room.evaluate("window.opener === null")
+    finally:
+        room.close()
+    assert page.evaluate("window.__CUAS__.S.runId") == original
+    assert page.evaluate("window.__CUAS__.S.paused")
+
+
+def test_training_audio_is_opt_in_and_cancels_playback(page):
+    # Play a silent fixture through real media elements without external requests.
+    with io.BytesIO() as buffer:
+        with wave.open(buffer, "wb") as wav:
+            wav.setparams((1, 2, 8000, 0, "NONE", ""))
+            wav.writeframes(bytes(8000 * 2 * 12))
+        sample = buffer.getvalue()
+    page.route("https://exercise.test/index.html?*", lambda r: r.fulfill(path=COP))
+    page.route("https://exercise.test/audio/*", lambda r: r.fulfill(content_type="audio/wav", body=sample))
+    page.add_init_script("""const NativeAudio = Audio; window.media = [];
+      window.Audio = function(url) {
+        const element = new NativeAudio(url);
+        element.onplay = () => window.media.push({url, element});
+        return element;
+      };""")
+    page.goto("https://exercise.test/index.html?debug=1&basemap=tac&seed=42")
+    page.click("#btnExercise")
+    assert page.evaluate("media.length") == 0
+    page.click("#btnSound")
+    page.wait_for_function("media[0]?.element.currentTime > 0")
+    assert page.evaluate("media[0].url") == "audio/ready.mp3"
+    # An observer's request is denied. The higher priority cue interrupts ready.
+    page.evaluate("""() => {const c = window.__CUAS__;
+      c.selectTrack([...c.S.tracks.keys()][0]); c.taskSensor();}""")
+    page.wait_for_function("media[1]?.element.currentTime > 0")
+    assert page.evaluate("media[0].element.paused && media[1].url === 'audio/deny-1.mp3'")
+    page.click("#btnSound")
+    assert page.evaluate("media[1].element.paused")
+    page.click("#btnSound")
+    page.wait_for_function("media[2]?.element.currentTime > 0")
+    page.evaluate("window.__CUAS__.resetScenario()")
+    assert page.evaluate("media[2].element.paused")
 
 
 def test_operator_evidence_excludes_instructor_intent(page):

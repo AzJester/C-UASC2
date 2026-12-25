@@ -115,6 +115,7 @@ def test_shared_report_acknowledgment_resolution_and_refresh(page, service):
     link = invite_participant(page)
     reviewer = page.context.new_page()
     reviewer.goto(link)
+    reviewer.get_by_role("button", name="Join exercise", exact=True).click()
     expect(reviewer.locator("#participantName")).to_have_text("Alex")
     assert "invite=" not in reviewer.url
     add_report(page)
@@ -161,6 +162,7 @@ def test_observer_cannot_mutate_and_dialog_focus_survives_poll(page):
     link = invite_participant(page, "Taylor", "observer")
     observer = page.context.new_page()
     observer.goto(link)
+    observer.get_by_role("button", name="Join exercise", exact=True).click()
     expect(observer.locator("#participantName")).to_have_text("Taylor")
     assert observer.locator("#newReportButton").is_disabled()
     assert observer.locator("#inviteButton").is_disabled()
@@ -235,6 +237,7 @@ def test_room_owner_can_withdraw_an_unanswered_offer(page):
     create_room(page)
     reviewer = page.context.new_page()
     reviewer.goto(invite_participant(page))
+    reviewer.get_by_role("button", name="Join exercise", exact=True).click()
     expect(reviewer.locator("#participantName")).to_have_text("Alex")
     expect(page.locator("#activeParticipantCount")).to_have_text("2")
     page.click("#handoverButton")
@@ -246,3 +249,106 @@ def test_room_owner_can_withdraw_an_unanswered_offer(page):
     expect(page.locator("#handoverButton")).to_be_enabled()
     expect(page.locator("#participantRole")).to_have_text("controller")
     reviewer.close()
+
+
+def test_hosted_room_live_voice_and_fallback(browser):
+    """Intercept the hosted origins. No external requests or real room credentials."""
+    from urllib.parse import parse_qs, urlsplit
+
+    origin = "https://cuas.insightfuldefense.com"
+    host = "cuas-c2-exercise.shane0372.workers.dev"
+    with browser.new_context(viewport={"width": 1280, "height": 720}) as context:
+        page = context.new_page()
+        errors, sockets, events, requests = [], [], [], []
+        person = {"id": "member1", "role": "reviewer", "name": "Training reviewer"}
+        room = {"id": "room1", "name": "Two desks", "status": "running",
+                "createdAt": "2026-04-01T00:00:00Z", "scenarioStep": -1}
+        now = "2026-04-01T00:01:00Z"
+        session = {"participant": person, "token": "fixture.token", "roomId": room["id"]}
+
+        def event(kind, when=now):
+            events.append({"seq": len(events) + 1, "type": kind, "at": when})
+
+        def serve(route):
+            parsed = urlsplit(route.request.url)
+            if parsed.hostname == urlsplit(origin).hostname and parsed.path in (
+                "/exercise.html", "/exercise.js", "/exercise.css"
+            ):
+                return route.fulfill(path=ROOT / "site" / parsed.path[1:])
+            if parsed.hostname != host or not parsed.path.startswith("/api/exercise/"):
+                return route.abort()
+            path = parsed.path.rsplit("/", 1)[-1]
+            requests.append(path)
+            headers = {"Access-Control-Allow-Origin": origin,
+                       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+                       "Access-Control-Allow-Headers": "authorization,content-type"}
+            if route.request.method == "OPTIONS":
+                return route.fulfill(status=204, headers=headers)
+            if path == "health":
+                payload = {"service": "exercise", "hosted": True, "realtime": "websocket", "canCreate": True}
+            elif path == "join":
+                payload = session
+            elif path == "state":
+                after = int(parse_qs(parsed.query).get("after", ["0"])[0])
+                payload = {"participant": person, "room": room, "latestSeq": len(events),
+                           "capacity": {"eventsUsed": len(events), "eventsRemaining": 50, "bytesRemaining": 1000},
+                           "events": events[after:], "serverTime": now}
+                if after:
+                    payload.update(after=after, changes={})
+                else:
+                    payload.update(participants=[person], reports=[], requests=[], handovers=[])
+            else:
+                return route.abort()
+            route.fulfill(headers=headers, json=payload)
+
+        def mock_socket(ws):
+            sockets.append(ws)
+            ws.send("ready")
+
+        context.route("**/*", serve)
+        page.route_web_socket("**/api/exercise/live", mock_socket)
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.add_init_script("""
+          window.cues = [];
+          window.Audio = class {
+            paused = true;
+            play() { window.cues.push(this.src); this.paused = false; window.playing = this; }
+            pause() { this.paused = true; }
+          };
+        """)
+        event("participant.joined")
+        page.goto(origin + "/exercise.html#invite=synthetic-invitation-only")
+        expect(page.locator("#dialogSubmitButton")).to_have_text("Join exercise")
+        assert "join" not in requests and "#" not in page.url
+        assert page.title() == "C-UAS C2"
+        page.click("#dialogSubmitButton")
+        expect(page.locator("#connectionAge")).to_contain_text("Live ·")
+        expect(page.locator("#takPanel")).to_be_hidden()
+        assert sockets[0].url == f"wss://{host}/api/exercise/live"
+        assert "cuas-v1" in sockets[0].protocols
+        assert "session.fixture.token" in sockets[0].protocols
+        assert page.evaluate("window.cues") == []
+        page.click("#voiceButton")
+        assert page.evaluate("window.cues") == ["./audio/ready.mp3"]
+        event("request.created")
+        sockets[0].send("changed")
+        expect(page.locator("#eventCount")).to_have_text("2")
+        assert page.evaluate("window.cues.length") == 1  # no overlap
+        page.evaluate("window.playing.pause()")
+        event("clock.pause", room["createdAt"])
+        sockets[0].send("changed")
+        expect(page.locator("#eventCount")).to_have_text("3")
+        assert page.evaluate("window.cues.length") == 1  # old event
+        event("request.resolved")
+        sockets[0].send("changed")
+        expect(page.locator("#eventCount")).to_have_text("4")
+        assert page.evaluate("window.cues") == ["./audio/ready.mp3", "./audio/resolved.mp3"]
+        page.click("#voiceButton")
+        assert page.evaluate("window.playing.paused")
+        event("clock.end")
+        sockets[0].close()
+        expect(page.locator("#connectionAge")).to_contain_text("Polling ·")
+        expect(page.locator("#eventCount")).to_have_text("5")
+        assert page.evaluate("window.cues.length") == 2
+        expect(page.locator("#connectionAge")).to_contain_text("Live ·")
+        assert len(sockets) == 2 and not errors

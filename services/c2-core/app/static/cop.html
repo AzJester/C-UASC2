@@ -1,5 +1,5 @@
-<title>JIATF C-UAS C2 &mdash; Common Operating Picture</title>
-<meta name="description" content="Counter-UAS command and control common operating picture &mdash; a leadership demo of any-sensor / any-shooter engagement under positive control.">
+<title>C-UAS C2</title>
+<meta name="description" content="C-UAS C2 training simulator. Explore the common operating picture, practice evidence review or invite participants to a shared exercise.">
 <style>
   :root {
     color-scheme: dark;
@@ -1182,9 +1182,9 @@
 
   <div class="statusbar">
     <div class="brand">
-      <b>JIATF&nbsp;C-UAS&nbsp;C2</b>
+      <b>C-UAS C2</b>
       <button type="button" id="sessionBtn" title="Session modes, local records and notes">Session · Observe</button>
-      <span class="app-version" id="appVersion" title="Application release and content-build identifier">v1.1.0</span>
+      <span class="app-version" id="appVersion" title="Application release and content-build identifier">v1.4.0</span>
       <div id="missionSummary" class="mission-summary" aria-label="Scenario and simulation clock"></div>
     </div>
     <div class="stat-group">
@@ -1211,7 +1211,7 @@
       <button type="button" role="tab" data-workspace="SENSORS" aria-selected="false">Sensors</button>
       <button type="button" role="tab" data-workspace="SUPERVISOR" aria-selected="false">Supervisor</button>
       <button type="button" role="tab" id="wsAar" data-workspace="AAR" aria-selected="false">AAR</button>
-      <button type="button" id="btnExerciseRoom" title="Separate read-only sample in a new tab">Room preview ↗</button>
+      <button type="button" id="btnExerciseRoom" title="Create or join a shared exercise in a new tab">Shared room ↗</button>
     </nav>
     <span class="cmd-divider" aria-hidden="true"></span>
     <div class="cmd-states" aria-label="Command state">
@@ -1461,7 +1461,7 @@
       <span class="ctl-div"></span>
       <div class="ctl-grp">
         <span class="glabel">Audio</span>
-        <button class="sbtn" id="btnSound" aria-pressed="false" title="Presentation-only alert tones and event-derived spoken callouts; no simulated radio state &mdash; off by default">&#128263; Demo audio: Off</button>
+        <button class="sbtn" id="btnSound" aria-pressed="false" title="Enable recorded training callouts and alert tones. Off by default.">&#128263; Demo audio: Off</button>
       </div>
       <span class="ctl-div"></span>
       <div class="ctl-grp">
@@ -1620,7 +1620,7 @@
           <div><b>Weather</b> &mdash; CLEAR / WIND / RAIN: wind slows small UAS, rain shortens EO/IR and directed-energy reach</div>
           <div><b>Time of day</b> &mdash; AUTO follows the scenario clock; NIGHT darkens the plot and cuts EO/IR to 55% (watch its ring shrink)</div>
           <div><b>Degrade comms</b> &mdash; delay inject: displayed positions update in steps. Observation, receipt, and displayed-sample ages are separate; modeled order delays are illustrative</div>
-          <div><b>Demo audio</b> &mdash; presentation-only alert tones and callouts derived from recorded events (declaration, release, BDA, leaker, denial). It does not invent radio, fuel, or readiness state. Off by default.</div>
+          <div><b>Demo audio</b> &mdash; Enable recorded voices and alert tones in Exercise control. Callouts follow simulated events only. Higher priority alerts interrupt speech. Missing recordings fall back to a local voice or tones. Audio starts off.</div>
           <div><b>Audit Log &middot; J-SERIES</b> &mdash; the same event feed restated as stylized Link-16 J-series lines (demo flavor, not certified TADIL-J); switch back with LOG</div>
           <div><b>Click a track</b> &mdash; see its detail, track quality, time-to-impact, and engage it</div>
         </div>
@@ -1707,7 +1707,7 @@
 </div>
 <dialog id="desk" class="desk" aria-labelledby="deskTitle">
   <form method="dialog"><button type="submit" class="rail-tool" style="float:right">Close</button></form>
-  <small>TRAINING ONLY &nbsp; / &nbsp; LOCAL SIMULATION</small>
+  <small>C-UAS C2 &nbsp; / &nbsp; TRAINING ONLY</small>
   <h2 id="deskTitle">Choose a session</h2>
   <p id="deskContext"></p>
   <div class="desk-choices">
@@ -1715,7 +1715,7 @@
     <button data-session="practice"><strong>Practice an evidence review</strong>Five minutes of conflicting reports, corrections and coordination.</button>
     <button data-session="brief"><strong>Guided briefing</strong>Choose a scripted demonstration and duration.</button>
     <button data-session="instructor"><strong>Instructor workspace</strong>Inspect scripted facts and export an instructor record.</button>
-    <button data-session="room"><strong>Shared exercise preview ↗</strong>Separate read-only sample. Keep this tab for your current run.</button>
+    <button data-session="room"><strong>Shared exercise room ↗</strong>Create a room or join by invitation in a new tab. This run stays here.</button>
     <button data-session="tour"><strong>Take the tour</strong>See controls while the simulation clock is paused.</button>
   </div>
   <section id="reviewNotesBox" hidden>
@@ -2647,7 +2647,7 @@
     degraded: false,                         // DDIL inject: stale COP + order latency
     logFormat: "L16",                        // TEXT | L16 (audit log rail display) -- J-SERIES is the default view
     tdlSeq: 0,                                // Link-16-style message sequence counter
-    chatT: null,                             // countdown to next routine radio-chatter line
+    chatT: null,                             // preserve legacy seeded scenario timing
   };
 
   function isCrossVendor(track, eff) {
@@ -3107,8 +3107,8 @@
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
   const randi = (a, b) => a + Math.floor(rand() * (b - a + 1));
-  const COP_VERSION = "1.3.0";    // human-readable application release
-  const COP_BUILD = "bb43e87c";   // stamped by scripts/build_cop.py (content hash)
+  const COP_VERSION = "1.4.0";    // human-readable application release
+  const COP_BUILD = "6466b1e5";   // stamped by scripts/build_cop.py (content hash)
   $("appVersion").textContent = `v${COP_VERSION} · ${COP_BUILD}`;
   const IDENT_CODE = { HOSTILE: 0, SUSPECT: 1, FRIEND: 2, ASSUMED_FRIEND: 2, UNKNOWN: 3, NEUTRAL: 4 };
   const IDENT_COLOR = ["#ff4256", "#ffb02e", "#3da5ff", "#9aa7b5", "#46c66e"];
@@ -3343,12 +3343,11 @@
 
   // ---- SIM physics + fusion tick ----
   function simTick(dt) {
-    // routine radio chatter: blue-force check-ins between the shooting, so the
-    // net sounds live rather than only ever keying up for an alert.
+    // Preserve earlier seeded draws even though the old chatter timer is silent.
+    // Playing audio must never change the sequence of scenario inputs.
     S.chatT = (S.chatT == null ? 8 + rand() * 12 : S.chatT) - dt;
     if (S.chatT <= 0) {
       S.chatT = 14 + rand() * 18;
-      speakRoutineChatter();
     }
     // ambient traffic: contacts keep arriving so the picture stays alive and no
     // two runs look alike (SIM only; parked during the scripted auto-play brief)
@@ -3385,7 +3384,7 @@
         if (evidenceSufficient && t.identity !== "HOSTILE") {
           t.identity = "HOSTILE"; t.declareAt = null;
           t.identityEvidence = `${contributors} correlated sensors \u00b7 TQ ${Math.floor(t.tq)} \u00b7 ${trackObjective(t).name} intercept geometry`;
-          logEvent("DECLARE", "DENY", `${t.trackId} scenario-rule declaration: HOSTILE · intent not independently established`);
+          logEvent("DECLARE", "DENY", `${t.trackId} scenario-rule declaration: HOSTILE · intent not independently established`, { spoken: "declaration" });
         } else {
           t.declareAt = (missionNow() - t.firstSeen) + 5000;
           t.identityEvidence = `${contributors} contributor(s) \u00b7 TQ ${Math.floor(t.tq)} \u00b7 ${pred.cpaMeters.toFixed(0)}m CPA`;
@@ -3844,14 +3843,14 @@
   function taskSensor() {
     const t = S.selected && S.tracks.get(S.selected);
     if (!t) return;
-    if (!ROLES_TASK.has(S.role)) { toast("deny", `DENIED \u00B7 role ${S.role} may not task sensors`); logEvent("DENY", "DENY", `TASK denied: role ${S.role}`); return; }
+    if (!ROLES_TASK.has(S.role)) { toast("deny", `DENIED \u00B7 role ${S.role} may not task sensors`); logEvent("DENY", "DENY", `TASK denied: role ${S.role}`, { spoken: "request" }); return; }
     if (S.live) { liveTask(t); return; }
     const candidates = SENSORS.filter((s) => sensorTaskFeasible(s, t)).sort((a, b) =>
       Number((t.contributingSensors || []).includes(a.sensorId)) - Number((t.contributingSensors || []).includes(b.sensorId)) || dist(t.x,t.y,a.x,a.y) - dist(t.x,t.y,b.x,b.y));
     const cued = candidates[0];
     if (!cued) {
       toast("deny", `TASK DENIED \u00b7 no available sensor has valid geometry on ${t.trackId}`);
-      logEvent("DENY", "DENY", `TASK ${t.trackId} denied \u00b7 no in-coverage, uncommitted sensor`);
+      logEvent("DENY", "DENY", `TASK ${t.trackId} denied \u00b7 no in-coverage, uncommitted sensor`, { spoken: "request" });
       return;
     }
     // Tasking commits a real in-coverage sensor. Quality may improve only when
@@ -3957,7 +3956,7 @@
     if (!a.ok) {
       if (!quiet) {
         toast("deny", `DENIED \u00B7 ${a.code}`);
-        logEvent("DENY", "DENY", `ENGAGE ${t.trackId}: ${a.detail}`);
+        logEvent("DENY", "DENY", `ENGAGE ${t.trackId}: ${a.detail}`, { spoken: "engagement" });
       }
       return;
     }
@@ -5751,7 +5750,7 @@
   }
   function finalizeRun(reason) {
     if (S.live || S.caseStudy?.running || S.reviewEndedAt != null) return false;
-    stopAutoplay(); S.reviewEndedAt = missionNow(); S.reviewEndReason = reason;
+    clearAudio(); stopAutoplay(); S.reviewEndedAt = missionNow(); S.reviewEndReason = reason;
     setPaused(true);
     logEvent("INFO","INFO",reason + ". Unresolved items remain in the review.");
     S.finalSnapshot = structuredClone(captureReview());
@@ -6257,6 +6256,7 @@
     window.addEventListener("pagehide", saveOnChange);
     setInterval(saveOnChange, 15000);
     document.addEventListener("visibilitychange", () => {
+      if (document.hidden) clearAudio();
       if (!document.hidden || S.live) return;
       if (!S.paused) setPaused(true);
       if (S.caseStudy?.running && !S.caseStudy.paused) { tickCase(); S.caseStudy.paused = true; refreshCase(); }
@@ -6747,18 +6747,20 @@
     selectTrack(best);
   });
 
-  // ---- audio: synthesized alert tones (Web Audio, no assets) ----
+  // ---- demo audio ----
   // Off by default (browsers block autoplay before a gesture anyway); #btnSound
   // both unmutes and lazily creates the AudioContext on the click that enables it.
-  const AUDIO = { ctx: null, master: null, muted: true, last: {} };
+  const AUDIO = { ctx: null, master: null, muted: true, last: {}, tones: new Set() };
   function audioInit() {
     if (AUDIO.ctx) return;
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
-    AUDIO.ctx = new Ctx();
-    AUDIO.master = AUDIO.ctx.createGain();
-    AUDIO.master.gain.value = 0.35;
-    AUDIO.master.connect(AUDIO.ctx.destination);
+    try {
+      const ctx = new Ctx(), master = ctx.createGain();
+      master.gain.value = 0.35;
+      master.connect(ctx.destination);
+      AUDIO.ctx = ctx; AUDIO.master = master;
+    } catch { /* Recorded speech can still play without a tone generator. */ }
   }
   function tone(freq, dur, opts) {
     opts = opts || {};
@@ -6772,6 +6774,8 @@
     g.gain.linearRampToValueAtTime(opts.peak ?? 0.5, t0 + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(g); g.connect(AUDIO.master);
+    AUDIO.tones.add(osc);
+    osc.onended = () => AUDIO.tones.delete(osc);
     osc.start(t0); osc.stop(t0 + dur + 0.02);
   }
   // one alert signature per logEvent() decision code -- an RWR-style vocabulary
@@ -6787,92 +6791,110 @@
     GRANTED:  () => tone(520, 0.05, { type: "sine", peak: 0.16 }),
     DENY:     () => tone(180, 0.12, { type: "square", peak: 0.22 }),
   };
-  function playAlert(decision) {
-    if (AUDIO.muted || !AUDIO.ctx) return;
+  function playAlert(decision, spoken) {
+    if (AUDIO.muted || document.hidden) return;
     const fn = ALERT_SOUND[decision];
-    if (fn) {
+    if (fn && AUDIO.ctx?.state === "running") {
       const now = AUDIO.ctx.currentTime;
-      if (AUDIO.last[decision] == null || now - AUDIO.last[decision] >= 0.06) { // debounce raid-scale bursts
+      if (AUDIO.last[decision] == null || now - AUDIO.last[decision] >= 0.06) {
         AUDIO.last[decision] = now;
         fn();
       }
     }
-    speak(decision);
+    // Some DENY and DECLARE codes mark unrelated events such as a degraded
+    // connection or a split track. Only announce explicitly identified ones.
+    if (S.live || (decision === "DECLARE" && spoken !== "declaration") ||
+        (decision === "DENY" && !["request", "engagement"].includes(spoken))) return;
+    speak(decision, spoken);
   }
 
-  // ---- voice: a live tactical net, layered on the tones above (Web Speech
-  // API -- no assets). Two channels share one speaker queue:
-  //   - alert callouts: the headline moments (hostile declared, weapons
-  //     released, a kill, a leaker, a denial) -- several phrasings each, so
-  //     the net doesn't repeat itself verbatim every time.
-  //   - routine chatter: blue-force platforms checking in periodically, the
-  //     way a real net has traffic between the shooting.
-  // Never lets more than one line queue up, so a mass raid thins the chatter
-  // down to a trickle instead of minutes of backlog.
+  // Recorded training clips use a single slot. Drop competing lines instead
+  // of building a queue of stale events. No user or scenario text is spoken.
   const CALLOUT = {
-    DECLARE:  ["Hostile declared", "New track, hostile", "Contact declared hostile", "Hostile confirmed, tracking"],
-    PERMIT:   ["Release recorded", "Shot recorded", "Engagement active"],
-    COMPLETE: ["Splash, target destroyed", "Splash one", "Target destroyed, B-D-A confirmed", "Kill confirmed"],
-    LEAKER:   ["Leaker, leaker, threat through the wire", "Leaker, leaker, leaker"],
-    DENY:     ["Engagement denied", "Negative, weapons hold", "Denied, stand by"],
+    READY:    ["C U A S, C two. Training audio enabled."],
+    DECLARE:  ["Exercise. Contact declared hostile.", "New hostile track reported."],
+    PERMIT:   ["Simulated release recorded.", "Exercise. Release logged."],
+    COMPLETE: ["Simulated engagement complete.", "Exercise. Outcome recorded."],
+    LEAKER:   ["Exercise alert. Contact crossed the boundary.", "Boundary crossing reported."],
+    DENY:     ["Request denied.", "Exercise. Engagement denied."],
   };
-  const ROUTINE = [
-    (cs) => `${cs}, on station`,
-    (cs) => `${cs}, holding`,
-    (cs) => `${cs}, negative contact`,
-    (cs) => `${cs}, checking in`,
-    (cs) => `${cs}, visual, no factor`,
-    (cs) => `${cs}, standing by`,
-    (cs) => `${cs}, contact, marking`,
-  ];
-  const ROUTINE_COAST = [(cs) => `${cs}, feet wet`, (cs) => `${cs}, feet dry`];
-  const VOICE = { voice: null, cooldown: {} };
-  function pickVoice() {
-    if (!window.speechSynthesis) return null;
-    const vs = speechSynthesis.getVoices();
-    if (!vs.length) return null;
-    const en = vs.filter((v) => /^en([-_]|$)/i.test(v.lang || ""));
-    const pool = en.length ? en : vs;
-    // prefer higher-fidelity engines when the browser/OS exposes them
-    // (Chrome/Edge often ship "Natural"/"Online"/"Neural" cloud voices
-    // alongside a flat offline default) over just taking voices[0].
-    let best = pool[0];
-    let bestScore = -1;
-    for (const v of pool) {
-      const score = (/natural|neural|online|enhanced|premium/i.test(v.name) ? 2 : 0) + (/en[-_]US/i.test(v.lang || "") ? 1 : 0);
-      if (score > bestScore) { best = v; bestScore = score; }
+  const VOICE_PRIORITY = { READY: 0, PERMIT: 1, COMPLETE: 1, DECLARE: 2, DENY: 3, LEAKER: 4 };
+  const VOICE = { active: null, last: {}, next: {} };
+  function unloadRecording(line) {
+    if (line.audio) {
+      line.audio.onplaying = line.audio.onended = line.audio.onerror = null;
+      line.audio.pause();
+      line.audio.removeAttribute("src");
+      line.audio.load();
+      line.audio = null;
     }
-    return best;
   }
-  if (window.speechSynthesis) {
-    VOICE.voice = pickVoice();
-    speechSynthesis.onvoiceschanged = () => { VOICE.voice = pickVoice(); };
+  function stopVoice(line = VOICE.active) {
+    if (!line || line !== VOICE.active) return;
+    VOICE.active = null;
+    clearTimeout(line.timer);
+    unloadRecording(line);
+    if (line.utterance) window.speechSynthesis.cancel();
   }
-  function speakPhrase(phrase) {
-    if (!phrase || AUDIO.muted || !window.speechSynthesis) return;
-    if (speechSynthesis.pending) return; // one already queued -- drop rather than pile up
+  function clearAudio() {
+    stopVoice();
+    VOICE.last = {}; VOICE.next = {}; AUDIO.last = {};
+    for (const osc of AUDIO.tones) {
+      osc.disconnect();
+      osc.stop();
+    }
+    AUDIO.tones.clear();
+  }
+  function speak(decision, spoken) {
+    const choices = CALLOUT[decision], now = perf(), priority = VOICE_PRIORITY[decision];
+    if (!choices || AUDIO.muted || document.hidden || VOICE.active?.priority >= priority) return;
+    if (now - VOICE.last[decision] < 1200) return;
+    stopVoice();
+    VOICE.last[decision] = now;
+    // A sensor or permission request cannot be called an engagement denial.
+    const variant = spoken === "request" ? 0 : (VOICE.next[decision] || 0);
+    VOICE.next[decision] = (variant + 1) % choices.length;
+    const clip = decision === "READY" ? "ready" : decision.toLowerCase() + "-" + (variant + 1);
+    const line = VOICE.active = {priority};
+    const expire = () => stopVoice(line);
+    const current = () => line === VOICE.active && !AUDIO.muted && !document.hidden && perf() - now < 2200;
+    const started = () => {
+      if (line.started) return;
+      if (!current()) return expire();
+      line.started = true;
+      clearTimeout(line.timer);
+      line.timer = setTimeout(expire, 9000);
+    };
+    const fallback = () => {
+      if (line.attempted || line !== VOICE.active) return;
+      line.attempted = true;
+      if (line.started || !current()) return expire();
+      unloadRecording(line);
+      try {
+        const engine = window.speechSynthesis;
+        if (!engine || engine.speaking || engine.pending) return expire();
+        const voices = engine.getVoices().filter(v => v.localService && /^en[-_]/i.test(v.lang));
+        const voice = voices.find(v => /^en[-_]US/i.test(v.lang)) || voices[0];
+        if (!voice) return expire();
+        const utterance = line.utterance = new SpeechSynthesisUtterance(choices[variant]);
+        utterance.voice = voice; utterance.volume = 0.85;
+        utterance.onstart = started;
+        utterance.onend = utterance.onerror = () => { line.utterance = null; expire(); };
+        engine.speak(utterance);
+      } catch { expire(); }
+    };
+    line.timer = setTimeout(expire, 2200);
+    if (S.live || (location.protocol === "file:" && !location.pathname.endsWith("/index.html"))) return fallback();
     try {
-      const u = new SpeechSynthesisUtterance(phrase);
-      u.voice = VOICE.voice;
-      // small per-line jitter (seeded, so a run replays identically) so
-      // back-to-back lines don't sound like the same clip on a loop.
-      u.rate = 1.06 + (rand() - 0.5) * 0.14;
-      u.pitch = 0.94 + (rand() - 0.5) * 0.12;
-      u.volume = 0.85;
-      speechSynthesis.speak(u);
-    } catch (e) { /* no TTS engine available -- tones still carry the alert */ }
+      const player = line.audio = new Audio("audio/" + clip + ".mp3");
+      player.volume = 0.85;
+      player.onplaying = started;
+      player.onended = expire;
+      player.onerror = fallback;
+      player.play()?.catch(fallback);
+    } catch { fallback(); }
   }
-  function speak(decision) {
-    const pool = CALLOUT[decision];
-    if (!pool) return;
-    const now = perf();
-    if (VOICE.cooldown[decision] != null && now - VOICE.cooldown[decision] < 1200) return;
-    VOICE.cooldown[decision] = now;
-    speakPhrase(pool[Math.floor(rand() * pool.length)]);
-  }
-  function speakRoutineChatter() {
-    return; // no invented fuel/readiness/radio state; operational callouts come from logged events only
-  }
+  // ---- end demo audio ----
 
   // ---- log + toast ----
   // Stylized Link-16 J-series code per decision, purely for the "J-SERIES" audit
@@ -6914,7 +6936,7 @@
     if (decision === "LEAKER") latchAlert("critical", String(msg), `LEAKER:${msg}`);
     else if (decision === "DENY") latchAlert("warning", String(msg), `DENY:${msg}`);
 
-    playAlert(decision);
+    playAlert(decision, meta.spoken);
 
     // mirror into the structured timeline that feeds the After Action Review
     if (S.events) {
@@ -7463,7 +7485,7 @@
       b.addEventListener("click", () => {
         if (key === "wcs" && b.dataset.v === "WEAPONS_FREE" && !ROLES_RELEASE.has(S.role)) {
           toast("deny", `DENIED \u00b7 role ${S.role} may not authorize WEAPONS FREE`);
-          logEvent("DENY", "DENY", `WEAPONS FREE denied \u00b7 role ${S.role}`);
+          logEvent("DENY", "DENY", `WEAPONS FREE denied \u00b7 role ${S.role}`, { spoken: "request" });
           return;
         }
         if (key === "wcs" && b.dataset.v === "WEAPONS_FREE" && !S.live && b.dataset.confirmFree !== "1") {
@@ -7628,10 +7650,15 @@
   }));
   $("btnSound").onclick = () => {
     AUDIO.muted = !AUDIO.muted;
-    if (!AUDIO.muted) { audioInit(); if (AUDIO.ctx && AUDIO.ctx.state === "suspended") AUDIO.ctx.resume(); }
+    if (AUDIO.muted) clearAudio();
+    else {
+      audioInit();
+      if (AUDIO.ctx?.state === "suspended") AUDIO.ctx.resume().catch(() => {});
+      playAlert("GRANTED");
+      speak("READY");
+    }
     $("btnSound").textContent = AUDIO.muted ? "\u{1F507} Demo audio: Off" : "\u{1F50A} Demo audio: On";
     $("btnSound").setAttribute("aria-pressed", AUDIO.muted ? "false" : "true");
-    if (!AUDIO.muted) playAlert("GRANTED");
   };
   document.querySelectorAll("#logFmtSeg button").forEach((b) => b.addEventListener("click", () => {
     document.querySelectorAll("#logFmtSeg button").forEach((x) => x.setAttribute("aria-pressed", "false"));
@@ -8065,6 +8092,7 @@
   }
 
   function resetScenario() {
+    clearAudio();
     S.finalSnapshot = null; S.parentRunId = null; S.reviewNotes = []; S.clockWarning = "";
     carryMs = 0; lastT = perf(); lastSaved = ""; reviewDirty = false; autoSave = false;
     $("newReviewNote").value = "";
@@ -8130,7 +8158,7 @@
       S.ambT = 6 + rand() * 10;   // first ambient arrival
     }
     primeOperatorPicture();
-    S.chatT = 8 + rand() * 12;   // first routine chatter line
+    S.chatT = 8 + rand() * 12;   // legacy seeded draw
     $("log").innerHTML = "";
     $("logL16").innerHTML = "";
     logEvent("INFO", "INFO", "Scenario reset");
