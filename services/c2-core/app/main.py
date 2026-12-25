@@ -1094,7 +1094,7 @@ async def cop_ui() -> HTMLResponse:
     return HTMLResponse(
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        "<title>JIATF C-UAS C2 — Common Operating Picture</title>"
+        "<title>C-UAS C2</title>"
         "<script>window.__CUAS_BACKEND__=true;</script></head>"
         f"<body>{content}</body></html>"
     )

@@ -191,7 +191,7 @@ def loopback(request: Request):
 
 
 def create_app(db_path: str | Path | None = None, setup_token: str | None = None):
-    app = FastAPI(title="C-UAS Shared Exercise", version="1", docs_url=None, redoc_url=None)
+    app = FastAPI(title="C-UAS C2", version="1", docs_url=None, redoc_url=None)
     allowed_hosts = {"localhost", "127.0.0.1", "::1", "testserver"}
     allowed_hosts.update(value.strip().lower().strip("[]").rstrip(".") for value in os.environ.get("EXERCISE_ALLOWED_HOSTS", "").split(",") if value.strip())
     app.add_middleware(ExerciseBoundary, allowed_hosts=allowed_hosts)
