@@ -5,7 +5,7 @@ from urllib.error import HTTPError
 import sys
 BASE="https://cuas-c2-exercise.shane0372.workers.dev/api/exercise"
 def api(path, body=None, session=None, expected=200):
-    headers={"Origin":"https://cuas.insightfuldefense.com","Content-Type":"application/json"}
+    headers={"User-Agent":"C-UAS-C2-Deployment-Check/1.4 (https://github.com/AzJester/C-UASC2)","Origin":"https://cuas.insightfuldefense.com","Content-Type":"application/json"}
     if session:
         headers["Authorization"]="Bearer "+session["token"]
     req=urllib.request.Request(BASE+path,headers=headers,data=json.dumps(body).encode() if body is not None else None)
@@ -43,4 +43,4 @@ assert api('/state?after='+str(state['latestSeq']),session=peer)['changes']['rep
 api('/clock',{'action':'end'},lead)
 assert api('/export',session=lead)['events']==api('/export',session=peer)['events']
 print("Two participants, invitation single use, checkpoint delta and identical final ledgers passed")
-# Check WebSocket receipt and HTTP status through the Python endpoint
+# Identify the C-UAS C2 deployment checker on requests to the training API
