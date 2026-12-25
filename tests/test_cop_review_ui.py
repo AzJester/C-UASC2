@@ -61,6 +61,8 @@ def test_operator_evidence_excludes_instructor_intent(page):
     assert page.locator("#decisionDetailBody dd").first.evaluate("e => getComputedStyle(e).color") != "rgb(0, 0, 0)"
     page.keyboard.press("Escape")
     page.click("#btnExercise")
+    assert page.locator('[data-review="instructor"]').is_hidden()
+    page.evaluate("window.__CUAS__.setTrainingMode('instructor')")
     page.click('[data-review="instructor"]')
     assert "INSTRUCTOR TRUTH" in page.locator("#reviewBody").inner_text()
     instructor_labels = page.locator("#reviewBody dt").all_text_contents()
@@ -105,6 +107,7 @@ def test_aar_is_a_fixed_snapshot_and_end_accounts_for_unresolved_tracks(page):
 
 
 def test_focused_control_does_not_freeze_freshness(page):
+    page.evaluate("window.__CUAS__.S.role='SENSOR_MANAGER'")
     track_id = select_unknown(page)
     page.evaluate("""id => {
       const C = window.__CUAS__, t = C.S.tracks.get(id);
@@ -140,10 +143,13 @@ def test_case_records_reports_reason_and_no_command_in_export(page, tmp_path):
     result.value.save_as(destination)
     record = json.loads(destination.read_text())
     assert record["metadata"]["build"]
-    assert record["metadata"]["initial"]["rngState"] is not None
+    assert "rngState" not in record["metadata"]["initial"]
+    assert "seed" not in record["metadata"] and "instructorEvents" not in record
     assert record["caseStudy"]["decisions"][0]["reason"].startswith("Reports conflict")
-    assert len(record["caseStudy"]["reports"]) == 4
-    assert len(record["caseStudy"]["checkpoints"]) == 6
+    assert len([r for r in record["caseStudy"]["reports"] if r["source"] in {"A", "B"}]) == 4
+    assert {"rid", "utm", "fusion"} == set(record["caseStudy"]["modules"])
+    assert "checkpoints" not in record["caseStudy"]
+    assert len([e for e in record["caseStudy"]["events"] if e["source"] == "SCRIPTED CASE"]) == 6
     assert record["metrics"]["engagements"] == 0
     assert record["metadata"]["coordination"]["airspace"] == "Not requested"
 
@@ -172,3 +178,159 @@ def test_tour_uses_readable_text_and_keyboard_focus(page):
     assert page.locator("#tourTitle").evaluate("e => getComputedStyle(e).color") == "rgb(231, 238, 247)"
     page.keyboard.press("Escape")
     assert page.locator("#tourTitle").count() == 0
+
+
+def test_paused_observer_and_fixed_steps(page):
+    assert page.evaluate("window.__CUAS__.S.role") == "OBSERVER"
+    assert page.evaluate("window.__CUAS__.S.simTimeMs") == 0
+    page.click("#queueFilter")
+    assert page.input_value("#trackIdentityFilter") == "UNRESOLVED"
+    page.click("#clearTracks")
+    result = page.evaluate("""() => {
+      const C=window.__CUAS__, at=Date.UTC(2026,5,26,18,0);
+      const night=[C.nightAt(at,32.7,-117.2),C.nightAt(at,13.4,144.8)];
+      const times=[10,30,60].map(fps=>{
+        C.resetScenario(); C.setPaused(false);
+        for (let i=0;i<fps;i++) C.stepClocks(1000/fps);
+        C.setPaused(true);
+        return C.S.simTimeMs;
+      });
+      C.setPaused(false); C.stepClocks(750);
+      return [night,times,C.S.paused,C.S.clockWarning];
+    }""")
+    assert result[:3] == [[False, True], [1000, 1000, 1000], True]
+    assert "Slow display" in result[3]
+    assert not page.evaluate("window.__CUAS__.nightAt(Date.UTC(2026,5,26,21,56),32.7,-117.2)")
+
+
+def test_brief_clocks_and_cues_freeze(page):
+    page.click("#btnExercise")
+    page.click("#btnAuto")
+    page.wait_for_function("window.__CUAS__.S.autoplay.running && window.__CUAS__.S.simTimeMs > 0")
+    page.click("#btnExercise")
+    page.click("#btnPauseTop")
+    before = page.evaluate("""() => [window.__CUAS__.briefNow(), window.__CUAS__.S.simTimeMs,
+      document.querySelector('#narrator').textContent, window.__CUAS__.S.events.length]""")
+    page.wait_for_timeout(10050)
+    assert page.evaluate("""() => [window.__CUAS__.briefNow(), window.__CUAS__.S.simTimeMs,
+      document.querySelector('#narrator').textContent, window.__CUAS__.S.events.length]""") == before
+    page.click("#btnExercise")
+    page.click("#btnPause")
+    page.wait_for_function("t => window.__CUAS__.briefNow()>t", arg=before[0])
+    page.evaluate("document.activeElement.blur()")
+    page.keyboard.press("Space")
+    assert page.evaluate("window.__CUAS__.S.paused && window.__CUAS__.S.autoplay.running")
+    page.click("#btnAuto")
+    assert not page.evaluate("window.__CUAS__.S.autoplay.running")
+
+
+def test_no_late_decisions_and_new_run_lineage(page):
+    page.click("#queuePractice")
+    page.click('[data-case-action="start"]')
+    page.click('[data-case-action="next"]')
+    page.click('[data-case-action="stop"]')
+    assert page.locator("#caseReason,[data-case-decision]").count() == 0
+    assert not page.evaluate("window.__CUAS__.recordCaseDecision('Record conflicting evidence')")
+    page.click("#reviewClose")
+    page.click("#btnExercise")
+    page.click("#btnEndRun")
+    parent = page.evaluate("window.__CUAS__.S.runId")
+    page.click("#aarClose")
+    page.click("#btnExercise")
+    assert not page.evaluate("window.__CUAS__.setPaused(false)")
+    page.click("#btnPauseTop")
+    page.fill("#newReviewNote", "Debrief only")
+    page.click('[data-session="note"]')
+    assert page.evaluate("window.__CUAS__.S.reviewNotes.length") == 1
+    assert "Debrief only" not in page.evaluate("JSON.stringify(window.__CUAS__.S.finalSnapshot)")
+    page.click('[data-session="continue"]')
+    page.click("#saveLeave")
+    assert page.evaluate("window.__CUAS__.S.parentRunId") == parent
+    assert page.evaluate("window.__CUAS__.S.runId") != parent
+    assert page.evaluate("window.__CUAS__.S.paused")
+
+
+def test_unsaved_exit_cancel_and_recovery(page):
+    page.click("#queuePractice")
+    page.click('[data-case-action="start"]')
+    page.click('[data-case-action="next"]')
+    page.fill("#caseReason", "Need the original report")
+    page.click("#reviewClose")
+    parent = page.evaluate("window.__CUAS__.S.runId")
+    page.click("#btnExercise")
+    page.click("#btnReset")
+    page.click("#stayHere")
+    assert page.evaluate("window.__CUAS__.S.runId") == parent
+    assert page.evaluate("window.__CUAS__.S.caseStudy.reason") == "Need the original report"
+    assert not page.evaluate("window.__CUAS__.setPaused(false)")
+    page.click('#scnSeg [data-v="norfolk"]')
+    page.click("#saveLeave")
+    assert page.evaluate("window.__CUAS__.S.scenario") == "norfolk"
+    page.reload()
+    page.click("#sessionBtn")
+    page.get_by_role("button", name="Recover case").click()
+    assert page.evaluate("window.__CUAS__.S.parentRunId") == parent
+    assert page.evaluate("window.__CUAS__.S.caseStudy.paused")
+    assert page.input_value("#caseReason") == "Need the original report"
+    assert page.evaluate("window.__CUAS__.S.scenario") == "sandiego"
+
+
+def test_storage_error_preserves_run_and_reason(page):
+    page.evaluate("""() => { Storage.prototype.setItem = () => {throw Error("quota")}; }""")
+    page.click("#queuePractice")
+    page.click('[data-case-action="start"]')
+    page.fill("#caseReason", "Pending clarification")
+    page.click("#reviewClose")
+    page.click("#btnExercise")
+    page.click("#btnReset")
+    page.click("#saveLeave")
+    assert "unavailable" in page.locator("#saveError").inner_text()
+    page.click("#stayHere")
+    assert page.evaluate("window.__CUAS__.S.caseStudy.reason") == "Pending clarification"
+
+
+def test_technologies_and_replay_at_checkpoint(page):
+    page.click("#queuePractice")
+    for box in page.locator('[name="caseModule"]').all():
+        box.check()
+    page.click('[data-case-action="start"]')
+    initial = page.evaluate("window.__CUAS__.captureReview()")
+    assert all(r["receivedAt"] <= initial["caseStudy"]["elapsedMs"] for r in initial["caseStudy"]["reports"])
+    assert "instructorScenario" not in initial
+    page.click('[data-transfer="offer"]')
+    page.click('[data-case-action="next"]')
+    page.click('[data-case-action="next"]')
+    page.fill("#caseReason", "Reports differ")
+    page.click('[data-case-decision="Record conflicting evidence"]')
+    d = page.evaluate("window.__CUAS__.captureReview().caseStudy.decisions[0]")
+    assert "Plan-2" in d["current"] and "Plan-1" not in d["current"]
+    assert not {"5G relay-1", "Relay-1", "Classifier-2", "Adapter 3-1"}.intersection(d["current"])
+    assert page.locator('[data-transfer="accept"]').count() == 0
+    page.click('[data-case-action="next"]')
+    page.click('[data-transfer="accept"]')
+    assert page.evaluate("window.__CUAS__.S.caseStudy.transfer.owner") == "B"
+    page.click('[data-case-action="next"]')
+    page.click('[data-case-action="next"]')
+    assert not page.evaluate("window.__CUAS__.recordCaseDecision('Refer for coordination')")
+    page.click("#reviewClose")
+    page.click("#wsAar")
+    page.evaluate("""() => {
+      const el=document.getElementById("repSlider"); el.value=120000; el.dispatchEvent(new Event("input"));
+    }""")
+    evidence = page.locator("#repEvidence").text_content()
+    assert "likely biological" not in evidence and "Optical-1" in evidence
+    assert "missing" in page.locator("#aarVerdict").inner_text().lower()
+
+
+def test_on_device_ordering_has_an_exact_fallback(page):
+    page.click("#btnExercise")
+    page.click("#btnEndRun")
+    page.locator("#aarDraft summary").click()
+    template = page.locator("#aarAssess").inner_text()
+    page.evaluate("""() => {window.LanguageModel={availability:async()=>"available",
+      create:async()=>({prompt:async()=>"[0,999999]",destroy(){}})};}""")
+    page.click("#arrangeDraft")
+    page.wait_for_function("document.querySelector('#draftStatus').textContent.includes('retained')")
+    assert page.locator("#aarAssess").inner_text() == template
+    assert not page.is_checked("#aarChecked")
+

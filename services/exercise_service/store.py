@@ -11,10 +11,27 @@ import json
 import secrets
 import sqlite3
 import threading
+import zlib
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
+
+
+EVENT_LIMIT = 2_000
+STATE_LIMIT = 1_000_000
+CHECKPOINT_INTERVAL = 25
+HANDOVER_MINUTES = 15
+# Only the checkpoint already released by the controller goes to a participant.
+CHECKPOINTS = (
+    ("Initial observation", "The visual report needs review. Its classification is unresolved."),
+    ("Conflicting source reports", "Two sources disagree. Compare their reports and record what remains unknown."),
+    ("Source delivery interrupted", "Check the age of each report. A quiet source does not establish that the issue is resolved."),
+    ("Source correction received", "Compare the new observation with its earlier revision before recording an outcome."),
+    ("Coordination still pending", "Assign the outstanding review and record its acknowledgment and outcome."),
+    ("Review and handover", "Review the record, open requests and current owner before ending the exercise."),
+)
+COLLECTIONS = ("participants", "reports", "requests", "handovers", "takAttempts")
 
 
 def utcnow() -> datetime:
@@ -146,21 +163,90 @@ class Store:
         db.execute("INSERT INTO sessions VALUES (?,?,?,?)", (token_hash(token), room_id, participant["id"], expires_at))
         return {"roomId": room_id, "participant": participant, "token": token, "expiresAt": expires_at}
 
+    @staticmethod
+    def _capacity(state, count, size=None):
+        # Reserve the end record even when normal activity has filled the room.
+        closing = int(state["room"]["status"] != "ended")
+        offers = sum(h["status"] == "pending" for h in state["handovers"]) if closing else 0
+        transfers = sum(a["status"] == "pending" for a in state.get("takAttempts", []))
+        if size is None:
+            size = len(json.dumps(state).encode())
+        events = EVENT_LIMIT - count - closing - offers - transfers
+        space = STATE_LIMIT - size - closing * 1024 - offers * 512 - transfers * 32_000
+        return {"eventsUsed": count, "eventsRemaining": events, "bytesRemaining": space,
+                "nearLimit": events <= EVENT_LIMIT // 10 or space <= STATE_LIMIT // 10}
+
+    @staticmethod
+    def _changes(previous, current):
+        # Room collections only append or replace by stable ID. A replacement
+        # carries the entire new entity, including any fields removed from it.
+        delta = {}
+        for key in COLLECTIONS:
+            old = {record["id"]: record for record in previous.get(key, [])}
+            changed = [r for r in current.get(key, []) if old.get(r["id"]) != r]
+            if changed:
+                delta[key] = changed
+        return delta
+
+    @staticmethod
+    def _snapshot_at(db, room_id, through):
+        # Legacy rows are JSON snapshots. New rows are compressed checkpoints
+        # or patches, always at most one checkpoint interval from a full state.
+        rows = db.execute(
+            "SELECT seq,event,state_after FROM events WHERE room_id=? AND seq<=? ORDER BY seq DESC LIMIT ?",
+            (room_id, through, CHECKPOINT_INTERVAL))
+        patches = []
+        latest = None
+        for row in rows:
+            if latest is None:
+                latest = (row["seq"], json.loads(row["event"])["at"])
+            raw = row["state_after"]
+            snapshot = json.loads(zlib.decompress(raw) if isinstance(raw, bytes) else raw)
+            if "changes" in snapshot:
+                patches.append(snapshot)
+                continue
+            for patch in reversed(patches):
+                snapshot["room"] = patch["room"]
+                for name, items in patch["changes"].items():
+                    merged = {item["id"]: item for item in snapshot.get(name, [])}
+                    merged.update((item["id"], item) for item in items)
+                    snapshot[name] = list(merged.values())
+            return snapshot, latest
+        raise ExerciseError(404, "No saved exercise state exists at this event")
+
     def _append(self, db, state, actor, kind, summary, payload):
         count = db.execute("SELECT COUNT(*) FROM events WHERE room_id=?", (state["room"]["id"],)).fetchone()[0]
-        reserved_completions = sum(attempt["status"] == "pending" for attempt in state.get("takAttempts", []))
-        if count + 1 + reserved_completions > 2000:
-            raise ExerciseError(409, "This pilot exercise has reached its 2,000-event limit. Export its record and create a new room")
         state_text = json.dumps(state)
-        if len(state_text.encode("utf-8")) + reserved_completions * 32_000 > 1_000_000:
-            raise ExerciseError(409, "This pilot exercise has reached its 1 MB saved-state limit. Export its record and create a new room")
+        capacity = self._capacity(state, count + 1, len(state_text.encode()))
+        # A legacy room may have consumed its final slot before these
+        # reservations existed. Never trap its owner or block an export when
+        # an outstanding offer expires. Only terminal records may use this path.
+        closing_legacy = False
+        if (capacity["eventsRemaining"] < 0 or capacity["bytesRemaining"] < 0) and kind in {
+            "clock.end", "handover.closed", "handover.expired", "handover.withdrawn",
+            "handover.declined", "handover.accepted", "tak.send_finished",
+        }:
+            previous = self._capacity(self._load(db, state["room"]["id"]), count)
+            closing_legacy = previous["eventsRemaining"] < 0 or previous["bytesRemaining"] < 0
+        if capacity["eventsRemaining"] < 0 and not closing_legacy:
+            raise ExerciseError(409, "Event budget reserved for closing the room. End and export this exercise")
+        if capacity["bytesRemaining"] < 0 and not closing_legacy:
+            raise ExerciseError(409, "Insufficient room storage. End and export this exercise")
+        if kind == "report.corrected":
+            # Keep the new revision in the event without duplicating earlier
+            # revisions and the original attachment on every correction.
+            payload = {"id": payload["id"], **payload["revisions"][-1]}
         event = {"type": kind, "at": iso(), "actor": {"id": actor["id"], "name": actor["name"]},
                  "summary": summary, "payload": payload}
         # State is the saved observation at this event. The public live state can
         # derive a running clock; historical snapshots never advance that clock.
         snapshot = self._project_state(state)
+        if count % CHECKPOINT_INTERVAL:
+            previous = self._load(db, state["room"]["id"])
+            snapshot = {"room": snapshot["room"], "changes": self._changes(previous, snapshot)}
+        packed = zlib.compress(json.dumps(snapshot).encode(), level=1)
         row = db.execute("INSERT INTO events(room_id,event,state_after) VALUES (?,?,?)",
-                         (state["room"]["id"], json.dumps(event), json.dumps(snapshot)))
+                         (state["room"]["id"], json.dumps(event), packed))
         seq = row.lastrowid
         event["seq"] = seq
         db.execute("UPDATE rooms SET state=? WHERE id=?", (state_text, state["room"]["id"]))
@@ -179,6 +265,8 @@ class Store:
     def invite(self, auth, name, role):
         with self.transaction() as db:
             state, actor = self._authorize(db, auth, {"controller"}, True)
+            if role == "controller":
+                raise ExerciseError(409, "Invite a reviewer and use handover to transfer responsibility")
             invite_count = db.execute("SELECT COUNT(*) FROM invitations WHERE room_id=?", (auth["roomId"],)).fetchone()[0]
             if invite_count >= 200:
                 raise ExerciseError(409, "This pilot exercise has reached its 200-invitation limit")
@@ -195,6 +283,8 @@ class Store:
             invitation = db.execute("SELECT * FROM invitations WHERE token_hash=?", (token_hash(token),)).fetchone()
             if not invitation or invitation["used_at"] or parse_time(invitation["expires_at"]) <= utcnow():
                 raise ExerciseError(401, "Invitation is invalid, expired, or already used")
+            if invitation["role"] == "controller":
+                raise ExerciseError(409, "Replace this invitation with a reviewer invitation and handover")
             state = self._load(db, invitation["room_id"])
             self._writable(state)
             if len(state["participants"]) >= 100:
@@ -213,38 +303,60 @@ class Store:
             room["elapsedSeconds"] += max(0, (utcnow() - parse_time(room["clockStartedAt"])).total_seconds())
         room["elapsedSeconds"] = round(room["elapsedSeconds"], 1)
         room.pop("clockStartedAt", None)
+        step = room["scenarioStep"]
+        if 0 <= step < len(CHECKPOINTS):
+            room["checkpointTitle"], room["checkpointSummary"] = CHECKPOINTS[step]
         return result
 
     @staticmethod
-    def _events(db, room_id, through=None):
-        query = "SELECT seq,event FROM events WHERE room_id=?"
-        args = [room_id]
+    def _events(db, room_id, through=None, *, after=0):
+        query = "SELECT seq,event FROM events WHERE room_id=? AND seq>?"
+        args = [room_id, after]
         if through is not None:
             query += " AND seq<=?"
             args.append(through)
         query += " ORDER BY seq"
         return [{**json.loads(row["event"]), "seq": row["seq"]} for row in db.execute(query, args)]
 
-    def state_for(self, auth, through=None):
+    def state_for(self, auth, through=None, *, after=None):
         with self.transaction() as db:
             current, person = self._authorize(db, auth)
-            if through is None:
-                result = self._project_state(current)
+            room_id = auth["roomId"]
+            if through is not None:
+                result, (sequence, at) = self._snapshot_at(db, room_id, through)
+                result.update(historical=True, throughSeq=sequence, snapshotAt=at)
             else:
-                row = db.execute("SELECT seq,event,state_after FROM events WHERE room_id=? AND seq<=? ORDER BY seq DESC LIMIT 1",
-                                 (auth["roomId"], through)).fetchone()
-                if not row:
-                    raise ExerciseError(404, "No saved exercise state exists at this event")
-                result = json.loads(row["state_after"])
-                result.update(historical=True, throughSeq=row["seq"], snapshotAt=json.loads(row["event"])["at"])
-            events = self._events(db, auth["roomId"], through)
+                self._expire_offers(db, current)
+                result = self._project_state(current)
+                count, latest = db.execute("SELECT COUNT(*),MAX(seq) FROM events WHERE room_id=?",
+                                           (room_id,)).fetchone()
+                result["capacity"] = self._capacity(current, count)
+                # Sequences are globally unique, not necessarily consecutive
+                # within this room. Invalid cursors receive a full snapshot.
+                if after and db.execute("SELECT 1 FROM events WHERE room_id=? AND seq=?",
+                                        (room_id, after)).fetchone():
+                    changes = {}
+                    if latest != after:
+                        previous, _ = self._snapshot_at(db, room_id, after)
+                        changes = self._changes(previous, result)
+                    return {"after": after, "latestSeq": latest, "changes": changes,
+                            "room": result["room"], "capacity": result["capacity"],
+                            "events": self._events(db, room_id, after=after),
+                            "participant": person, "serverTime": iso()}
+            events = self._events(db, room_id, through)
             result.update(participant=person, events=events, latestSeq=events[-1]["seq"] if events else 0, serverTime=iso())
             return result
 
     def events_for(self, auth, after=0):
         with self.transaction() as db:
-            self._authorize(db, auth)
-            return [event for event in self._events(db, auth["roomId"]) if event["seq"] > after]
+            current, _ = self._authorize(db, auth)
+            self._expire_offers(db, current)
+            return self._events(db, auth["roomId"], after=after)
+
+    def transfer_history(self, auth):
+        with self.transaction() as db:
+            current, _ = self._authorize(db, auth)
+            return current.get("takAttempts", [])
 
     def record(self, auth, kind, summary, payload, mutator: Callable, roles=None):
         """Atomic integration hook. Mutator receives (saved_state, current_actor)."""
@@ -283,6 +395,11 @@ class Store:
         if len(report["revisions"]) >= 200:
             raise ExerciseError(409, "This report has reached its revision limit")
         report["version"] += 1
+        for request in state["requests"]:
+            if request["reportId"] == report_id and request["status"] == "acknowledged":
+                # Historical acknowledgments remain in the event log. Preserve
+                # their version for the reviewer to compare with the correction.
+                request["status"] = "open"
         report["text"] = data["text"]
         for key in ("source", "observedAt"):
             if data.get(key) is not None:
@@ -296,82 +413,145 @@ class Store:
         return self.record(auth, "report.corrected", "Report corrected with retained source history", None,
                            lambda state, actor: self._revise_report(state, actor, report_id, data))
 
+    @staticmethod
+    def _check_version(report, version):
+        if version != report["version"]:
+            raise ExerciseError(409, f"Report changed to revision {report['version']}. Review the changes and acknowledge that revision before resolving")
+
     def add_request(self, auth, data):
         def change(state, actor):
-            self._find(state["reports"], data["reportId"], "Report")
+            report = self._find(state["reports"], data["reportId"], "Report")
+            self._check_version(report, data.get("reportVersion"))
             assignee = self._participant(state, data["assigneeId"])
             if assignee["role"] == "observer":
                 raise ExerciseError(409, "Assign review work to a controller or reviewer")
             if len(state["requests"]) >= 300:
                 raise ExerciseError(409, "This exercise has reached its request limit")
             request = {**data, "id": new_id("request"), "status": "open", "createdAt": iso(), "createdBy": actor["id"]}
+            request["requestedVersion"] = request.pop("reportVersion")
             state["requests"].append(request)
             return request
         return self.record(auth, "request.created", "Review request assigned", None, change)
 
-    def transition_request(self, auth, request_id, action, reason=None):
+    def transition_request(self, auth, request_id, action, reason=None, *, report_version=None):
         def change(state, actor):
             request = self._find(state["requests"], request_id, "Request")
             if request["assigneeId"] != actor["id"]:
                 raise ExerciseError(403, "Only the assigned participant can acknowledge or resolve this request")
-            required = "open" if action == "ack" else "acknowledged"
-            if request["status"] != required:
-                raise ExerciseError(409, f"Request must be {required} before this action")
-            request["status"] = "acknowledged" if action == "ack" else "resolved"
-            request["acknowledgedAt" if action == "ack" else "resolvedAt"] = iso()
-            if reason is not None:
-                request["resolution"] = reason
+            report = self._find(state["reports"], request["reportId"], "Report")
+            self._check_version(report, report_version)
+            if request["status"] == "resolved":
+                raise ExerciseError(409, "Request already resolved")
+            current_ack = request.get("acknowledgedVersion") == report_version
+            if action == "ack":
+                if current_ack:
+                    raise ExerciseError(409, "This revision is already acknowledged")
+                request.update(status="acknowledged", acknowledgedVersion=report_version,
+                               acknowledgedAt=iso(), acknowledgedBy=actor["id"])
+            elif action == "resolve":
+                if request["status"] != "acknowledged" or not current_ack:
+                    raise ExerciseError(409, "Acknowledge the current report revision before resolving")
+                if not reason or not reason.strip():
+                    raise ExerciseError(422, "An outcome and reason are required")
+                request.update(status="resolved", reviewedVersion=report_version,
+                               resolvedAt=iso(), resolvedBy=actor["id"], resolution=reason)
+            else:
+                raise ExerciseError(422, "Unknown review action")
             return request
-        return self.record(auth, f"request.{'acknowledged' if action == 'ack' else 'resolved'}", "Review request updated", None, change)
+        return self.record(auth, f"request.{'acknowledged' if action == 'ack' else 'resolved'}",
+                           f"Revision {report_version} {'acknowledged' if action == 'ack' else 'review completed'}", None, change)
+
+    @staticmethod
+    def _expires(offer):
+        return (parse_time(offer["expiresAt"]) if "expiresAt" in offer else
+                parse_time(offer["createdAt"]) + timedelta(minutes=HANDOVER_MINUTES))
+
+    def _expire_offers(self, db, state):
+        if state["room"]["status"] == "ended":
+            return
+        now = utcnow()
+        for offer in state["handovers"]:
+            if offer["status"] == "pending" and now >= self._expires(offer):
+                offer.update(status="expired", expiredAt=iso(self._expires(offer)))
+                self._append(db, state, {"id": "system", "name": "Exercise clock"},
+                             "handover.expired", "Handover expired. Controller retained", offer)
+
+    def _reconcile_offers(self, auth):
+        # Commit expiry even if the incoming acceptance must be rejected.
+        with self.transaction() as db:
+            state, _ = self._authorize(db, auth, {"controller", "reviewer"}, True)
+            self._expire_offers(db, state)
 
     def offer_handover(self, auth, data):
+        self._reconcile_offers(auth)
+
         def change(state, actor):
             target = self._participant(state, data["toParticipantId"])
             if target["id"] == actor["id"]:
                 raise ExerciseError(409, "Choose a different participant for handover")
-            if target["role"] == "observer":
-                raise ExerciseError(409, "Handover requires a controller or reviewer")
+            if target["role"] != "reviewer":
+                raise ExerciseError(409, "Choose a reviewer to receive the handover")
             if any(h["status"] == "pending" and h["fromParticipantId"] == actor["id"] for h in state["handovers"]):
-                raise ExerciseError(409, "Accept the pending handover before starting another")
+                raise ExerciseError(409, "Withdraw the pending handover before offering another")
             handover = {**data, "id": new_id("handover"), "fromParticipantId": actor["id"], "status": "pending", "createdAt": iso()}
+            handover["expiresAt"] = iso(utcnow() + timedelta(minutes=HANDOVER_MINUTES))
             state["handovers"].append(handover)
             return handover
         return self.record(auth, "handover.offered", "Controller handover offered", None, change, {"controller"})
 
     def accept_handover(self, auth, handover_id):
+        return self.transition_handover(auth, handover_id, "accept")
+
+    def transition_handover(self, auth, handover_id, action):
+        self._reconcile_offers(auth)
+        statuses = {"accept": "accepted", "decline": "declined", "withdraw": "withdrawn"}
+        if action not in statuses:
+            raise ExerciseError(422, "Unknown handover action")
+        status = statuses[action]
+
         def change(state, actor):
             handover = self._find(state["handovers"], handover_id, "Handover")
-            if handover["toParticipantId"] != actor["id"]:
-                raise ExerciseError(403, "Only the named recipient can accept this handover")
-            if handover["status"] != "pending":
-                raise ExerciseError(409, "This handover has already been accepted")
+            required = "fromParticipantId" if action == "withdraw" else "toParticipantId"
+            if handover[required] != actor["id"]:
+                raise ExerciseError(403, "Only the named handover participant can take this action")
+            if handover["status"] != "pending" or utcnow() >= self._expires(handover):
+                raise ExerciseError(409, "This handover is no longer pending")
             previous = self._participant(state, handover["fromParticipantId"])
             if previous["role"] != "controller":
                 raise ExerciseError(409, "The outgoing participant is no longer a controller")
-            previous["role"] = "reviewer"
-            actor["role"] = "controller"
-            handover.update(status="accepted", acceptedAt=iso())
+            if action == "accept":
+                previous["role"] = "reviewer"
+                actor["role"] = "controller"
+            handover.update(status=status, **{status + "At": iso(), status + "By": actor["id"]})
             return handover
-        return self.record(auth, "handover.accepted", "Controller responsibility transferred", None, change)
+        return self.record(auth, f"handover.{status}", f"Controller handover {status}", None, change)
 
     def clock(self, auth, action):
-        def change(state, actor):
+        with self.transaction() as db:
+            state, actor = self._authorize(db, auth, {"controller"}, True)
+            self._expire_offers(db, state)
             room = state["room"]
             allowed = {"start": {"ready"}, "pause": {"running"}, "resume": {"paused"}, "end": {"ready", "running", "paused"}}
             if room["status"] not in allowed[action]:
                 raise ExerciseError(409, f"Cannot {action} an exercise that is {room['status']}")
+            if action == "end":
+                for offer in state["handovers"]:
+                    if offer["status"] == "pending":
+                        offer.update(status="closed", closedAt=iso())
+                        self._append(db, state, actor, "handover.closed", "Offer closed at exercise end", offer)
             room["elapsedSeconds"] = self._project_state(state)["room"]["elapsedSeconds"]
             room["status"] = {"start": "running", "pause": "paused", "resume": "running", "end": "ended"}[action]
             room["clockStartedAt"] = iso() if room["status"] == "running" else None
             if action == "end":
                 room["endedAt"] = iso()
-            return self._project_state(state)["room"]
-        return self.record(auth, f"clock.{action}", f"Exercise clock: {action}", None, change, {"controller"})
+            result = self._project_state(state)["room"]
+            event = self._append(db, state, actor, f"clock.{action}", f"Exercise clock: {action}", result)
+            return {"event": event, "result": result}
 
     def advance_scenario(self, auth):
         def change(state, actor):
             step = state["room"]["scenarioStep"] + 1
-            if step > 5:
+            if step >= len(CHECKPOINTS):
                 raise ExerciseError(409, "All six fictional checkpoints have been published")
             state["room"]["scenarioStep"] = step
             report = None

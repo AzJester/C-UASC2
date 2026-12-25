@@ -104,7 +104,7 @@ def test_raid_runs_and_produces_an_engagement_outcome(page):
     # in earlier tests cannot consume inventory or advance the simulation state.
     page.reload()
     page.wait_for_function("() => !!window.__CUAS__")
-    page.evaluate("() => { window.__CUAS__.S.wcs='WEAPONS_FREE'; window.__CUAS__.S.autoReleaseArmed=true; }")
+    page.evaluate("() => { window.__CUAS__.setPaused(false); window.__CUAS__.S.role='FIRE_CONTROL_AUTHORITY'; window.__CUAS__.S.wcs='WEAPONS_FREE'; window.__CUAS__.S.autoReleaseArmed=true; }")
     page.click("#btnExercise")
     page.select_option("#injectSel", "raid")
     page.click("#btnExercise")

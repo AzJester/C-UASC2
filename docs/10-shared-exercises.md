@@ -42,12 +42,15 @@ the deployment owner's responsibility.
 2. Start the clock. Advance the fictional case checkpoint or add a training report.
 3. Inspect the report's source, observed time, receipt time, original text, and
    optional text attachment. Report marker coordinates provide map context only.
-4. Request a review from the named reviewer. The reviewer acknowledges it and
-   records a reason when resolving it.
-5. Correct a report with a reason. The original revision remains available;
-   concurrent edits with an old version are rejected instead of overwriting work.
+4. Assign a review to the named reviewer. The reviewer acknowledges the report
+   revision and records an outcome and reason.
+5. Correct the report while a second request is open. A previous acknowledgment
+   no longer applies. Select **Compare revisions**, review the original and
+   corrected accounts, acknowledge the new version, then record the outcome.
+   The service rejects a stale draft and preserves earlier revisions.
 6. Pause or disconnect a participant. Reconnect and reconcile to the saved room.
-7. Offer a controller handover. The recipient accepts before control transfers.
+7. Offer a controller handover. The recipient can accept or decline. The owner
+   can withdraw an unanswered offer and choose a replacement.
 8. Review a historical event snapshot, return to the current incident, and export
    the final record. Ended rooms preserve unresolved requests and become read-only.
 
@@ -55,6 +58,69 @@ The exercise clock measures elapsed room time. The scripted checkpoint's narrati
 time is separate, so advancing a five-minute case does not invent five minutes of
 actual participant activity. The event history records human actions and script
 injections distinctly. Historical mode disables mutation controls.
+
+## Shared room API changes
+
+The routes below use the `/api/exercise` prefix. Refresh the room client when
+upgrading the service. Stop the service and back up the database before upgrade.
+The new service reads legacy JSON snapshots alongside compressed checkpoints.
+Earlier versions cannot read the new rows. To roll back, restore the backup.
+
+### Review revisions
+
+Include an integer `reportVersion` in the body of `POST /requests`,
+`POST /requests/{id}/ack` and `POST /requests/{id}/resolve`. Use the revision
+visible when the form opened. Resolution also requires a nonempty `reason`.
+Missing version fields return 422. Stale versions and attempts to resolve
+without acknowledging the current revision return 409. A correction reopens
+an acknowledged request. Completed outcomes remain attached to the reviewed
+revision. Create a separate request if a subsequent correction needs review.
+
+The request retains `requestedVersion`, `acknowledgedVersion`, `reviewedVersion`,
+actor IDs, timestamps and the resolution. The event ledger retains earlier
+acknowledgments. Older requests can lack these fields. The client displays unknown
+versions and requires a fresh acknowledgment before resolving an open request.
+Correction events carry the new revision. Read the full report for its complete
+revision history and any original attachment.
+
+### Controller responsibility
+
+Invite a reviewer or observer. Transfer the single controller role through
+`POST /handover`. Only the outgoing controller may use
+`POST /handover/{id}/withdraw`. The named recipient alone may use
+`POST /handover/{id}/decline` or `POST /handover/{id}/accept`. Send an empty
+JSON object for these three actions. Offers expire after 15 minutes of server
+time, even while the exercise clock is paused. The next state read or handover
+operation records an expired offer. An expired or completed offer cannot
+change ownership. If the exercise ends, the service closes outstanding offers.
+The event log records every transition. Only acceptance changes ownership.
+
+### Refresh and recovery
+
+Use `GET /state` to initialize the room and `GET /state?after={latestSeq}`
+for subsequent refreshes. A valid cursor returns only newer events and changed
+entities, plus the clock, participant, capacity and sequence. Merge entities by
+stable ID and use the returned sequence as the next cursor. Event numbers may
+skip when other rooms are active. Re-fetch a full snapshot if the cursor,
+event count or participant does not match. An unknown cursor automatically
+returns a full snapshot. A disconnected client retains a read-only snapshot.
+
+The service writes a compressed checkpoint at the first event and every 25
+events thereafter. It stores the intervening room changes with their event.
+Historical review reads at most 24 intervening patches. The service publishes
+case prompts only as the controller advances the exercise. Each client sees
+the current exercise record, including all previously released reports.
+
+### Room limits
+
+Each room supports 2,000 events and 1,000,000 serialized bytes of current state.
+These are application limits. Disk usage includes event history and database
+overhead. The footer shows the remaining usable events and bytes after setting
+aside capacity for closure, pending handovers and pending transfer results.
+A warning appears at 10% remaining in either budget. Legacy rooms already
+over these reservations can finish outstanding transitions and close, even if
+the terminal records exceed the former room budget. End and export the room
+before starting another. The client retains unresolved review requests.
 
 ## TAK connection
 

@@ -14,7 +14,7 @@
 <div id="exerciseApp">
   <div class="training-banner">FICTIONAL TRAINING DATA <span>•</span> HUMAN COORDINATION EXERCISE <span>•</span> NO OPERATIONAL FEED</div>
   <header class="app-header">
-    <a class="brand" href="./index.html" title="Return to the simulation">C-UAS <span>EXERCISE ROOM</span></a>
+    <a class="brand" href="./index.html" target="_blank" rel="noopener" title="Open a new simulation in a separate tab. Return to your original tab to resume an existing run">C-UAS <span>EXERCISE ROOM</span></a>
     <div class="room-heading"><span class="eyebrow">SHARED INCIDENT</span><strong id="roomName">Evidence and coordination</strong></div>
     <div class="header-state"><span id="connectionStatus" class="pill warn">CONNECTING</span><span id="connectionAge">Checking local service</span></div>
     <div class="identity"><strong id="participantName">Visitor</strong><span id="participantRole">Read-only preview</span></div>
@@ -65,7 +65,7 @@
       <section class="panel timeline-panel"><div class="panel-heading"><h2>Incident ledger</h2><span id="eventCount" class="count">0</span><button id="handoverButton" type="button" class="small" disabled>Handover</button></div><div id="handoverNotice"></div><div id="eventList" class="event-list"></div></section>
     </aside>
   </main>
-  <footer><span>TRAINING ONLY <span class="separator">/</span> Shared state and source corrections remain attributable</span><span id="footerState">Public preview · No shared service connected</span></footer>
+  <footer><span id="capacityNotice" role="status">To resume a previous run, return to its tab</span><span id="footerState">Public preview · No shared service connected</span></footer>
 </div>
 <dialog id="exerciseDialog" aria-labelledby="dialogTitle"><form id="dialogForm"><div class="dialog-heading"><div><span id="dialogEyebrow" class="eyebrow">SHARED EXERCISE</span><h2 id="dialogTitle">Exercise</h2></div><button id="dialogCloseButton" type="button" class="icon-button" aria-label="Close dialog">×</button></div><div id="dialogBody" class="dialog-body"></div><p id="dialogError" class="form-error" role="alert" hidden></p><div id="dialogActions" class="dialog-actions"><button id="dialogCancelButton" type="button">Cancel</button><button id="dialogSubmitButton" type="submit" class="primary">Save</button></div></form></dialog>
 <div id="toast" class="toast" role="status" hidden></div>

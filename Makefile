@@ -39,6 +39,7 @@ validate-specs: ## Validate JSON Schemas / OpenAPI / AsyncAPI structure
 cop-smoke: ## Headless browser smoke + behavior tests of the web COP (installs Playwright + Chromium)
 	$(VENV)/bin/pip install -q playwright
 	$(VENV)/bin/python -m playwright install --with-deps chromium
+	node --test tests/test_debrief.mjs tests/test_workstation.mjs
 	$(VENV)/bin/pytest -q tests/test_cop_smoke.py tests/test_cop_behavior.py tests/test_cop_review_ui.py tests/test_exercise_ui.py
 
 exercise: ## Run the persistent shared training exercise on localhost:8787
